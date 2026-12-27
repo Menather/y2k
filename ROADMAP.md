@@ -1,0 +1,37 @@
+# Feuille de route
+
+## Jalon 0 : préparation
+
+- [x] Dépôt, conventions, contrôles, script de publication
+- [ ] Page d'attente en ligne sur github.io
+
+## Jalon 1 : les fondations, deux fils en parallèle
+
+- [ ] Bureau (`src/desktop/`) : fond, icônes, menu Démarrer, barre des tâches, horloge, fenêtres
+- [ ] Règles (`src/game/`) : fichiers tirés d'une graine, actions, argent, améliorations, sauvegarde, tests, et un joueur automatique qui finit les 50 fichiers
+
+Validation du directeur créatif : l'allure du bureau, sur captures puis en ligne.
+
+## Jalon 2 : la boucle jouable
+
+- [ ] Inspecteur branché sur les règles
+- [ ] Boutique et effet visible des trois améliorations
+- [ ] Reprise de la partie après un rafraîchissement
+
+Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sinon, revoir la boucle avant d'ajouter quoi que ce soit.
+
+## Jalon 3 : la démo complète
+
+- [ ] Accueil, message d'annonce, fin au 50e fichier
+- [ ] Textes en anglais et en français
+- [ ] Réglages : langue, remise à zéro, fenêtres remises en place
+- [ ] Sons et bouton muet, seulement si le reste est bon
+
+## Jalon 4 : les premiers joueurs
+
+- [ ] Essai dans Chrome, Firefox et Edge
+- [ ] Rythme remesuré sur de vraies parties
+- [ ] README avec captures, lien d'avis
+- [ ] Partie du directeur créatif, puis quelques testeurs
+
+Ensuite seulement : itch.io et le jeu complet, selon `docs/design/`.

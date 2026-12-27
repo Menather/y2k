@@ -1,0 +1,18 @@
+{
+  "demoFiles": 50,
+  "campaignFiles": 1000000,
+  "analysisMs": 2400,
+  "wrongReward": 1,
+  "openingTxtFiles": 3,
+  "families": {
+    "TXT": { "weight": 35, "reward": [1, 3] },
+    "JPG": { "weight": 20, "reward": [3, 5] },
+    "DOC": { "weight": 25, "reward": [3, 5] },
+    "XLS": { "weight": 20, "reward": [4, 6] }
+  },
+  "upgrades": [
+    { "id": "ram", "cost": 18, "analysisMs": 1000 },
+    { "id": "inspector", "cost": 45, "highlightAction": true },
+    { "id": "mouse", "cost": 60, "autoOpenNext": true }
+  ]
+}
