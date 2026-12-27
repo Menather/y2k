@@ -15,7 +15,7 @@ body {
   margin: 0;
   overflow: hidden;
   background: var(--teal);
-  font: 13px Tahoma, "MS Sans Serif", Arial, sans-serif;
+  font: 15px Tahoma, "MS Sans Serif", Arial, sans-serif;
   color: #000;
 }
 p { margin: 0; }
@@ -26,6 +26,6 @@ a:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
 .raised { background: var(--face); box-shadow: var(--raised); }
 .sunken { box-shadow: var(--sunken); }
 
-.push { min-width: 84px; min-height: 26px; padding: 3px 10px; background: var(--face); box-shadow: var(--raised); }
+.push { min-width: 96px; min-height: 30px; padding: 3px 10px; background: var(--face); box-shadow: var(--raised); }
 .push:active, .push.pressed { box-shadow: var(--sunken); padding: 4px 9px 2px 11px; }
 .push:focus-visible { outline: 1px dotted #000; outline-offset: -5px; border: 1px solid #000; }

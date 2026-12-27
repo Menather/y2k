@@ -10,7 +10,7 @@ export function notInstalled({ id, name, icon }: Pick<DesktopApp, "id" | "name" 
     icon,
     title: t.notInstalled.title,
     place: "both",
-    width: 360,
+    width: 410,
     dialog: true,
     Content: ({ close }) => (
       <MessageBox

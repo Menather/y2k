@@ -1,10 +1,10 @@
-.desktop { --taskbar: 34px; height: 100vh; user-select: none; cursor: default; }
+.desktop { --taskbar: 38px; height: 100vh; user-select: none; cursor: default; }
 .desktop button { cursor: default; }
 /* clip, pas hidden : une fenêtre à moitié sortie ne doit pas faire défiler le bureau. */
 .workspace { position: relative; height: calc(100vh - var(--taskbar)); overflow: clip; isolation: isolate; }
 
 .icons { display: flex; flex-flow: column wrap; align-content: flex-start; gap: 10px; width: max-content; height: 100%; padding: 12px 8px; }
-.desktop-icon { display: grid; justify-items: center; align-content: start; gap: 5px; width: 104px; min-height: 72px; padding: 4px 2px; color: #fff; }
+.desktop-icon { display: grid; justify-items: center; align-content: start; gap: 5px; width: 120px; min-height: 84px; padding: 4px 2px; color: #fff; }
 .desktop-icon span { padding: 1px 3px; border: 1px dotted transparent; }
 .desktop-icon:focus { outline: 0; }
 .desktop-icon:focus span { background: var(--navy); border-color: #ffff80; }
@@ -16,39 +16,39 @@
 .window.maximized { inset: 0; display: flex; flex-direction: column; }
 .window.maximized .window-body { flex: 1; overflow: auto; }
 .window.moving { outline: 2px dashed #000; outline-offset: 1px; cursor: move; }
-.title-bar { position: relative; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; background: linear-gradient(90deg, #808080, #b5b5b5); color: var(--face); touch-action: none; }
+.title-bar { position: relative; display: flex; align-items: center; gap: 2px; height: 25px; padding: 0 3px; background: linear-gradient(90deg, #808080, #b5b5b5); color: var(--face); touch-action: none; }
 .active > .title-bar { background: linear-gradient(90deg, var(--navy), #1084d0); color: #fff; }
 .title-text { flex: 1; padding-left: 3px; overflow: hidden; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
 .title-icon { display: block; padding: 1px; }
 .title-icon:focus-visible { outline: 1px dotted #fff; }
-.title-button { display: grid; place-items: center; width: 19px; height: 17px; background: var(--face); box-shadow: var(--raised); color: #000; }
+.title-button { display: grid; place-items: center; width: 22px; height: 19px; background: var(--face); box-shadow: var(--raised); color: #000; }
 .title-close { margin-left: 2px; }
 .title-button:active { box-shadow: var(--sunken); }
 .title-button:focus-visible { outline: 2px solid #ffff80; }
 
-.menu { display: flex; flex-direction: column; min-width: 150px; }
-.menu button { display: flex; align-items: center; gap: 10px; min-height: 24px; padding: 3px 24px 3px 12px; text-align: left; white-space: nowrap; }
+.menu { display: flex; flex-direction: column; min-width: 170px; }
+.menu button { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 3px 24px 3px 12px; text-align: left; white-space: nowrap; }
 .menu button:focus { outline: 0; background: var(--navy); color: #fff; }
 .menu button[aria-disabled="true"] { color: var(--shadow); }
 .menu .separated { position: relative; margin-top: 9px; }
 .menu .separated::before { content: ""; position: absolute; top: -5px; left: 2px; right: 2px; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); }
 .title-popup { position: absolute; z-index: 1; }
-.title-popup .menu { width: 150px; padding: 3px; background: var(--face); box-shadow: var(--raised); color: #000; }
+.title-popup .menu { width: 170px; padding: 3px; background: var(--face); box-shadow: var(--raised); color: #000; }
 
-.message-box { display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding: 18px 16px 14px; line-height: 1.35; }
+.message-box { display: grid; grid-template-columns: 40px 1fr; gap: 16px; padding: 18px 16px 14px; line-height: 1.35; }
 .message-box p + p { margin-top: 8px; }
 .message-box .push { grid-column: 1 / -1; justify-self: center; }
 
 .taskbar { position: relative; display: flex; gap: 6px; height: var(--taskbar); padding: 4px 3px 3px; background: var(--face); box-shadow: inset 0 1px var(--soft), inset 0 2px var(--light); }
 .start { position: relative; }
-.start-button { display: flex; align-items: center; gap: 5px; min-width: 0; height: 27px; padding: 3px 8px 3px 6px; font-weight: bold; }
+.start-button { display: flex; align-items: center; gap: 5px; min-width: 0; height: 31px; padding: 3px 8px 3px 6px; font-weight: bold; }
 .start-button.pressed, .start-button:active { padding: 4px 7px 2px 7px; }
-.start-menu { position: absolute; bottom: 30px; left: -1px; display: flex; padding: 3px; }
-.start-menu .menu button { min-height: 36px; }
-.start-band { display: flex; align-items: flex-start; width: 26px; padding: 8px 0; background: linear-gradient(0deg, var(--navy), #1084d0); color: #fff; }
-.start-band span { writing-mode: vertical-rl; rotate: 180deg; margin: auto 0 0; width: 26px; line-height: 26px; font-size: 17px; font-weight: bold; }
+.start-menu { position: absolute; bottom: 34px; left: -1px; display: flex; padding: 3px; }
+.start-menu .menu button { min-height: 41px; }
+.start-band { display: flex; align-items: flex-start; width: 30px; padding: 8px 0; background: linear-gradient(0deg, var(--navy), #1084d0); color: #fff; }
+.start-band span { writing-mode: vertical-rl; rotate: 180deg; margin: auto 0 0; width: 30px; line-height: 30px; font-size: 19px; font-weight: bold; }
 .tasks { flex: 1; display: flex; gap: 3px; min-width: 0; }
-.task { display: flex; align-items: center; gap: 5px; flex: 0 1 170px; min-width: 0; height: 27px; padding: 3px 7px; text-align: left; }
+.task { display: flex; align-items: center; gap: 5px; flex: 0 1 200px; min-width: 0; height: 31px; padding: 3px 7px; text-align: left; }
 .task.pressed { padding: 4px 6px 2px 8px; font-weight: bold; background: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px; }
 .task span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tray { display: grid; place-items: center; min-width: 78px; padding: 0 10px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }
+.tray { display: grid; place-items: center; min-width: 90px; padding: 0 10px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }

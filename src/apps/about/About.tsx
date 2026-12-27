@@ -9,7 +9,7 @@ export function About({ close }: ContentProps) {
   return (
     <div className="about">
       <div className="about-head">
-        <Icon name="logo" size={48} />
+        <Icon name="logo" size={56} />
         <div>
           <p className="about-name">{t.system}</p>
           <p>{t.about.tagline}</p>

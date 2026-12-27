@@ -8,7 +8,7 @@ import type { DesktopApp } from "./types";
 import { Window } from "./Window";
 import { initialState, reduce } from "./windows";
 
-const TASKBAR = 34; // même hauteur que --taskbar dans desktop.css
+const TASKBAR = 38; // même hauteur que --taskbar dans desktop.css
 const readArea = () => ({ width: window.innerWidth, height: window.innerHeight - TASKBAR });
 
 export function Desktop({ apps }: { apps: DesktopApp[] }) {
@@ -62,7 +62,7 @@ export function Desktop({ apps }: { apps: DesktopApp[] }) {
               // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il ouvre tout de suite.
               onClick={(event) => event.detail === 0 && open(app)}
             >
-              <Icon name={app.icon} size={32} />
+              <Icon name={app.icon} size={40} />
               <span>{app.name}</span>
             </button>
           ))}

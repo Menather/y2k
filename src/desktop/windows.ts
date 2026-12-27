@@ -35,9 +35,9 @@ export type DesktopAction =
   | { type: "resize"; area: Area };
 
 const GRIP = 96; // largeur de barre de titre toujours attrapable
-const BUTTONS = 70; // à gauche, les boutons de la fenêtre occupent le bout visible
-const TITLE = 26;
-const CASCADE = 26;
+const BUTTONS = 80; // à gauche, les boutons de la fenêtre occupent le bout visible
+const TITLE = 29;
+const CASCADE = 29;
 
 export function initialState(area: Area): DesktopState {
   return { area, windows: [], activeId: null, topZ: 0, focusRequest: 0, left: null };
