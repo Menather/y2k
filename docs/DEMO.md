@@ -45,7 +45,7 @@ Moments tirés d'une simulation simple (trois temps de décision, 75 à 97 % de 
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
 - Fenêtres qui se déplacent, se réduisent, s'agrandissent et se ferment.
-- File Inspector, boutique d'améliorations, messagerie avec un seul message, « Not installed » pour le reste, dont MillenniOS Explorer et Task Manager.
+- File Inspector, boutique d'améliorations, messagerie qui garde seulement le dernier message de la direction, « Not installed » pour le reste, dont MillenniOS Explorer et Task Manager.
 - Sauvegarde locale, remise à zéro avec confirmation.
 - Textes en anglais seulement.
 - Mention « prototype » visible, numéro de version, lien vers les issues GitHub.
@@ -62,5 +62,4 @@ Toute automatisation jouable, même une seule règle : elle est seulement évoqu
 
 ## À trancher par le directeur créatif
 
-- Le nom de l'entreprise et du responsable.
 - La licence du code. Aucun fichier de licence tant que ce n'est pas choisi.

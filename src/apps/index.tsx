@@ -2,14 +2,22 @@ import type { DesktopApp } from "../desktop/types";
 import { desktopText as t } from "../text";
 import { About } from "./about/About";
 import { Inspector } from "./inspector/Inspector";
+import { Messages } from "./messages/Messages";
 import { notInstalled } from "./not-installed/NotInstalled";
+import { Report } from "./report/Report";
+import { Settings } from "./settings/Settings";
 import { ShutDown } from "./shut-down/ShutDown";
+import { StartOver } from "./start-over/StartOver";
 
 // L'ordre est celui des icônes et du menu Démarrer.
 export const apps: DesktopApp[] = [
   { id: "inspector", name: t.apps.inspector, icon: "inspector", place: "both", width: 720, Content: Inspector },
+  { id: "messages", name: t.apps.messages, icon: "messages", place: "both", width: 540, Content: Messages },
   notInstalled({ id: "explorer", name: t.apps.explorer, icon: "explorer" }),
   notInstalled({ id: "tasks", name: t.apps.tasks, icon: "tasks" }),
+  { id: "settings", name: t.apps.settings, icon: "settings", place: "both", width: 480, Content: Settings },
   { id: "about", name: t.apps.about, icon: "about", place: "both", width: 500, Content: About },
   { id: "shutDown", name: t.apps.shutDown, icon: "shutDown", place: "menuEnd", width: 410, dialog: true, Content: ShutDown },
+  { id: "report", name: t.apps.report, icon: "report", place: "hidden", width: 520, Content: Report },
+  { id: "startOver", name: t.apps.startOver, icon: "warning", place: "hidden", width: 430, dialog: true, Content: StartOver },
 ];

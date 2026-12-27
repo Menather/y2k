@@ -3,8 +3,8 @@ export { balance } from "./balance";
 export type { Extension, FileAction, Problem, Upgrade, UpgradeId } from "./balance";
 export type { GameFile } from "./files";
 export {
-  advance, analysisMs, buy, canBuy, currentFile, decide, newGame, openFile, suggestedAction, summary,
+  advance, analysisMs, buy, canBuy, currentFile, currentMail, decide, newGame, openFile, readMail, suggestedAction, summary,
 } from "./game";
-export type { Decision, GameState, Phase, Summary } from "./game";
+export type { Decision, GameState, MailId, Phase, Summary } from "./game";
 export { analysisMessage, feedbackMessage } from "./messages";
 export { loadGame, resetGame, saveGame } from "./save";

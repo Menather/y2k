@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { advance, balance, decide, loadGame, newGame, openFile, resetGame, saveGame } from "../src/game";
+import { advance, balance, decide, loadGame, newGame, openFile, readMail, resetGame, saveGame } from "../src/game";
 import { SAVE_KEY } from "../src/game/save";
 
 const stored = new Map<string, string>();
@@ -18,7 +18,7 @@ const fresh = { phase: "waiting", processed: 0, money: 0 };
 const decided = decide(advance(openFile(newGame(1999)), balance.analysisMs), "validate");
 
 test("la partie reprend exactement où elle était", () => {
-  for (const state of [newGame(1999), advance(openFile(decided), 500), decided]) {
+  for (const state of [newGame(1999), advance(openFile(decided), 500), decided, readMail(decided)]) {
     expect(saveGame(state)).toBe(true);
     expect(loadGame()).toEqual(state);
   }
@@ -32,7 +32,7 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
     ...[
       { seed: -1 }, { phase: "lunch" }, { phase: "finished" }, { processed: 51 }, { processed: 1.5 }, { right: 2 },
       { money: -5 }, { money: "12" }, { upgrades: ["laser"] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
-      { playedMs: null }, { phase: "analyzing" }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null },
+      { playedMs: null }, { phase: "analyzing" }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" },
       { lastDecision: { fileId: 1, action: "explode", right: true, reward: 1 } },
     ].map((change) => ({ ...good, state: { ...decided, ...change } })),
   ];
@@ -40,6 +40,12 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
     stored.set(SAVE_KEY, value);
     expect(loadGame(), value).toMatchObject(fresh);
   }
+});
+
+test("une partie de la 0.2.0, sans messages, reprend où elle était", () => {
+  const { readMail: _, ...old } = decided;
+  stored.set(SAVE_KEY, JSON.stringify({ version: 1, state: old }));
+  expect(loadGame()).toEqual(decided);
 });
 
 test("un navigateur qui refuse le stockage ne bloque pas la partie", () => {

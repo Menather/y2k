@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, type ComponentType } from "react";
 import { desktopText as t, fill } from "../text";
 import "./desktop.css";
 import { Icon } from "./icons";
@@ -11,11 +11,21 @@ import { initialState, reduce } from "./windows";
 const TASKBAR = 38; // même hauteur que --taskbar dans desktop.css
 const readArea = () => ({ width: window.innerWidth, height: window.innerHeight - TASKBAR });
 
-export function Desktop({ apps }: { apps: DesktopApp[] }) {
+interface Props {
+  apps: DesktopApp[];
+  /** Programme sans fenêtre, lancé avec le bureau, qui peut ouvrir des applications. */
+  Background: ComponentType<{ open: (id: string) => void }>;
+}
+
+export function Desktop({ apps, Background }: Props) {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(readArea()));
   const { activeId, focusRequest, left } = state;
   const icons = useRef<HTMLDivElement>(null);
   const open = (app: DesktopApp) => dispatch({ type: "open", id: app.id, width: app.width });
+  const openById = useCallback(
+    (id: string) => dispatch({ type: "open", id, width: apps.find((app) => app.id === id)!.width }),
+    [apps],
+  );
 
   useEffect(() => {
     const onResize = () => dispatch({ type: "resize", area: readArea() });
@@ -36,6 +46,7 @@ export function Desktop({ apps }: { apps: DesktopApp[] }) {
 
   return (
     <div className="desktop">
+      <Background open={openById} />
       <main
         className="workspace"
         onPointerDown={(event) => {
@@ -73,7 +84,7 @@ export function Desktop({ apps }: { apps: DesktopApp[] }) {
           {fill(t.watermark, { version: __VERSION__ })}
         </p>
         {state.windows.map((w) => (
-          <Window key={w.id} app={apps.find((a) => a.id === w.id)!} state={w} area={state.area} active={w.id === activeId} dispatch={dispatch} />
+          <Window key={w.id} app={apps.find((a) => a.id === w.id)!} state={w} area={state.area} active={w.id === activeId} dispatch={dispatch} open={openById} />
         ))}
       </main>
       <Taskbar apps={apps} state={state} open={open} dispatch={dispatch} />

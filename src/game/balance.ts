@@ -23,6 +23,10 @@ export interface Upgrade {
 export interface Balance {
   demoFiles: number;
   campaignFiles: number;
+  /** Nombre de fichiers traités quand arrive l'annonce du budget d'automatisation. */
+  budgetMailAt: number;
+  /** Durée de l'écran de démarrage. */
+  bootMs: number;
   analysisMs: number;
   wrongReward: number;
   opening: { extension: Extension; actions: FileAction[] };

@@ -15,25 +15,63 @@ for (const [width, height] of SIZES) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
+  const shot = (name) => page.screenshot({ path: `build/shots/${width}x${height}-${name}.png` });
+  const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
+  const start = () => page.locator(".boot").click();
+  const press = (name) => page.getByRole("button", { name, exact: true }).click();
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
   if ((await page.locator("#root > *").count()) === 0) errors.push(`page vide en ${width} x ${height}`);
-  await page.screenshot({ path: `build/shots/${width}x${height}.png` });
-  // Le même bureau en service : deux fenêtres et le menu Démarrer.
-  await page.locator("#icon-explorer").dblclick();
-  await page.locator("#icon-about").dblclick();
-  await page.locator("#start-button").click();
-  await page.screenshot({ path: `build/shots/${width}x${height}-open.png` });
-  // File Inspector : l'analyse finie, puis la réponse, retrouvée après un rafraîchissement.
-  await page.reload({ waitUntil: "networkidle" });
-  await page.locator("#icon-inspector").dblclick();
+  await shot("boot");
+  // L'accueil arrive tout seul, puis mène au premier fichier.
+  await page.locator(".mail").waitFor();
+  await shot("assignment");
+  await page.locator(".mail .push").click();
   await page.locator(".inspector-result").waitFor();
-  await page.screenshot({ path: `build/shots/${width}x${height}-inspector.png` });
+  await shot("inspector");
   await page.locator(".inspector-actions button").first().click();
   const status = await page.locator(".inspector-status").innerText();
   await page.reload({ waitUntil: "networkidle" });
-  await page.locator("#icon-inspector").dblclick();
+  await start();
   if ((await page.locator(".inspector-status").innerText()) !== status) errors.push("partie perdue après un rafraîchissement");
-  await page.screenshot({ path: `build/shots/${width}x${height}-resumed.png` });
+  // Le bureau en service : plusieurs fenêtres et le menu Démarrer.
+  await page.locator("#icon-explorer").dblclick();
+  await page.locator("#icon-settings").dblclick();
+  await page.locator("#start-button").click();
+  await shot("open");
+  // Pour voir les messages sans jouer 50 fichiers, on avance la partie sauvegardée.
+  const jump = async (processed) => {
+    const { version, state } = await save();
+    const upgrades = ["ram", "inspector"];
+    const lastDecision = { ...state.lastDecision, fileId: processed };
+    const later = { ...state, phase: "waiting", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision };
+    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
+    await page.reload({ waitUntil: "networkidle" });
+    await start();
+  };
+  const processOne = async () => {
+    await page.locator(".inspector").press("n");
+    await page.locator(".inspector-actions .suggested").click();
+  };
+  await jump(39);
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("budget");
+  await page.locator(".mail .push").click();
+  await jump(49);
+  if (await page.locator(".mail").count()) errors.push("message déjà lu affiché une deuxième fois");
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("report");
+  // Recommencer : confirmation, redémarrage, accueil.
+  await press("Start over");
+  await shot("start-over");
+  await page.locator(".message-buttons button").first().click();
+  await start();
+  await page.locator(".mail").waitFor();
+  if ((await save()).state.processed !== 0) errors.push("la partie n'est pas repartie de zéro");
   await page.close();
 }
 await browser.close();

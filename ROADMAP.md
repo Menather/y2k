@@ -22,9 +22,9 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 
 ## Jalon 3 : la démo complète
 
-- [ ] Écran de démarrage, accueil, message d'annonce, fin au 50e fichier
-- [ ] Textes relus, en anglais
-- [ ] Réglages : remise à zéro, fenêtres remises en place
+- [x] Écran de démarrage, accueil, message d'annonce, fin au 50e fichier
+- [x] Textes relus, en anglais
+- [x] Réglages : remise à zéro, fenêtres remises en place
 - [ ] Sons et bouton muet, seulement si le reste est bon
 
 ## Jalon 4 : les premiers joueurs

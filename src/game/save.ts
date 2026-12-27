@@ -1,5 +1,5 @@
 import { balance } from "./balance";
-import { analysisMs, newGame, type Decision, type GameState, type Phase } from "./game";
+import { analysisMs, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
 const SAVE_VERSION = 1;
@@ -18,7 +18,11 @@ export function saveGame(state: GameState): boolean {
 export function loadGame(): GameState {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
-    if (isRecord(saved) && saved.version === SAVE_VERSION && isGameState(saved.state)) return saved.state;
+    if (isRecord(saved) && saved.version === SAVE_VERSION && isRecord(saved.state)) {
+      // Avant la 0.3.0, les messages n'existaient pas : une partie d'alors n'en a lu aucun.
+      const state = { readMail: null, ...saved.state };
+      if (isGameState(state)) return state;
+    }
   } catch {
     // Rien à réparer : on repart d'une nouvelle partie.
   }
@@ -49,7 +53,7 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, phase, processed, right, money, upgrades, analysisLeftMs, playedMs, lastDecision } = value;
+  const { seed, phase, processed, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail } = value;
   return (
     isCount(seed, 2 ** 32 - 1) &&
     PHASES.includes(phase) &&
@@ -64,7 +68,8 @@ function isGameState(value: unknown): value is GameState {
     isDuration(analysisLeftMs) &&
     analysisLeftMs <= analysisMs(value as unknown as GameState) &&
     (phase === "analyzing") === (analysisLeftMs > 0) &&
-    (processed === 0 ? lastDecision === null : isDecision(lastDecision, processed))
+    (processed === 0 ? lastDecision === null : isDecision(lastDecision, processed)) &&
+    (readMail === null || MAILS.some((mail) => mail === readMail))
   );
 }
 

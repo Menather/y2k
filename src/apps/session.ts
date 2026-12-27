@@ -1,19 +1,23 @@
-import { useSyncExternalStore } from "react";
-import { advance, loadGame, saveGame, type GameState } from "../game";
+import { useEffect, useSyncExternalStore } from "react";
+import { advance, loadGame, resetGame, saveGame, type GameState } from "../game";
 
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
 
 const TICK_MS = 100;
 
 let state = loadGame();
-let timer: ReturnType<typeof setInterval> | undefined;
+let run = 0;
 let lastTick = 0;
 const listeners = new Set<() => void>();
 
 function replace(next: GameState): void {
   if (next === state) return;
   // Le temps qui passe ne suffit pas à sauvegarder : seulement une action, ou une analyse finie.
-  const onlyTime = next.phase === state.phase && next.processed === state.processed && next.upgrades === state.upgrades;
+  const onlyTime =
+    next.phase === state.phase &&
+    next.processed === state.processed &&
+    next.upgrades === state.upgrades &&
+    next.readMail === state.readMail;
   state = next;
   if (!onlyTime) saveGame(state);
   listeners.forEach((listener) => listener());
@@ -27,20 +31,30 @@ function tick(): void {
   if (!document.hidden) replace(advance(state, elapsed));
 }
 
-// Le temps ne passe que si une application du jeu est ouverte.
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  if (listeners.size === 1) {
-    lastTick = performance.now();
-    timer = setInterval(tick, TICK_MS);
-  }
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) clearInterval(timer);
-  };
+  return () => void listeners.delete(listener);
 }
 
 export const useGame = (): GameState => useSyncExternalStore(subscribe, () => state);
 
+/** Le temps de jeu passe tant que l'application qui appelle ceci est ouverte. */
+export function useGameClock(): void {
+  useEffect(() => {
+    lastTick = performance.now();
+    const timer = setInterval(tick, TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
+}
+
 /** Applique une règle de src/game/ à la partie en cours, et sauvegarde. */
 export const act = (rule: (current: GameState) => GameState): void => replace(rule(state));
+
+/** Numéro de la partie depuis l'ouverture de la page. Il change quand on recommence : l'ordinateur redémarre. */
+export const useRun = (): number => useSyncExternalStore(subscribe, () => run);
+
+export function startOver(): void {
+  state = resetGame();
+  run++;
+  listeners.forEach((listener) => listener());
+}

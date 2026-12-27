@@ -1,9 +1,8 @@
 import { Icon } from "../../desktop/icons";
 import type { ContentProps } from "../../desktop/types";
 import { desktopText as t, fill } from "../../text";
+import { ISSUES } from "../links";
 import "./about.css";
-
-const ISSUES = "https://github.com/Menather/y2k/issues";
 
 export function About({ close }: ContentProps) {
   return (

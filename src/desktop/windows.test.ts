@@ -40,3 +40,13 @@ test("la barre de titre reste toujours à portée", () => {
   expect(small.windows[0]!.x).toBeLessThanOrEqual(704);
   expect(small.windows[0]!.y).toBeLessThan(500);
 });
+
+test("remettre les fenêtres en place les ramène à leur départ, sans changer la fenêtre active", () => {
+  const start = run(open("a"), open("b"));
+  const messy = [open("a"), open("b"), { type: "move", id: "a", x: 900, y: 600 }, { type: "toggleMaximize", id: "b" }] as DesktopAction[];
+  const state = run(...messy, { type: "arrange" });
+  expect(state.activeId).toBe("b");
+  expect(state.windows.map(({ x, y, maximized }) => ({ x, y, maximized }))).toEqual(
+    start.windows.map(({ x, y, maximized }) => ({ x, y, maximized })),
+  );
+});

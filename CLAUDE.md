@@ -24,6 +24,8 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - Explorateur de fichiers : MillenniOS Explorer
 - Gestionnaire des tâches : Task Manager
 - Logiciel principal : File Inspector
+- Entreprise : Worldwide Company
+- Responsable, qui signe les messages : Mr Sylvester
 - Écran de démarrage : « MillenniOS — Making the future compatible. »
 
 MillenniOS 99 est un système fictif inspiré de Windows 98, pas une interface Windows modernisée : fenêtres grises, barres de titre bleues, boutons en relief, barre des tâches, menu Démarrer, icônes rétro. Ces noms remplacent ceux de `docs/design/`. Un autre nom à inventer se propose d'abord au directeur créatif.

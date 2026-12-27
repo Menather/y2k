@@ -1,0 +1,7 @@
+.mail { display: grid; gap: 12px; padding: 12px; line-height: 1.4; }
+.mail dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0; }
+.mail dt { color: var(--dark); }
+.mail dd { margin: 0; font-weight: bold; }
+.mail-body { display: grid; gap: 12px; padding: 16px; background: #fff; }
+.mail-headline { font-size: 1.25em; font-weight: bold; }
+.mail .push { justify-self: end; min-height: 34px; padding-inline: 16px; }

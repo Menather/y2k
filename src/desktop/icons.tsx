@@ -30,6 +30,47 @@ const drawings = {
       <path fill="#ff8000" d="M24 23h1v1h1v1h1v1h1v1h1v2h-1v-1h-1v-1h-1v-1h-1v-1h-1z" />
     </>
   ),
+  // Une enveloppe cachetée.
+  messages: (
+    <>
+      <path fill="#000" d="M1 6h30v21H1z" />
+      <path fill="#ffffc0" d="M2 7h28v19H2z" />
+      <path fill="#a89870" d="M3 25h27V8h-1v16H3z" />
+      <path fill="#000" d="M2 7h2v2h2v2h2v2h2v2h2v2h2v1h4v-1h2v-2h2v-2h2v-2h2V9h2V7h2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v1h-4v-1h-2v-2h-2v-2H8v-2H6v-2H4V9H2z" />
+      <path fill="#800000" d="M13 15h6v1h1v5h-1v1h-6v-1h-1v-5h1z" />
+      <path fill="#ff0000" d="M13 16h6v4h-6z" />
+      <path fill="#ff8080" d="M14 16h2v1h-1v1h-1z" />
+    </>
+  ),
+  // Trois curseurs sur un boîtier beige.
+  settings: (
+    <>
+      <path fill="#000" d="M2 3h28v26H2z" />
+      <path fill="#e8dcc0" d="M3 4h26v24H3z" />
+      <path fill="#fff" d="M3 4h26v1H3zM3 4h1v24H3z" />
+      <path fill="#a89870" d="M28 5h1v23H4v-1h24z" />
+      <path fill="#000" d="M8 7h2v18H8zM15 7h2v18h-2zM22 7h2v18h-2z" />
+      <path fill="#000" d="M5 17h8v5H5zM12 9h8v5h-8zM19 14h8v5h-8z" />
+      <path fill="#ff0000" d="M6 18h6v3H6z" />
+      <path fill="#ffff00" d="M13 10h6v3h-6z" />
+      <path fill="#0000c0" d="M20 15h6v3h-6z" />
+      <path fill="#fff" d="M6 18h6v1H6zM13 10h6v1h-6zM20 15h6v1h-6z" />
+    </>
+  ),
+  // Une feuille avec un ruban.
+  report: (
+    <>
+      <path fill="#000" d="M4 1h24v26H4z" />
+      <path fill="#fff" d="M5 2h22v24H5z" />
+      <path fill="#c0c0c0" d="M26 3h1v23H6v-1h20z" />
+      <path fill="#000080" d="M8 5h16v2H8z" />
+      <path fill="#808080" d="M8 10h16v1H8zM8 13h16v1H8zM8 16h7v1H8zM8 19h7v1H8z" />
+      <path fill="#000" d="M18 15h6v1h1v1h1v6h-1v8h-2v-1h-1v-1h-2v1h-1v1h-2v-8h-1v-6h1v-1h1z" />
+      <path fill="#0000c0" d="M18 23h2v5h-1v1h-1zM22 23h2v6h-1v-1h-1z" />
+      <path fill="#ff8000" d="M18 16h6v1h1v5h-1v1h-6v-1h-1v-5h1z" />
+      <path fill="#ffff00" d="M19 17h4v5h-4z" />
+    </>
+  ),
   // Un classeur à tiroirs, dont un ouvert.
   explorer: (
     <>

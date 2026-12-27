@@ -32,6 +32,7 @@ export type DesktopAction =
   | { type: "minimize"; id: string }
   | { type: "toggleMaximize"; id: string }
   | { type: "move"; id: string; x: number; y: number }
+  | { type: "arrange" }
   | { type: "resize"; area: Area };
 
 const GRIP = 96; // largeur de barre de titre toujours attrapable
@@ -49,6 +50,11 @@ export function clamp(x: number, y: number, width: number, area: Area): { x: num
     x: Math.round(Math.max(GRIP + BUTTONS - width, Math.min(x, area.width - GRIP))),
     y: Math.round(Math.max(0, Math.min(y, area.height - TITLE))),
   };
+}
+
+/** Place numéro `step` de la cascade. */
+function cascade(step: number, width: number, area: Area): { x: number; y: number } {
+  return clamp((area.width - width) / 2 + step * CASCADE, area.height * 0.18 + step * CASCADE, width, area);
 }
 
 function update(state: DesktopState, id: string, change: Partial<WindowState>): DesktopState {
@@ -78,15 +84,17 @@ export function reduce(state: DesktopState, action: DesktopAction): DesktopState
     const { area } = action;
     return { ...state, area, windows: state.windows.map((w) => ({ ...w, ...clamp(w.x, w.y, w.width, area) })) };
   }
+  if (action.type === "arrange") {
+    return { ...state, windows: state.windows.map((w, step) => ({ ...w, ...cascade(step, w.width, state.area), maximized: false })) };
+  }
   const current = state.windows.find((w) => w.id === action.id);
   if (action.type === "open") {
     if (current) return activate(state, action.id);
     const { width } = action;
     // Première place libre de la cascade, pour ne jamais recouvrir exactement une autre fenêtre.
-    const base = { x: (state.area.width - width) / 2, y: state.area.height * 0.18 };
     let step = 0;
-    while (state.windows.some((w) => w.y === Math.round(base.y + step * CASCADE))) step++;
-    const place = clamp(base.x + step * CASCADE, base.y + step * CASCADE, width, state.area);
+    while (state.windows.some((w) => w.y === Math.round(state.area.height * 0.18 + step * CASCADE))) step++;
+    const place = cascade(step, width, state.area);
     const opened = { id: action.id, ...place, width, z: 0, minimized: false, maximized: false };
     return activate({ ...state, windows: [...state.windows, opened] }, action.id);
   }
