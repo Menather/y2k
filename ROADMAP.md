@@ -14,9 +14,9 @@ Validation du directeur créatif : l'allure du bureau, sur captures puis en lign
 
 ## Jalon 2 : la boucle jouable
 
-- [ ] File Inspector branché sur les règles
-- [ ] Boutique et effet visible des trois améliorations
-- [ ] Reprise de la partie après un rafraîchissement
+- [x] File Inspector branché sur les règles
+- [x] Boutique et effet visible des trois améliorations
+- [x] Reprise de la partie après un rafraîchissement
 
 Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sinon, revoir la boucle avant d'ajouter quoi que ce soit.
 

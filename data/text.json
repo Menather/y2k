@@ -45,6 +45,37 @@
       ]
     }
   },
+  "inspector": {
+    "actions": { "validate": "&Validate", "correct": "&Correct", "delete": "&Delete" },
+    "next": "Open &next file",
+    "type": "Type",
+    "typeValue": "{extension} file",
+    "size": "Size",
+    "sizeValue": "{size} KB",
+    "path": "Location",
+    "analysis": "Analysis",
+    "analyzing": "Analyzing...",
+    "recommended": "Recommended action: {action}.",
+    "noFile": "No file open",
+    "ready": "Ready for the next file.",
+    "finished": "All {count} files of this prototype are processed. More paperwork is on its way.",
+    "earned": "+${reward}",
+    "processed": "Files processed: {count}",
+    "remaining": "Files remaining: {count}",
+    "money": "Money: ${money}",
+    "upgrades": {
+      "title": "Upgrades",
+      "buy": "Buy",
+      "buyLabel": "Buy {name} for ${cost}",
+      "price": "${cost}",
+      "installed": "Installed",
+      "items": {
+        "ram": { "name": "Memory module", "effect": "Analysis takes {after} s instead of {before} s." },
+        "inspector": { "name": "File Inspector 1.1", "effect": "Highlights the recommended action." },
+        "mouse": { "name": "Wheel mouse", "effect": "Opens the next file automatically." }
+      }
+    }
+  },
   "game": {
     "copyName": "Copy of {original}",
     "folders": [

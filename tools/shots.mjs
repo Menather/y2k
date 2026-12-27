@@ -23,6 +23,17 @@ for (const [width, height] of SIZES) {
   await page.locator("#icon-about").dblclick();
   await page.locator("#start-button").click();
   await page.screenshot({ path: `build/shots/${width}x${height}-open.png` });
+  // File Inspector : l'analyse finie, puis la réponse, retrouvée après un rafraîchissement.
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#icon-inspector").dblclick();
+  await page.locator(".inspector-result").waitFor();
+  await page.screenshot({ path: `build/shots/${width}x${height}-inspector.png` });
+  await page.locator(".inspector-actions button").first().click();
+  const status = await page.locator(".inspector-status").innerText();
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#icon-inspector").dblclick();
+  if ((await page.locator(".inspector-status").innerText()) !== status) errors.push("partie perdue après un rafraîchissement");
+  await page.screenshot({ path: `build/shots/${width}x${height}-resumed.png` });
   await page.close();
 }
 await browser.close();
