@@ -18,6 +18,11 @@ for (const [width, height] of SIZES) {
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
   if ((await page.locator("#root > *").count()) === 0) errors.push(`page vide en ${width} x ${height}`);
   await page.screenshot({ path: `build/shots/${width}x${height}.png` });
+  // Le même bureau en service : deux fenêtres et le menu Démarrer.
+  await page.locator("#icon-explorer").dblclick();
+  await page.locator("#icon-about").dblclick();
+  await page.locator("#start-button").click();
+  await page.screenshot({ path: `build/shots/${width}x${height}-open.png` });
   await page.close();
 }
 await browser.close();

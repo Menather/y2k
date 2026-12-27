@@ -1,18 +1,31 @@
+/* Style général : couleurs, reliefs et boutons, communs au bureau et aux applications. */
+:root {
+  --face: #c0c0c0;
+  --light: #fff;
+  --soft: #dfdfdf;
+  --shadow: #808080;
+  --dark: #404040;
+  --navy: #000080;
+  --teal: #008080;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--soft);
+  --sunken: inset -1px -1px var(--light), inset 1px 1px var(--shadow), inset -2px -2px var(--soft), inset 2px 2px var(--dark);
+}
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: #008080;
+  overflow: hidden;
+  background: var(--teal);
   font: 13px Tahoma, "MS Sans Serif", Arial, sans-serif;
   color: #000;
 }
-.wait {
-  width: 320px;
-  padding: 2px;
-  background: #c0c0c0;
-  box-shadow: inset -1px -1px #404040, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
-}
-.wait p { margin: 0; padding: 12px; }
-.wait .wait-title { margin: 2px; padding: 3px 6px; background: #000080; color: #fff; font-weight: bold; }
-.wait .wait-version { padding-top: 0; color: #404040; }
+p { margin: 0; }
+button { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
+a { color: #0000c0; }
+a:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+.icon { display: block; flex: none; }
+.raised { background: var(--face); box-shadow: var(--raised); }
+.sunken { box-shadow: var(--sunken); }
+
+.push { min-width: 84px; min-height: 26px; padding: 3px 10px; background: var(--face); box-shadow: var(--raised); }
+.push:active, .push.pressed { box-shadow: var(--sunken); padding: 4px 9px 2px 11px; }
+.push:focus-visible { outline: 1px dotted #000; outline-offset: -5px; border: 1px solid #000; }
