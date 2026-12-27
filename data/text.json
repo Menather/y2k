@@ -1,0 +1,48 @@
+{
+  "desktop": {
+    "system": "MillenniOS 99",
+    "watermark": "Prototype, version {version}",
+    "start": "Start",
+    "startMenu": "Start menu",
+    "desktopIcons": "Desktop",
+    "taskbar": "Taskbar",
+    "clock": "December 1999",
+    "windowMenu": "Window menu for {title}",
+    "restore": "Restore",
+    "move": "Move",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close",
+    "ok": "OK",
+    "apps": {
+      "inspector": "File Inspector",
+      "explorer": "MillenniOS Explorer",
+      "tasks": "Task Manager",
+      "about": "About MillenniOS 99",
+      "shutDown": "Shut Down"
+    },
+    "notInstalled": {
+      "title": "Not installed",
+      "message": "{app} is not installed on this workstation.",
+      "detail": "Please contact the IT department. The IT department is not installed either."
+    },
+    "shutDown": {
+      "message": "It is not safe to turn off your computer.",
+      "detail": "There is still work to do. There will be work to do for quite some time.",
+      "confirm": "Keep working"
+    },
+    "about": {
+      "tagline": "Making the future compatible.",
+      "version": "Prototype, version {version}",
+      "feedback": "Send feedback",
+      "keyboard": "Using this workstation without a mouse",
+      "keys": [
+        ["Tab", "Go to the next item"],
+        ["Arrow keys", "Choose an icon or a menu command"],
+        ["Enter", "Open the selected item"],
+        ["Esc", "Close a menu or a message"],
+        ["Window icon", "Open its menu to move, minimize, maximize or close. When moving, use the arrow keys, then Enter."]
+      ]
+    }
+  }
+}

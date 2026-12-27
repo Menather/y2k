@@ -1,0 +1,109 @@
+// État des fenêtres, sans React : ce fichier se teste seul.
+
+export interface Area { width: number; height: number }
+
+export interface WindowState {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  z: number;
+  minimized: boolean;
+  maximized: boolean;
+}
+
+export interface DesktopState {
+  area: Area;
+  /** Dans l'ordre d'ouverture, celui de la barre des tâches. */
+  windows: WindowState[];
+  activeId: string | null;
+  topZ: number;
+  /** Augmente quand le clavier doit rejoindre la fenêtre active. */
+  focusRequest: number;
+  /** Fenêtre qui vient de partir : le clavier revient à son icône ou à son bouton. */
+  left: { id: string; how: "closed" | "minimized" } | null;
+}
+
+export type DesktopAction =
+  | { type: "open"; id: string; width: number }
+  | { type: "focus"; id: string }
+  | { type: "deactivate" }
+  | { type: "close"; id: string }
+  | { type: "minimize"; id: string }
+  | { type: "toggleMaximize"; id: string }
+  | { type: "move"; id: string; x: number; y: number }
+  | { type: "resize"; area: Area };
+
+const GRIP = 96; // largeur de barre de titre toujours attrapable
+const BUTTONS = 70; // à gauche, les boutons de la fenêtre occupent le bout visible
+const TITLE = 26;
+const CASCADE = 26;
+
+export function initialState(area: Area): DesktopState {
+  return { area, windows: [], activeId: null, topZ: 0, focusRequest: 0, left: null };
+}
+
+/** Garde la barre de titre à portée, quelle que soit la taille du navigateur. */
+export function clamp(x: number, y: number, width: number, area: Area): { x: number; y: number } {
+  return {
+    x: Math.round(Math.max(GRIP + BUTTONS - width, Math.min(x, area.width - GRIP))),
+    y: Math.round(Math.max(0, Math.min(y, area.height - TITLE))),
+  };
+}
+
+function update(state: DesktopState, id: string, change: Partial<WindowState>): DesktopState {
+  return { ...state, windows: state.windows.map((w) => (w.id === id ? { ...w, ...change } : w)) };
+}
+
+function activate(state: DesktopState, id: string): DesktopState {
+  const z = state.topZ + 1;
+  return {
+    ...update(state, id, { z, minimized: false }),
+    activeId: id,
+    topZ: z,
+    focusRequest: state.focusRequest + 1,
+    left: null,
+  };
+}
+
+/** Après un départ, la fenêtre visible la plus haute prend la main. */
+function activateNext(state: DesktopState, left: DesktopState["left"]): DesktopState {
+  const next = state.windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
+  return next ? activate(state, next.id) : { ...state, activeId: null, focusRequest: state.focusRequest + 1, left };
+}
+
+export function reduce(state: DesktopState, action: DesktopAction): DesktopState {
+  if (action.type === "deactivate") return state.activeId === null ? state : { ...state, activeId: null, left: null };
+  if (action.type === "resize") {
+    const { area } = action;
+    return { ...state, area, windows: state.windows.map((w) => ({ ...w, ...clamp(w.x, w.y, w.width, area) })) };
+  }
+  const current = state.windows.find((w) => w.id === action.id);
+  if (action.type === "open") {
+    if (current) return activate(state, action.id);
+    const { width } = action;
+    // Première place libre de la cascade, pour ne jamais recouvrir exactement une autre fenêtre.
+    const base = { x: (state.area.width - width) / 2, y: state.area.height * 0.18 };
+    let step = 0;
+    while (state.windows.some((w) => w.y === Math.round(base.y + step * CASCADE))) step++;
+    const place = clamp(base.x + step * CASCADE, base.y + step * CASCADE, width, state.area);
+    const opened = { id: action.id, ...place, width, z: 0, minimized: false, maximized: false };
+    return activate({ ...state, windows: [...state.windows, opened] }, action.id);
+  }
+  if (!current) return state;
+  switch (action.type) {
+    case "focus":
+      return state.activeId === action.id && !current.minimized ? state : activate(state, action.id);
+    case "close":
+      return activateNext(
+        { ...state, windows: state.windows.filter((w) => w.id !== action.id) },
+        { id: action.id, how: "closed" },
+      );
+    case "minimize":
+      return activateNext(update(state, action.id, { minimized: true }), { id: action.id, how: "minimized" });
+    case "toggleMaximize":
+      return activate(update(state, action.id, { maximized: !current.maximized }), action.id);
+    case "move":
+      return current.maximized ? state : update(state, action.id, clamp(action.x, action.y, current.width, state.area));
+  }
+}

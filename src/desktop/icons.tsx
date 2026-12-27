@@ -1,0 +1,117 @@
+import type { ReactNode } from "react";
+
+// Icônes dessinées pour le jeu, sur une grille de 32 pixels (10 pour les boutons de fenêtre).
+const drawings = {
+  // Le soleil d'un nouveau millénaire qui se lève sur l'horizon.
+  logo: (
+    <>
+      <path fill="#000" d="M9 5h14v2h3v3h2v3h2v7H2v-7h2v-3h2V7h3z" />
+      <path fill="#ff8000" d="M10 7h12v2h3v3h2v3h1v4H4v-4h1v-3h2V9h3z" />
+      <path fill="#ffff00" d="M12 11h8v2h3v3h1v3H8v-3h1v-3h3z" />
+      <path fill="#fff" d="M13 13h4v2h-3v2h-2v-3h1z" />
+      <path fill="#000080" d="M2 20h28v3H2zM5 25h22v2H5zM10 29h12v2H10z" />
+      <path fill="#1084d0" d="M4 21h8v1H4zM18 21h6v1h-6zM9 25h7v1H9z" />
+    </>
+  ),
+  // Une feuille quadrillée sous une loupe.
+  inspector: (
+    <>
+      <path fill="#000" d="M3 1h16l6 6v23H3z" />
+      <path fill="#fff" d="M4 2h14v6h6v21H4z" />
+      <path fill="#c0c0c0" d="M19 3v4h4v-1h-1V5h-1V4h-1V3zM23 9h1v20H5v-1h18z" />
+      <path fill="#000080" d="M6 5h9v2H6z" />
+      <path fill="#808080" d="M6 10h13v1H6zM6 13h6v1H6zM6 16h4v1H6zM6 19h4v1H6zM6 22h5v1H6zM6 25h9v1H6z" />
+      <path fill="#000" d="M15 11h7v1h2v2h1v7h-1v2h-2v1h-7v-1h-2v-2h-1v-7h1v-2h2z" />
+      <path fill="#c0c0c0" d="M15 12h7v2h2v7h-2v2h-7v-2h-2v-7h2z" />
+      <path fill="#a0ffff" d="M15 14h7v7h-7z" />
+      <path fill="#fff" d="M16 14h3v1h-2v1h-1v2h-1v-3h1z" />
+      <path fill="#ff0000" d="M18 15h2v3h-2zM18 19h2v1h-2z" />
+      <path fill="#000" d="M23 22h2v1h1v1h1v1h1v1h1v1h1v3h-3v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-2h1z" />
+      <path fill="#ff8000" d="M24 23h1v1h1v1h1v1h1v1h1v2h-1v-1h-1v-1h-1v-1h-1v-1h-1z" />
+    </>
+  ),
+  // Un classeur à tiroirs, dont un ouvert.
+  explorer: (
+    <>
+      <path fill="#000" d="M7 1h19v30H7z" />
+      <path fill="#dfdfdf" d="M8 2h15v28H8z" />
+      <path fill="#808080" d="M23 2h2v28h-2zM8 10h15v1H8zM8 29h15v1H8z" />
+      <path fill="#fff" d="M8 2h15v1H8zM8 2h1v8H8zM8 22h15v1H8z" />
+      <path fill="#404040" d="M13 5h5v2h-5zM13 25h5v2h-5z" />
+      <path fill="#ffff00" d="M6 9h5v1h9v4H6z" />
+      <path fill="#808000" d="M6 9h1v4H6zM11 9h1v1h-1z" />
+      <path fill="#fff" d="M9 11h10v2H9z" />
+      <path fill="#000" d="M3 13h20v9H3z" />
+      <path fill="#c0c0c0" d="M4 14h18v7H4z" />
+      <path fill="#fff" d="M4 14h18v1H4zM4 14h1v7H4z" />
+      <path fill="#404040" d="M10 17h6v2h-6z" />
+    </>
+  ),
+  // Un écran beige et sa courbe d'activité.
+  tasks: (
+    <>
+      <path fill="#000" d="M2 3h28v21H2zM10 24h12v3h4v3H6v-3h4z" />
+      <path fill="#e8dcc0" d="M3 4h26v19H3zM11 24h10v3H11zM7 28h18v1H7z" />
+      <path fill="#a89870" d="M28 5h1v18H4v-1h24zM11 26h10v1H11z" />
+      <path fill="#000" d="M5 6h22v14H5z" />
+      <path fill="#006000" d="M6 9h20v1H6zM6 13h20v1H6zM6 17h20v1H6zM10 7h1v12h-1zM15 7h1v12h-1zM20 7h1v12h-1z" />
+      <path fill="#00ff00" d="M6 16h3v2H6zM8 13h2v4H8zM9 12h3v2H9zM11 13h2v4h-2zM12 16h3v2h-3zM14 10h2v7h-2zM15 8h3v2h-3zM17 9h2v6h-2zM18 14h4v2h-4zM21 11h2v4h-2zM22 10h4v2h-4z" />
+      <path fill="#00c000" d="M24 21h2v1h-2z" />
+    </>
+  ),
+  // Une fiche avec un « i ».
+  about: (
+    <>
+      <path fill="#000" d="M11 2h10v1h4v2h2v2h2v4h1v8h-1v4h-2v2h-2v2h-4v1h-3v3h-2v-1h-2v-2h-3v-1H7v-2H5v-2H3v-4H2v-8h1V7h2V5h2V3h4z" />
+      <path fill="#fff" d="M11 3h10v2h4v2h2v4h1v8h-1v4h-2v2h-4v1h-4v2h-1v-2h-5v-2H7v-2H5v-4H3v-8h2V7h2V5h4z" />
+      <path fill="#0000c0" d="M14 6h4v4h-4zM12 12h6v9h2v2h-8v-2h2v-7h-2z" />
+    </>
+  ),
+  // Un interrupteur mural.
+  shutDown: (
+    <>
+      <path fill="#000" d="M7 2h18v28H7z" />
+      <path fill="#e8dcc0" d="M8 3h16v26H8z" />
+      <path fill="#fff" d="M8 3h16v1H8zM8 3h1v26H8z" />
+      <path fill="#a89870" d="M23 4h1v25H9v-1h14z" />
+      <path fill="#000" d="M12 9h8v14h-8z" />
+      <path fill="#808080" d="M13 10h6v5h-6z" />
+      <path fill="#ff0000" d="M13 15h6v7h-6z" />
+      <path fill="#ff8080" d="M13 15h6v1h-6z" />
+      <path fill="#808080" d="M15 5h2v2h-2zM15 25h2v2h-2z" />
+    </>
+  ),
+  warning: (
+    <>
+      <path fill="#808080" d="M17 4h2v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v5H5v-2z" />
+      <path fill="#000" d="M14 1h4v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v4H2v-4h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1V9h1V7h1V5h1V3h1z" />
+      <path fill="#ffff00" d="M15 3h2v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2H4v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1V9h1V7h1V5h1z" />
+      <path fill="#000" d="M14 10h4v7h-1v3h-2v-3h-1zM14 22h4v3h-4z" />
+    </>
+  ),
+  minimize: <path d="M1 8h6v2H1z" />,
+  maximize: <path fillRule="evenodd" d="M0 0h10v10H0zM1 2v7h8V2z" />,
+  restore: <path fillRule="evenodd" d="M3 0h7v7H7v3H0V3h3zM4 2v1h3v3h2V2zM1 5v4h5V5z" />,
+  close: <path d="M1 1h2v1h1v1h2V2h1V1h2v1H8v1H7v1H6v2h1v1h1v1h1v1H7V8H6V7H4v1H3v1H1V8h1V7h1V6h1V4H3V3H2V2H1z" />,
+} satisfies Record<string, ReactNode>;
+
+export type IconName = keyof typeof drawings;
+
+const SMALL_GRID: IconName[] = ["minimize", "maximize", "restore", "close"];
+
+export function Icon({ name, size }: { name: IconName; size: number }) {
+  const grid = SMALL_GRID.includes(name) ? 10 : 32;
+  return (
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${grid} ${grid}`}
+      // Pixels nets à taille réelle, lissés quand l'icône est réduite.
+      shapeRendering={size < grid ? "auto" : "crispEdges"}
+      aria-hidden="true"
+    >
+      {drawings[name]}
+    </svg>
+  );
+}
