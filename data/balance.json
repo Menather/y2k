@@ -1,6 +1,8 @@
 {
   "demoFiles": 50,
   "campaignFiles": 1000000,
+  "budgetMailAt": 40,
+  "bootMs": 2600,
   "analysisMs": 2400,
   "wrongReward": 1,
   "opening": { "extension": "TXT", "actions": ["validate", "correct", "delete"] },

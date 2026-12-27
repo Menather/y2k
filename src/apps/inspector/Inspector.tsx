@@ -3,18 +3,24 @@ import {
   analysisMessage, analysisMs, balance, currentFile, decide, feedbackMessage, openFile, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../../game";
-import { fill, inspectorText as t } from "../../text";
-import { act, useGame } from "../session";
+import type { ContentProps } from "../../desktop/types";
+import { count, fill, inspectorText as t } from "../../text";
+import { act, useGame, useGameClock } from "../session";
 import { Button, keyOf, plain } from "./Button";
 import { FileIcon } from "./FileIcon";
 import "./inspector.css";
 import { Upgrades } from "./Upgrades";
 
 const ACTIONS: FileAction[] = ["validate", "correct", "delete"];
-const count = (value: number): string => value.toLocaleString("en-US");
 
-export function Inspector() {
+export function Inspector({ open }: ContentProps) {
   const game = useGame();
+  useGameClock();
+  const finished = game.phase === "finished";
+  // Après le dernier fichier, le même bouton mène au bilan.
+  const next = finished ? { label: t.report, run: () => open("report") } : { label: t.next, run: () => act(openFile) };
+  const latestNext = useRef(next);
+  latestNext.current = next;
   const root = useRef<HTMLDivElement>(null);
   const suggested = suggestedAction(game);
   const { processed, remaining } = summary(game);
@@ -30,7 +36,7 @@ export function Inspector() {
       const key = event.key.toLowerCase();
       const action = ACTIONS.find((candidate) => keyOf(t.actions[candidate]) === key);
       if (action) act((current) => decide(current, action));
-      else if (key === keyOf(t.next)) act(openFile);
+      else if (key === keyOf(latestNext.current.label)) latestNext.current.run();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -55,7 +61,7 @@ export function Inspector() {
           </div>
           <div className="inspector-next">
             <Feedback game={game} />
-            <Button label={t.next} disabled={game.phase !== "waiting"} onClick={() => act(openFile)} />
+            <Button label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
           </div>
         </div>
         <Upgrades game={game} />

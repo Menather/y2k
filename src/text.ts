@@ -2,6 +2,13 @@ import text from "../data/text.json";
 
 export const desktopText = text.desktop;
 export const inspectorText = text.inspector;
+export const messagesText = text.messages;
+export const reportText = text.report;
+export const settingsText = text.settings;
+export const startOverText = text.startOver;
+
+/** Un nombre à l'écran : 1,000,000. */
+export const count = (value: number): string => value.toLocaleString("en-US");
 
 /** Remplace les {mots} d'un texte par leur valeur. */
 export function fill(template: string, values: Record<string, string>): string {

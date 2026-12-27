@@ -14,12 +14,17 @@
     "maximize": "Maximize",
     "close": "Close",
     "ok": "OK",
+    "boot": "MillenniOS — Making the future compatible.",
     "apps": {
       "inspector": "File Inspector",
+      "messages": "Messages",
       "explorer": "MillenniOS Explorer",
       "tasks": "Task Manager",
+      "settings": "Settings",
       "about": "About MillenniOS 99",
-      "shutDown": "Shut Down"
+      "shutDown": "Shut Down",
+      "report": "Performance Report",
+      "startOver": "Start Over"
     },
     "notInstalled": {
       "title": "Not installed",
@@ -48,6 +53,7 @@
   "inspector": {
     "actions": { "validate": "&Validate", "correct": "&Correct", "delete": "&Delete" },
     "next": "Open &next file",
+    "report": "Open &report",
     "type": "Type",
     "typeValue": "{extension} file",
     "size": "Size",
@@ -75,6 +81,69 @@
         "mouse": { "name": "Wheel mouse", "effect": "Opens the next file automatically." }
       }
     }
+  },
+  "messages": {
+    "company": "Worldwide Company",
+    "manager": "Mr Sylvester",
+    "from": "From",
+    "fromValue": "{manager}, {company}",
+    "subject": "Subject",
+    "items": {
+      "assignment": {
+        "subject": "Welcome to {company}",
+        "headline": "Your assignment: process {total} files.",
+        "body": [
+          "The year 2000 is almost here, and our files have not been told.",
+          "File Inspector will find what is wrong with each file. You decide what to do about it.",
+          "Please take your time. The deadline is December 31."
+        ],
+        "button": "Open File Inspector"
+      },
+      "budget": {
+        "subject": "Automation budget",
+        "headline": "Management has approved an automation budget, pending further approval.",
+        "body": [
+          "One day, this budget will process files for you. A committee is now choosing the day.",
+          "Until then, please continue by hand. Your hands are already approved."
+        ],
+        "button": "Back to work"
+      },
+      "congratulations": {
+        "subject": "Congratulations",
+        "headline": "You have processed {count} files. Management is delighted.",
+        "body": [
+          "Your productivity has increased. Your salary remains unchanged, so as not to distract you.",
+          "We have prepared a report in your honor. It is one page long, like all our honors."
+        ],
+        "button": "Open my report"
+      }
+    }
+  },
+  "report": {
+    "time": "Time worked",
+    "timeValue": "{minutes} min {seconds} s",
+    "right": "Right decisions",
+    "rightValue": "{right} of {count}",
+    "earned": "Money earned",
+    "earnedValue": "${money}",
+    "remaining": "{count} files remaining",
+    "ending": "This is the end of the prototype. The rest of the files, and the automation budget, are planned for a future version.",
+    "feedback": "Tell us what you think",
+    "startOver": "Start over"
+  },
+  "settings": {
+    "windows": "Windows",
+    "windowsDetail": "Bring every open window back to its original place.",
+    "windowsButton": "Reset windows",
+    "game": "Game",
+    "gameDetail": "Erase the current game and start again from the first file.",
+    "gameButton": "Start over..."
+  },
+  "startOver": {
+    "message": "Erase this game and start over?",
+    "detail": "Your files, money and upgrades will be lost. The {total} files will be back.",
+    "confirm": "Start over",
+    "cancel": "Cancel"
   },
   "game": {
     "copyName": "Copy of {original}",

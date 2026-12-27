@@ -11,6 +11,7 @@ interface Props {
   area: Area;
   active: boolean;
   dispatch: Dispatch<DesktopAction>;
+  open: (id: string) => void;
 }
 
 const STEP = 16;
@@ -22,7 +23,7 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, STEP],
 };
 
-export function Window({ app, state, area, active, dispatch }: Props) {
+export function Window({ app, state, area, active, dispatch, open }: Props) {
   const { id, x, y, maximized } = state;
   const title = app.title ?? app.name;
   const frame = useRef<HTMLElement>(null);
@@ -150,7 +151,7 @@ export function Window({ app, state, area, active, dispatch }: Props) {
         </button>
       </header>
       <div className="window-body">
-        <app.Content close={close} />
+        <app.Content close={close} open={open} arrange={() => dispatch({ type: "arrange" })} />
       </div>
     </section>
   );

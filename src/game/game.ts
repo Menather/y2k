@@ -9,6 +9,10 @@ import { fileAt, type GameFile } from "./files";
  */
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
+/** Les messages de la direction, dans l'ordre où ils arrivent. */
+export const MAILS = ["assignment", "budget", "congratulations"] as const;
+export type MailId = (typeof MAILS)[number];
+
 export interface Decision {
   fileId: number;
   action: FileAction;
@@ -27,6 +31,8 @@ export interface GameState {
   readonly playedMs: number;
   /** Dernière décision, pour le message de réponse. */
   readonly lastDecision: Decision | null;
+  /** Dernier message de la direction affiché au joueur. */
+  readonly readMail: MailId | null;
 }
 
 export interface Summary {
@@ -50,6 +56,7 @@ export function newGame(seed: number): GameState {
     analysisLeftMs: 0,
     playedMs: 0,
     lastDecision: null,
+    readMail: null,
   };
 }
 
@@ -115,6 +122,17 @@ export function analysisMs(state: GameState): number {
 export function suggestedAction(state: GameState): FileAction | null {
   if (state.phase !== "deciding" || !hasEffect(state, "highlightAction")) return null;
   return fileAt(state.seed, state.processed + 1).correctAction;
+}
+
+/** Message de la direction à ce moment de la partie : un seul à la fois, le plus récent. */
+export function currentMail(state: GameState): MailId {
+  if (state.phase === "finished") return "congratulations";
+  return state.processed >= balance.budgetMailAt ? "budget" : "assignment";
+}
+
+export function readMail(state: GameState): GameState {
+  const mail = currentMail(state);
+  return state.readMail === mail ? state : { ...state, readMail: mail };
 }
 
 export function summary(state: GameState): Summary {

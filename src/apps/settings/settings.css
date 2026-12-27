@@ -1,0 +1,4 @@
+.settings { display: grid; gap: 12px; padding: 12px; line-height: 1.35; }
+.settings fieldset { display: flex; align-items: center; gap: 14px; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--shadow); box-shadow: 1px 1px var(--light), inset 1px 1px var(--light); }
+.settings p { flex: 1; }
+.settings .push { flex: none; min-width: 124px; }

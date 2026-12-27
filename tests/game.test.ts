@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import {
-  advance, balance, buy, currentFile, decide, feedbackMessage, newGame, openFile, suggestedAction, summary,
+  advance, balance, buy, currentFile, currentMail, decide, feedbackMessage, newGame, openFile, readMail, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../src/game";
 
@@ -72,4 +72,20 @@ test("la démo s'arrête au 50e fichier, même avec la souris", () => {
     expect(openFile(state)).toBe(state);
     expect(advance(state, 1000)).toBe(state);
   }
+});
+
+test("les messages arrivent au début, au 40e fichier et au dernier, et se lisent une fois", () => {
+  let state = newGame(1999);
+  const arrivals: [number, string][] = [];
+  for (;;) {
+    const mail = currentMail(state);
+    if (state.readMail !== mail) {
+      arrivals.push([state.processed, mail]);
+      state = readMail(state);
+      expect(readMail(state)).toBe(state);
+    }
+    if (state.phase === "finished") break;
+    state = answer(ready(state), true);
+  }
+  expect(arrivals).toEqual([[0, "assignment"], [balance.budgetMailAt, "budget"], [balance.demoFiles, "congratulations"]]);
 });
