@@ -3,7 +3,7 @@
 ## Jalon 0 : préparation
 
 - [x] Dépôt, conventions, contrôles, script de publication
-- [ ] Page d'attente en ligne sur github.io
+- [x] Page d'attente en ligne sur github.io
 
 ## Jalon 1 : les fondations, deux fils en parallèle
 
