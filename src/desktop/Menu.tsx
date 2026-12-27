@@ -72,7 +72,7 @@ export function Menu({ label, items, onClose }: Props) {
             item.run();
           }}
         >
-          {item.icon && <Icon name={item.icon} size={24} />}
+          {item.icon && <Icon name={item.icon} size={28} />}
           {item.label}
         </button>
       ))}

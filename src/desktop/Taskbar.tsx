@@ -42,7 +42,7 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          <Icon name="logo" size={18} />
+          <Icon name="logo" size={21} />
           {t.start}
         </button>
         {menuOpen && (
@@ -79,7 +79,7 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
               // Comme à l'époque : le bouton de la fenêtre active la réduit. Une boîte de message, elle, reste.
               onClick={() => dispatch({ type: active && !app.dialog ? "minimize" : "focus", id: w.id })}
             >
-              <Icon name={app.icon} size={16} />
+              <Icon name={app.icon} size={18} />
               <span>{app.name}</span>
             </button>
           );

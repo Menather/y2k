@@ -1,9 +1,9 @@
-.about { display: grid; gap: 10px; padding: 14px; max-width: 520px; }
+.about { display: grid; gap: 10px; padding: 14px; max-width: 600px; }
 .about-head { display: flex; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--shadow); box-shadow: 0 1px var(--light); }
 .about-head p + p { margin-top: 4px; }
-.about-name { font-size: 18px; font-weight: bold; }
+.about-name { font-size: 21px; font-weight: bold; }
 .about-keys { margin: 0; padding: 8px 10px; background: #fff; }
 .about-keys div { display: flex; padding: 3px 0; }
-.about-keys dt { flex: 0 0 96px; font-weight: bold; }
+.about-keys dt { flex: 0 0 112px; font-weight: bold; }
 .about-keys dd { margin: 0; }
 .about-foot { text-align: right; }

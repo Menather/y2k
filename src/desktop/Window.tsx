@@ -14,7 +14,7 @@ interface Props {
 }
 
 const STEP = 16;
-const MENU = { width: 160, height: 125 };
+const MENU = { width: 180, height: 142 };
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-STEP, 0],
   ArrowRight: [STEP, 0],
@@ -37,7 +37,7 @@ export function Window({ app, state, area, active, dispatch }: Props) {
   // Le menu reste à l'écran même quand la fenêtre en sort à moitié.
   const popup = {
     left: maximized ? 0 : Math.max(-x, Math.min(0, area.width - x - MENU.width)),
-    ...(!maximized && y > area.height - MENU.height ? { bottom: 22 } : { top: 22 }),
+    ...(!maximized && y > area.height - MENU.height ? { bottom: 25 } : { top: 25 }),
   };
 
   const onTitleDown = (event: PointerEvent<HTMLElement>) => {
@@ -105,7 +105,7 @@ export function Window({ app, state, area, active, dispatch }: Props) {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            <Icon name={app.icon} size={16} />
+            <Icon name={app.icon} size={18} />
           </button>
           {menuOpen && (
             <div className="title-popup" style={popup}><Menu
@@ -138,15 +138,15 @@ export function Window({ app, state, area, active, dispatch }: Props) {
         {!app.dialog && (
           <>
             <button type="button" className="title-button" aria-label={t.minimize} title={t.minimize} onClick={() => dispatch({ type: "minimize", id })}>
-              <Icon name="minimize" size={10} />
+              <Icon name="minimize" size={11} />
             </button>
             <button type="button" className="title-button" aria-label={maximized ? t.restore : t.maximize} title={maximized ? t.restore : t.maximize} onClick={toggle}>
-              <Icon name={maximized ? "restore" : "maximize"} size={10} />
+              <Icon name={maximized ? "restore" : "maximize"} size={11} />
             </button>
           </>
         )}
         <button type="button" className="title-button title-close" aria-label={t.close} title={t.close} onClick={close}>
-          <Icon name="close" size={10} />
+          <Icon name="close" size={11} />
         </button>
       </header>
       <div className="window-body">
