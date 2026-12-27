@@ -118,8 +118,7 @@ function Feedback({ game }: { game: GameState }) {
   return (
     <p className="inspector-feedback" role="status">
       {decision && (
-        // La clé change à chaque fichier : le gain réapparaît, même si le message est le même.
-        <span key={decision.fileId}>
+        <span>
           <b className={decision.right ? "right" : "wrong"}>{fill(t.earned, { reward: String(decision.reward) })}</b>{" "}
           {feedbackMessage(game)}
         </span>
