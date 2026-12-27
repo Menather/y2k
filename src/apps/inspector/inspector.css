@@ -1,0 +1,40 @@
+.inspector { padding: 10px; outline: 0; line-height: 1.35; }
+.inspector-columns { display: flex; gap: 12px; }
+.inspector-main { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.inspector [aria-disabled="true"] { color: var(--shadow); text-shadow: 1px 1px var(--light); }
+.inspector .push[aria-disabled="true"]:active { box-shadow: var(--raised); padding: 3px 10px; }
+
+.inspector-file { display: flex; gap: 14px; min-height: 8em; }
+.inspector-file > div { min-width: 0; }
+.inspector-name { font-size: 1.25em; font-weight: bold; overflow-wrap: anywhere; }
+.inspector-file dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 6px 0 0; }
+.inspector-file dt { color: var(--dark); }
+.inspector-file dd { margin: 0; }
+
+/* Hauteurs réservées : les boutons ne bougent pas d'un fichier à l'autre. */
+.inspector-analysis { display: grid; align-content: center; gap: 8px; min-height: 7.5em; padding: 10px 14px; background: #fff; }
+.inspector-result { font-size: 1.25em; font-weight: bold; }
+.inspector-progress { height: 22px; padding: 4px; }
+.inspector-progress div { height: 100%; background: repeating-linear-gradient(90deg, var(--navy) 0 10px, transparent 10px 12px); }
+
+.inspector-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inspector-actions .push { min-height: 42px; font-size: 1.1em; }
+.inspector .suggested { background: #ffffa0; font-weight: bold; outline: 2px solid #000; }
+.inspector .suggested:focus-visible { outline: 2px solid #000; outline-offset: 0; border: 2px dotted #000; }
+
+.inspector-next { display: flex; align-items: center; gap: 12px; min-height: 4.2em; }
+.inspector-next .push { flex: none; min-height: 34px; }
+.inspector-feedback { flex: 1; }
+.inspector-feedback .right { color: #006000; }
+.inspector-feedback .wrong { color: #900000; }
+
+.upgrades { flex: 0 0 220px; padding-left: 12px; border-left: 1px solid var(--shadow); box-shadow: inset 1px 0 var(--light); }
+.upgrades h2 { margin: 0 0 8px; font-size: 1em; }
+.upgrades ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.upgrades li { padding: 8px; box-shadow: inset 0 0 0 1px var(--shadow), 1px 1px var(--light); }
+.upgrade-name { font-weight: bold; }
+.upgrades li div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+
+.inspector-status { display: flex; gap: 3px; margin-top: 10px; }
+.inspector-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+.inspector-status .inspector-money { font-weight: bold; }

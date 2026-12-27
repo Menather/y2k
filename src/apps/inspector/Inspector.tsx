@@ -1,0 +1,129 @@
+import { useEffect, useRef } from "react";
+import {
+  analysisMessage, analysisMs, balance, currentFile, decide, feedbackMessage, openFile, suggestedAction, summary,
+  type FileAction, type GameState,
+} from "../../game";
+import { fill, inspectorText as t } from "../../text";
+import { act, useGame } from "../session";
+import { Button, keyOf, plain } from "./Button";
+import { FileIcon } from "./FileIcon";
+import "./inspector.css";
+import { Upgrades } from "./Upgrades";
+
+const ACTIONS: FileAction[] = ["validate", "correct", "delete"];
+const count = (value: number): string => value.toLocaleString("en-US");
+
+export function Inspector() {
+  const game = useGame();
+  const root = useRef<HTMLDivElement>(null);
+  const suggested = suggestedAction(game);
+  const { processed, remaining } = summary(game);
+
+  // Le tout premier fichier s'ouvre avec la fenêtre.
+  useEffect(() => act((current) => (current.processed === 0 ? openFile(current) : current)), []);
+
+  // Les lettres soulignées marchent partout dans la fenêtre, barre de titre comprise.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (!root.current?.closest("[role=dialog]")?.contains(event.target as Node)) return;
+      const key = event.key.toLowerCase();
+      const action = ACTIONS.find((candidate) => keyOf(t.actions[candidate]) === key);
+      if (action) act((current) => decide(current, action));
+      else if (key === keyOf(t.next)) act(openFile);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <div className="inspector" ref={root} tabIndex={-1} data-autofocus>
+      <div className="inspector-columns">
+        <div className="inspector-main">
+          <FileDetails game={game} />
+          <Analysis game={game} suggested={suggested} />
+          <div className="inspector-actions">
+            {ACTIONS.map((action) => (
+              <Button
+                key={action}
+                label={t.actions[action]}
+                className={action === suggested ? "suggested" : undefined}
+                disabled={game.phase !== "deciding"}
+                onClick={() => act((current) => decide(current, action))}
+              />
+            ))}
+          </div>
+          <div className="inspector-next">
+            <Feedback game={game} />
+            <Button label={t.next} disabled={game.phase !== "waiting"} onClick={() => act(openFile)} />
+          </div>
+        </div>
+        <Upgrades game={game} />
+      </div>
+      <div className="inspector-status">
+        <span>{fill(t.processed, { count: count(processed) })}</span>
+        <span>{fill(t.remaining, { count: count(remaining) })}</span>
+        <span className="inspector-money">{fill(t.money, { money: count(game.money) })}</span>
+      </div>
+    </div>
+  );
+}
+
+function FileDetails({ game }: { game: GameState }) {
+  const file = currentFile(game);
+  return (
+    <div className="inspector-file">
+      <FileIcon extension={file?.extension} />
+      <div>
+        <p className="inspector-name">{file?.name ?? t.noFile}</p>
+        {file && (
+          <dl>
+            <dt>{t.type}</dt>
+            <dd>{fill(t.typeValue, { extension: file.extension })}</dd>
+            <dt>{t.size}</dt>
+            <dd>{fill(t.sizeValue, { size: count(file.sizeKb) })}</dd>
+            <dt>{t.path}</dt>
+            <dd>{file.path}</dd>
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Analysis({ game, suggested }: { game: GameState; suggested: FileAction | null }) {
+  const file = currentFile(game);
+  const analyzing = game.phase === "analyzing";
+  const done = analyzing ? 1 - game.analysisLeftMs / analysisMs(game) : 0;
+  return (
+    <section className="inspector-analysis sunken" aria-label={t.analysis} aria-live="polite">
+      {analyzing && (
+        <>
+          <p>{t.analyzing}</p>
+          <div className="inspector-progress sunken" aria-hidden="true">
+            <div style={{ clipPath: `inset(0 ${100 - done * 100}% 0 0)` }} />
+          </div>
+        </>
+      )}
+      {game.phase === "deciding" && file && <p className="inspector-result">{analysisMessage(file)}</p>}
+      {suggested && <p>{fill(t.recommended, { action: plain(t.actions[suggested]) })}</p>}
+      {game.phase === "waiting" && <p>{t.ready}</p>}
+      {game.phase === "finished" && <p className="inspector-result">{fill(t.finished, { count: count(balance.demoFiles) })}</p>}
+    </section>
+  );
+}
+
+function Feedback({ game }: { game: GameState }) {
+  const decision = game.lastDecision;
+  return (
+    <p className="inspector-feedback" role="status">
+      {decision && (
+        // La clé change à chaque fichier : le gain réapparaît, même si le message est le même.
+        <span key={decision.fileId}>
+          <b className={decision.right ? "right" : "wrong"}>{fill(t.earned, { reward: String(decision.reward) })}</b>{" "}
+          {feedbackMessage(game)}
+        </span>
+      )}
+    </p>
+  );
+}
