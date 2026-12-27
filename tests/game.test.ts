@@ -1,0 +1,75 @@
+import { expect, test } from "vitest";
+import {
+  advance, balance, buy, currentFile, decide, feedbackMessage, newGame, openFile, suggestedAction, summary,
+  type FileAction, type GameState,
+} from "../src/game";
+
+const ready = (state: GameState): GameState => advance(openFile(state), balance.analysisMs);
+const rich: GameState = { ...newGame(1999), money: 1000 };
+
+function answer(state: GameState, right: boolean): GameState {
+  const good = currentFile(state)!.correctAction;
+  const actions: FileAction[] = ["validate", "correct", "delete"];
+  return decide(state, right ? good : actions.find((action) => action !== good)!);
+}
+
+test("il faut ouvrir puis analyser avant de décider", () => {
+  const start = newGame(1999);
+  expect(currentFile(start)).toBeNull();
+  expect(decide(start, "validate")).toBe(start);
+  const open = openFile(start);
+  expect(openFile(open)).toBe(open);
+  expect(decide(open, "validate")).toBe(open);
+  expect(advance(open, balance.analysisMs - 1).phase).toBe("analyzing");
+  expect(advance(open, balance.analysisMs).phase).toBe("deciding");
+});
+
+test("une bonne réponse paie le fichier, une erreur paie 1 $ et compte quand même", () => {
+  const state = ready(newGame(1999));
+  const good = answer(state, true);
+  expect(good).toMatchObject({ processed: 1, right: 1, money: currentFile(state)!.reward, phase: "waiting" });
+  const bad = answer(state, false);
+  expect(bad).toMatchObject({ processed: 1, right: 0, money: 1, phase: "waiting" });
+  expect(feedbackMessage(good)).not.toBe(feedbackMessage(bad));
+});
+
+test("un achat se paie une fois, et seulement avec assez d'argent", () => {
+  const poor = { ...rich, money: 17 };
+  expect(buy(poor, "ram")).toBe(poor);
+  const bought = buy(rich, "ram");
+  expect(bought.money).toBe(1000 - 18);
+  expect(buy(bought, "ram")).toBe(bought);
+});
+
+test("la mémoire accélère l'analyse, même celle en cours", () => {
+  expect(openFile(rich).analysisLeftMs).toBe(2400);
+  expect(openFile(buy(rich, "ram")).analysisLeftMs).toBe(1000);
+  expect(buy(openFile(rich), "ram").analysisLeftMs).toBe(1000);
+  expect(buy(advance(openFile(rich), 2000), "ram").analysisLeftMs).toBe(400);
+});
+
+test("File Inspector 1.1 conseille la bonne action, une fois l'analyse finie", () => {
+  expect(suggestedAction(ready(rich))).toBeNull();
+  const upgraded = openFile(buy(rich, "inspector"));
+  expect(suggestedAction(upgraded)).toBeNull();
+  const done = advance(upgraded, balance.analysisMs);
+  expect(suggestedAction(done)).toBe(currentFile(done)!.correctAction);
+});
+
+test("la souris ouvre le fichier suivant, dès l'achat", () => {
+  expect(buy(rich, "mouse").phase).toBe("analyzing");
+  const next = answer(ready(buy(rich, "mouse")), true);
+  expect(next).toMatchObject({ phase: "analyzing", processed: 1 });
+  expect(currentFile(next)!.id).toBe(2);
+});
+
+test("la démo s'arrête au 50e fichier, même avec la souris", () => {
+  for (const start of [newGame(7), buy(rich, "mouse")]) {
+    let state = start;
+    while (state.phase !== "finished") state = answer(ready(state), true);
+    expect(summary(state)).toMatchObject({ processed: 50, right: 50, remaining: 999_950 });
+    expect(currentFile(state)).toBeNull();
+    expect(openFile(state)).toBe(state);
+    expect(advance(state, 1000)).toBe(state);
+  }
+});

@@ -1,0 +1,107 @@
+import text from "../../data/text.json";
+import { balance, type Extension, type FileAction, type Problem } from "./balance";
+import { intBetween, pick, randomFrom, shuffle } from "./random";
+
+export interface GameFile {
+  /** Numéro du fichier, à partir de 1. */
+  id: number;
+  name: string;
+  extension: Extension;
+  sizeKb: number;
+  path: string;
+  problem: Problem;
+  /** Nom du fichier déjà traité, si celui-ci en est la copie. */
+  copyOf: string | null;
+  correctAction: FileAction;
+  reward: number;
+}
+
+// Clés qui séparent les tirages : changer l'un ne décale pas les autres.
+const DRAW_ACTIONS = 1;
+const DRAW_FILE = 2;
+const DRAW_NAMES = 3;
+const DRAW_EXTENSION = 4;
+
+const extensions = Object.keys(balance.families) as Extension[];
+
+/**
+ * Fichier numéro `id` de la partie. Il se calcule seul, sans garder la liste des précédents.
+ *
+ * Les actions sont tirées par blocs, après les premiers fichiers fixes. Un bloc ne commence jamais par
+ * deux actions identiques, donc pas plus de trois de suite, et chaque copie y suit son original.
+ */
+export function fileAt(seed: number, id: number): GameFile {
+  const openingSize = balance.opening.actions.length;
+  const inOpening = id <= openingSize;
+  const blockSize = inOpening ? openingSize : balance.actionBlock.length;
+  const block = inOpening ? 0 : Math.floor((id - openingSize - 1) / blockSize);
+  const firstId = inOpening ? 1 : openingSize + block * blockSize + 1;
+  const actions = inOpening ? balance.opening.actions : blockActions(seed, block);
+  const position = id - firstId;
+
+  if (actions[position] !== "delete") {
+    return originalFile(seed, id, actions[position]);
+  }
+  // La énième copie du bloc reprend le énième original : deux copies n'ont jamais le même modèle.
+  const rank = actions.slice(0, position).filter((action) => action === "delete").length;
+  const originals = actions.flatMap((action, index) => (action === "delete" ? [] : [index]));
+  const sourceIndex = originals[rank];
+  const source = originalFile(seed, firstId + sourceIndex, actions[sourceIndex]);
+  return {
+    ...source,
+    id,
+    name: text.game.copyName.replace("{original}", source.name),
+    problem: "duplicate",
+    copyOf: source.name,
+    correctAction: "delete",
+    reward: intBetween(randomFrom(seed, DRAW_FILE, id), balance.families[source.extension].reward),
+  };
+}
+
+function blockActions(seed: number, block: number): FileAction[] {
+  const random = randomFrom(seed, DRAW_ACTIONS, block);
+  for (;;) {
+    const actions = shuffle(random, balance.actionBlock);
+    if (actions[0] !== actions[1] && copiesFollowOriginals(actions)) return actions;
+  }
+}
+
+function copiesFollowOriginals(actions: FileAction[]): boolean {
+  let available = 0;
+  return actions.every((action) => (available += action === "delete" ? -1 : 1) >= 0);
+}
+
+function originalFile(seed: number, id: number, action: FileAction): GameFile {
+  const random = randomFrom(seed, DRAW_FILE, id);
+  const extension = extensionAt(seed, id);
+  const family = balance.families[extension];
+  return {
+    id,
+    name: fileName(seed, id, extension),
+    extension,
+    sizeKb: intBetween(random, family.sizeKb),
+    path: pick(random, text.game.folders),
+    problem: action === "validate" ? "none" : pick(random, family.problems),
+    copyOf: null,
+    correctAction: action,
+    reward: intBetween(random, family.reward),
+  };
+}
+
+function extensionAt(seed: number, id: number): Extension {
+  if (id <= balance.opening.actions.length) return balance.opening.extension;
+  const total = extensions.reduce((sum, extension) => sum + balance.families[extension].weight, 0);
+  let left = randomFrom(seed, DRAW_EXTENSION, id)() * total;
+  return extensions.find((extension) => (left -= balance.families[extension].weight) < 0) ?? extensions[0];
+}
+
+// Chaque numéro a sa place dans la liste de noms mélangée. Un nom qui revient prend un numéro.
+function fileName(seed: number, id: number, extension: Extension): string {
+  const names = shuffle(randomFrom(seed, DRAW_NAMES, extensions.indexOf(extension)), text.game.names[extension]);
+  let uses = 1;
+  for (let earlier = id - names.length; earlier > 0; earlier -= names.length) {
+    if (extensionAt(seed, earlier) === extension) uses++;
+  }
+  const suffix = uses === 1 ? "" : `_${uses}`;
+  return `${names[(id - 1) % names.length]}${suffix}.${extension.toLowerCase()}`;
+}

@@ -1,0 +1,139 @@
+import { balance, type FileAction, type Upgrade, type UpgradeId } from "./balance";
+import { fileAt, type GameFile } from "./files";
+
+/**
+ * - `waiting` : le fichier suivant attend d'être ouvert.
+ * - `analyzing` : l'analyse tourne.
+ * - `deciding` : le problème est affiché, le joueur choisit.
+ * - `finished` : tous les fichiers de la démo sont traités.
+ */
+export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
+
+export interface Decision {
+  fileId: number;
+  action: FileAction;
+  right: boolean;
+  reward: number;
+}
+
+export interface GameState {
+  readonly seed: number;
+  readonly phase: Phase;
+  readonly processed: number;
+  readonly right: number;
+  readonly money: number;
+  readonly upgrades: readonly UpgradeId[];
+  readonly analysisLeftMs: number;
+  readonly playedMs: number;
+  /** Dernière décision, pour le message de réponse. */
+  readonly lastDecision: Decision | null;
+}
+
+export interface Summary {
+  playedMs: number;
+  processed: number;
+  right: number;
+  earned: number;
+  remaining: number;
+}
+
+// Toutes ces fonctions rendent un nouvel état. Une action impossible rend l'état reçu, inchangé.
+
+export function newGame(seed: number): GameState {
+  return {
+    seed: seed >>> 0,
+    phase: "waiting",
+    processed: 0,
+    right: 0,
+    money: 0,
+    upgrades: [],
+    analysisLeftMs: 0,
+    playedMs: 0,
+    lastDecision: null,
+  };
+}
+
+/** Fichier ouvert, ou `null` s'il n'y en a pas. */
+export function currentFile(state: GameState): GameFile | null {
+  return state.phase === "analyzing" || state.phase === "deciding" ? fileAt(state.seed, state.processed + 1) : null;
+}
+
+export function openFile(state: GameState): GameState {
+  if (state.phase !== "waiting") return state;
+  return { ...state, phase: "analyzing", analysisLeftMs: analysisMs(state) };
+}
+
+/** Fait passer le temps de jeu. L'écran l'appelle avec la durée écoulée depuis le dernier appel. */
+export function advance(state: GameState, ms: number): GameState {
+  if (state.phase === "finished" || !(ms > 0)) return state;
+  const playedMs = state.playedMs + ms;
+  if (state.phase !== "analyzing") return { ...state, playedMs };
+  const analysisLeftMs = Math.max(0, state.analysisLeftMs - ms);
+  return { ...state, playedMs, analysisLeftMs, phase: analysisLeftMs === 0 ? "deciding" : "analyzing" };
+}
+
+export function decide(state: GameState, action: FileAction): GameState {
+  if (state.phase !== "deciding") return state;
+  const file = fileAt(state.seed, state.processed + 1);
+  const right = action === file.correctAction;
+  const reward = right ? file.reward : balance.wrongReward;
+  const processed = state.processed + 1;
+  const next: GameState = {
+    ...state,
+    phase: processed >= balance.demoFiles ? "finished" : "waiting",
+    processed,
+    right: state.right + (right ? 1 : 0),
+    money: state.money + reward,
+    lastDecision: { fileId: file.id, action, right, reward },
+  };
+  return hasEffect(next, "autoOpenNext") ? openFile(next) : next;
+}
+
+export function canBuy(state: GameState, id: UpgradeId): boolean {
+  const upgrade = findUpgrade(id);
+  return state.phase !== "finished" && !state.upgrades.includes(id) && state.money >= upgrade.cost;
+}
+
+/** L'effet est immédiat, même sur l'analyse en cours ou le fichier qui attend. */
+export function buy(state: GameState, id: UpgradeId): GameState {
+  if (!canBuy(state, id)) return state;
+  const next: GameState = {
+    ...state,
+    money: state.money - findUpgrade(id).cost,
+    upgrades: [...state.upgrades, id],
+  };
+  const faster = { ...next, analysisLeftMs: Math.min(next.analysisLeftMs, analysisMs(next)) };
+  return hasEffect(faster, "autoOpenNext") ? openFile(faster) : faster;
+}
+
+/** Durée d'une analyse avec les améliorations possédées. */
+export function analysisMs(state: GameState): number {
+  return Math.min(balance.analysisMs, ...owned(state).map((upgrade) => upgrade.analysisMs ?? Infinity));
+}
+
+/** Action à mettre en évidence, une fois l'analyse finie et si l'amélioration est achetée. */
+export function suggestedAction(state: GameState): FileAction | null {
+  if (state.phase !== "deciding" || !hasEffect(state, "highlightAction")) return null;
+  return fileAt(state.seed, state.processed + 1).correctAction;
+}
+
+export function summary(state: GameState): Summary {
+  return {
+    playedMs: state.playedMs,
+    processed: state.processed,
+    right: state.right,
+    earned: state.money + owned(state).reduce((sum, upgrade) => sum + upgrade.cost, 0),
+    remaining: balance.campaignFiles - state.processed,
+  };
+}
+
+const owned = (state: GameState): Upgrade[] => balance.upgrades.filter(({ id }) => state.upgrades.includes(id));
+
+const hasEffect = (state: GameState, effect: "highlightAction" | "autoOpenNext"): boolean =>
+  owned(state).some((upgrade) => upgrade[effect]);
+
+function findUpgrade(id: UpgradeId): Upgrade {
+  const upgrade = balance.upgrades.find((candidate) => candidate.id === id);
+  if (!upgrade) throw new Error(`Amélioration inconnue : ${id}`);
+  return upgrade;
+}
