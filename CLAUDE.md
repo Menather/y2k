@@ -1,6 +1,6 @@
 # Conventions
 
-Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembre 1999. Vite, React, TypeScript strict, CSS simple. Textes en anglais et en français, commentaires en français, code en anglais.
+Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembre 1999. Vite, React, TypeScript strict, CSS simple. Textes du jeu en anglais seulement, commentaires en français, code en anglais.
 
 ## À lire avant de travailler
 
@@ -14,7 +14,19 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - `src/desktop/` : bureau, fenêtres, barre des tâches, menu Démarrer. Ne connaît pas les règles du jeu.
 - `src/apps/` : une application par dossier. Agit sur la partie seulement par les fonctions publiques de `src/game/`.
 - `data/balance.json` : tout l'équilibrage. Aucune valeur de jeu dans le code.
-- `data/en/` et `data/fr/` : tous les textes, mêmes clés dans les deux. Aucun texte visible dans le code.
+- `data/text.json` : tous les textes du jeu, en anglais. Aucun texte visible dans le code.
+
+## Noms, choisis par le directeur créatif
+
+À écrire exactement ainsi, sans variante :
+
+- Système d'exploitation : MillenniOS 99
+- Explorateur de fichiers : MillenniOS Explorer
+- Gestionnaire des tâches : Task Manager
+- Logiciel principal : File Inspector
+- Écran de démarrage : « MillenniOS — Making the future compatible. »
+
+MillenniOS 99 est un système fictif inspiré de Windows 98, pas une interface Windows modernisée : fenêtres grises, barres de titre bleues, boutons en relief, barre des tâches, menu Démarrer, icônes rétro. Ces noms remplacent ceux de `docs/design/`. Un autre nom à inventer se propose d'abord au directeur créatif.
 
 ## Règles
 
@@ -22,9 +34,9 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - Jamais de liste d'un million d'objets : un compteur, le fichier ouvert et une petite file.
 - Sauvegarde dans `localStorage`, sous la clé `y2k.save`, avec un numéro de version. Tous les jeux de menather.github.io partagent le même stockage : ne jamais appeler `localStorage.clear()`, ne jamais lire ni effacer une clé qui ne commence pas par `y2k.`. Une sauvegarde absente, illisible ou refusée par le navigateur donne une nouvelle partie, sans erreur.
 - Aucune dépendance ajoutée sans l'expliquer au directeur créatif et avoir son accord.
-- Aucun bouton factice. Une application absente répond par une vraie boîte « Non installé ».
+- Aucun bouton factice. Une application absente répond par une vraie boîte « Not installed ».
 - Tout se fait aussi au clavier, avec un focus visible.
-- Aucun nom, logo, son, icône, police ou fond d'écran de Microsoft, ni d'une autre marque. Le système et ses logiciels ont des noms inventés. Icônes en SVG ou en pixels, dessinées pour le jeu.
+- Aucun nom, logo, son, icône, police ou fond d'écran de Microsoft, ni d'une autre marque. Icônes en SVG ou en pixels, dessinées pour le jeu.
 - Tout élément venu d'ailleurs est noté dans `ASSET_CREDITS.md` avec sa licence.
 
 ## Commandes

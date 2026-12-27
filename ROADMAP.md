@@ -14,7 +14,7 @@ Validation du directeur créatif : l'allure du bureau, sur captures puis en lign
 
 ## Jalon 2 : la boucle jouable
 
-- [ ] Inspecteur branché sur les règles
+- [ ] File Inspector branché sur les règles
 - [ ] Boutique et effet visible des trois améliorations
 - [ ] Reprise de la partie après un rafraîchissement
 
@@ -22,9 +22,9 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 
 ## Jalon 3 : la démo complète
 
-- [ ] Accueil, message d'annonce, fin au 50e fichier
-- [ ] Textes en anglais et en français
-- [ ] Réglages : langue, remise à zéro, fenêtres remises en place
+- [ ] Écran de démarrage, accueil, message d'annonce, fin au 50e fichier
+- [ ] Textes relus, en anglais
+- [ ] Réglages : remise à zéro, fenêtres remises en place
 - [ ] Sons et bouton muet, seulement si le reste est bon
 
 ## Jalon 4 : les premiers joueurs
