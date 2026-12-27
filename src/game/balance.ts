@@ -1,0 +1,35 @@
+import data from "../../data/balance.json";
+
+export type FileAction = "validate" | "correct" | "delete";
+export type Extension = keyof typeof data.families;
+export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate";
+export type UpgradeId = "ram" | "inspector" | "mouse";
+
+export interface Family {
+  weight: number;
+  reward: [number, number];
+  sizeKb: [number, number];
+  problems: Problem[];
+}
+
+export interface Upgrade {
+  id: UpgradeId;
+  cost: number;
+  analysisMs?: number;
+  highlightAction?: boolean;
+  autoOpenNext?: boolean;
+}
+
+export interface Balance {
+  demoFiles: number;
+  campaignFiles: number;
+  analysisMs: number;
+  wrongReward: number;
+  opening: { extension: Extension; actions: FileAction[] };
+  actionBlock: FileAction[];
+  families: Record<Extension, Family>;
+  upgrades: Upgrade[];
+}
+
+// TypeScript lit les valeurs d'un JSON comme de simples chaînes : on précise ici leur vrai type.
+export const balance = data as unknown as Balance;

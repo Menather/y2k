@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit && vitest run",
+    "simulate": "vitest run --reporter=verbose --silent=false tests/simulation.test.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "shots": "node tools/shots.mjs"

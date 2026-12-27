@@ -8,7 +8,7 @@
 ## Jalon 1 : les fondations, deux fils en parallèle
 
 - [x] Bureau (`src/desktop/`) : fond, icônes, menu Démarrer, barre des tâches, horloge, fenêtres
-- [ ] Règles (`src/game/`) : fichiers tirés d'une graine, actions, argent, améliorations, sauvegarde, tests, et un joueur automatique qui finit les 50 fichiers
+- [x] Règles (`src/game/`) : fichiers tirés d'une graine, actions, argent, améliorations, sauvegarde, tests, et un joueur automatique qui finit les 50 fichiers
 
 Validation du directeur créatif : l'allure du bureau, sur captures puis en ligne.
 

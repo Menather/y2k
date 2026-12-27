@@ -44,6 +44,7 @@ MillenniOS 99 est un système fictif inspiré de Windows 98, pas une interface W
     npm ci                          # installer, au début de chaque fil
     npm run dev                     # jouer en local
     npm run check                   # types et tests
+    npm run simulate                # durée, argent et achats de parties simulées
     npm run build && npm run shots  # build, captures en trois tailles dans build/shots, console sans erreur
     sh tools/publish.sh --essai     # prépare la mise en ligne sans rien envoyer
     sh tools/publish.sh             # met en ligne sur https://menather.github.io/y2k/
