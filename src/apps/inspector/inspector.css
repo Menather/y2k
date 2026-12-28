@@ -1,18 +1,21 @@
-.inspector { padding: 10px; outline: 0; line-height: 1.35; }
+.inspector { padding: 8px 10px 10px; outline: 0; line-height: 1.35; }
 .inspector-columns { display: flex; gap: 12px; }
-.inspector-main { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.inspector-main { flex: 1; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .inspector [aria-disabled="true"] { color: var(--shadow); text-shadow: 1px 1px var(--light); }
 .inspector .push[aria-disabled="true"]:active { box-shadow: var(--raised); padding: 3px 10px; }
 
-.inspector-file { display: flex; gap: 14px; min-height: 8.3em; }
+.inspector-file { display: flex; gap: 14px; height: 88px; }
 .inspector-file > div { min-width: 0; }
-.inspector-name { font-size: 1.25em; font-weight: bold; overflow-wrap: anywhere; }
-.inspector-file dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 6px 0 0; }
+.inspector-name { font-size: 1.25em; font-weight: bold; line-height: 1.2; white-space: nowrap; }
+.inspector mark { background: #ffc8c8; color: inherit; box-shadow: 0 0 0 1px #d00000; }
+.inspector-file dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 14px; margin: 4px 0 0; }
 .inspector-file dt { color: var(--dark); }
 .inspector-file dd { margin: 0; }
 
 /* Hauteurs réservées : les boutons ne bougent pas d'un fichier à l'autre. */
-.inspector-analysis { display: grid; align-content: center; gap: 8px; min-height: 8.5em; padding: 10px 14px; background: #fff; }
+.inspector-analysis { display: grid; align-content: center; gap: 6px; height: 102px; padding: 6px 14px; background: #fff; }
+.inspector-found { display: flex; align-items: center; gap: 16px; }
+.inspector-detail { white-space: pre-line; }
 .inspector-result { font-size: 1.25em; font-weight: bold; }
 .inspector-progress { height: 22px; padding: 4px; }
 .inspector-progress div { height: 100%; background: repeating-linear-gradient(90deg, var(--navy) 0 10px, transparent 10px 12px); }
@@ -22,21 +25,24 @@
 .inspector .suggested { background: #ffffa0; font-weight: bold; outline: 2px solid #000; }
 .inspector .suggested:focus-visible { outline: 2px solid #000; outline-offset: 0; border: 2px dotted #000; }
 
-.inspector-next { display: flex; align-items: center; gap: 12px; min-height: 4.2em; }
+.inspector-next { display: flex; align-items: center; gap: 12px; height: 42px; }
 .inspector-next .push { flex: none; min-height: 34px; }
 .inspector-feedback { flex: 1; }
+.inspector-tip { display: flex; align-items: center; gap: 8px; }
 .inspector-feedback .right { color: #006000; }
 .inspector-feedback .wrong { color: #900000; }
 
-.upgrades { flex: 0 0 220px; padding-left: 12px; border-left: 1px solid var(--shadow); box-shadow: inset 1px 0 var(--light); }
+.upgrades { flex: 0 0 252px; padding-left: 12px; border-left: 1px solid var(--shadow); box-shadow: inset 1px 0 var(--light); }
 .upgrades h2 { margin: 0 0 8px; font-size: 1em; }
 .upgrades ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.upgrades li { padding: 8px; box-shadow: inset 0 0 0 1px var(--shadow), 1px 1px var(--light); }
+.upgrades li { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; padding: 8px; box-shadow: inset 0 0 0 1px var(--shadow), 1px 1px var(--light); }
 .upgrade-name { font-weight: bold; }
+.upgrade-effect { min-height: 2.7em; }
+.upgrades li .icon { grid-row: 1 / 4; margin-top: 6px; }
 .upgrades li div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
 
 /* Achat possible : le nom prend l'allure d'une barre de titre active, après trois clignotements. Rien ne bouge autour. */
-.upgrades .available .upgrade-name { margin: -5px -5px 0; padding: 5px 5px 0; background: var(--navy); color: #fff; animation: upgrade-available 0.7s step-end 3; }
+.upgrades .available .upgrade-name { margin: -3px -3px 0 -5px; padding: 3px 3px 0 5px; background: var(--navy); color: #fff; animation: upgrade-available 0.7s step-end 3; }
 .upgrades .available .push { font-weight: bold; outline: 1px solid #000; }
 .upgrades .available .push:focus-visible { outline: 2px dotted #000; }
 @keyframes upgrade-available { 0% { background: transparent; color: inherit; } 50% { background: var(--navy); color: #fff; } }

@@ -1,6 +1,7 @@
 {
   "desktop": {
     "system": "MillenniOS 99",
+    "inspectorTitle": "File Inspector - MillenniOS 99",
     "watermark": "Prototype, version {version}",
     "start": "Start",
     "startMenu": "Start menu",
@@ -57,13 +58,26 @@
     "next": "Open &next file",
     "report": "Open &report",
     "type": "Type",
-    "typeValue": "{extension} file",
+    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet" },
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
+    "preview": {
+      "title": "File Preview",
+      "text": "(first {count} lines)",
+      "document": "(page 1)",
+      "sheet": "(Sheet: {sheet})",
+      "picture": "(640 x 480)"
+    },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
     "recommended": "Recommended action: {action}.",
+    "tip": "Tip:",
+    "tips": {
+      "twoDigitYear": "Convert the dates to a four-digit year (e.g., 01/02/2000).",
+      "damaged": "Repair the damaged part before the file is used again.",
+      "duplicate": "Keep the original. One is usually enough."
+    },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
     "finished": "All {count} files of this prototype are processed. More paperwork is on its way.",
@@ -160,36 +174,306 @@
       "C:\\RECEPTION",
       "C:\\UNSORTED"
     ],
-    "names": {
-      "TXT": [
-        "readme", "readme_first", "read_this_instead", "todo_list", "phone_numbers", "meeting_notes",
-        "door_codes", "printer_instructions", "coffee_rota", "do_not_open", "parking_rules", "lost_and_found",
-        "passwords_do_not_share", "ideas", "notes_about_notes", "untitled"
-      ],
-      "JPG": [
-        "office_party", "team_photo", "team_photo_eyes_open", "new_carpet", "lobby_plant", "parking_lot",
-        "employee_of_the_month", "whiteboard", "broken_chair", "summer_picnic", "logo_big", "logo_bigger",
-        "fire_exit", "birthday_cake", "stapler_evidence", "ceiling"
-      ],
-      "DOC": [
-        "memo_to_all_staff", "memo_about_memos", "FINAL_FINAL_REALLY_FINAL_v7", "meeting_minutes", "vacation_request",
-        "dress_code", "job_description", "fax_cover_sheet", "complaint_microwave", "complaint_reply",
-        "safety_procedure", "contract_draft", "welcome_letter", "apology_letter", "five_year_plan", "agenda"
-      ],
-      "XLS": [
-        "budget", "budget_revised", "expenses", "payroll", "inventory_paperclips", "sales_forecast",
-        "overtime", "phone_bill", "invoice_list", "office_supplies", "holiday_calendar", "travel_costs",
-        "chair_allocation", "quarterly_report", "coffee_fund", "staff_birthdays"
-      ]
+    "files": {
+      "TXT": {
+        "readme": [
+          "README",
+          "======",
+          "Version {1-4}.{0-9}, {date}",
+          "",
+          "1. Copy all files to C:\\OFFICE",
+          "2. Restart the computer",
+          "3. Restart the computer again",
+          "4. Read this file",
+          "",
+          "Known problems",
+          "- Step 3 may need to be repeated",
+          "- Step 4 should have been step 1",
+          "",
+          "Questions: ask {person}"
+        ],
+        "readme_first": [
+          "*** READ THIS BEFORE README.TXT ***",
+          "",
+          "Date:   {date}",
+          "Author: {person}",
+          "",
+          "- Do not turn off the computer",
+          "- Do not move the computer",
+          "- Do not look at the blue cable",
+          "",
+          "If you have already read README.TXT,",
+          "please forget it and start again."
+        ],
+        "read_this_instead": [
+          "CORRECTIONS TO README.TXT",
+          "Date: {date}",
+          "",
+          "Line 4:   replace \"press\" with \"do not press\"",
+          "Line 9:   remove",
+          "Line 12:  remove",
+          "Line {20-80}:  this line was correct, sorry",
+          "",
+          "Checked by: {person}",
+          "Checked again by: nobody"
+        ],
+        "todo_list": [
+          "TO DO - week of {date}",
+          "",
+          "[x] Write to-do list",
+          "[x] Print to-do list",
+          "[ ] Call {person}",
+          "[ ] Order toner ({2-9} boxes)",
+          "[ ] Back up the server",
+          "[ ] Find the server",
+          "[ ] Year 2000 (see with IT)",
+          "",
+          "Moved to next week: {11-48} items"
+        ],
+        "phone_numbers": [
+          "INTERNAL PHONE LIST      {date}",
+          "--------------------------------",
+          "Reception ........... {100-199}",
+          "Accounting .......... {200-299}",
+          "Human Resources ..... {300-399}",
+          "Archives ............ {400-499}",
+          "IT department ....... {500-599}",
+          "IT (if on fire) ..... {600-699}",
+          "Mr Sylvester ........ by letter",
+          "--------------------------------",
+          "Dial 9 for an outside line.",
+          "Dial 9 again to apologize."
+        ],
+        "meeting_notes": [
+          "MEETING NOTES",
+          "Date:    {date}",
+          "Room:    B{10-39}",
+          "Present: {person}, {person}",
+          "",
+          "09:00  Meeting starts",
+          "09:10  Looking for a chair",
+          "09:40  Budget: discussed",
+          "10:15  Year 2000: discussed quietly",
+          "11:50  Next meeting: planned",
+          "11:55  Meeting about next meeting: planned"
+        ],
+        "door_codes": [
+          "[DoorCodes]",
+          "Updated={date}",
+          "FrontDoor={1000-9999}",
+          "BackDoor={1000-9999}",
+          "Archives={1000-9999}",
+          "ServerRoom={1000-9999}",
+          "Safe=0000",
+          "",
+          "[Alarm]",
+          "Enabled=Yes",
+          "Code=SeeStickyNote",
+          "Contact={person}"
+        ],
+        "printer_instructions": [
+          "PRINTER, FLOOR {1-6}",
+          "Last service: {date}",
+          "",
+          "1. Switch the printer on",
+          "2. Wait for the green light",
+          "3. Load paper in tray 2",
+          "4. Press PRINT once",
+          "5. Do not press PRINT again",
+          "6. Collect your {20-90} copies",
+          "",
+          "ERROR {10-99}   Paper jam",
+          "ERROR {100-199}  No paper to jam"
+        ],
+        "coffee_rota": [
+          "COFFEE ROTA from {date}",
+          "",
+          "DAY   CUPS  NAME",
+          "----  ----  ----------------",
+          "Mon   {10-60}    {person}",
+          "Tue   {10-60}    {person}",
+          "Wed   {10-60}    {person}",
+          "Thu   {10-60}    {person}",
+          "Fri   {10-60}    {person}",
+          "",
+          "Machine cleaned: scheduled"
+        ],
+        "do_not_open": [
+          "@echo off",
+          "rem  do_not_open - last run {date}",
+          "rem  Owner: {person}",
+          "",
+          "cd C:\\ARCHIVE",
+          "copy *.* C:\\ARCHIVE\\OLD",
+          "copy *.* C:\\ARCHIVE\\OLDER",
+          "if exist problem.log del problem.log",
+          "echo Everything is fine.",
+          "wait {30-90}",
+          "echo Everything is still fine."
+        ],
+        "parking_rules": [
+          "# Parking Rules - Office Building",
+          "# Updated: {date}",
+          "",
+          "[General]",
+          "MaxVehicles={120-240}",
+          "VisitorParking=Yes",
+          "WeekendAccess=No",
+          "",
+          "[Hours]",
+          "Open=07:00",
+          "Close=19:00",
+          "",
+          "[Reserved]",
+          "Space1=Mr Sylvester",
+          "Space2=Mr Sylvester (umbrella)"
+        ],
+        "lost_and_found": [
+          "LOST AND FOUND - {date}",
+          "",
+          "NO.   ITEM              FOUND IN",
+          "----  ----------------  ----------",
+          "{100-399}   Umbrella, black   Lobby",
+          "{400-499}   Umbrella, black   Lobby",
+          "{500-599}   Left shoe         Lift",
+          "{600-699}   Floppy disk       Toaster",
+          "{700-799}   Keys (server)     Car park",
+          "{800-899}   Visitor           Archives",
+          "",
+          "Items are kept for {10-90} days."
+        ],
+        "passwords_do_not_share": [
+          "PASSWORDS - DO NOT SHARE",
+          "Last changed: {date}",
+          "",
+          "User          Password",
+          "------------  ------------",
+          "admin         admin",
+          "reception     password",
+          "accounting    password{2-99}",
+          "backup        backup{10-99}",
+          "sylvester     sylvester",
+          "guest         (ask any guest)",
+          "",
+          "Printed copies: {20-80}"
+        ],
+        "ideas": [
+          "SUGGESTION BOX, {date}",
+          "",
+          "#{10-39}  Paperless office",
+          "     Status: printed for review",
+          "#{40-59}  Second window",
+          "     Status: under study",
+          "#{60-79}  Shorter meetings",
+          "     Status: meeting planned",
+          "#{80-99}  Remove suggestion box",
+          "     Status: approved"
+        ],
+        "notes_about_notes": [
+          "INDEX OF NOTES      {date}",
+          "",
+          "notes_a.txt        {2-40} KB",
+          "notes_b.txt        {2-40} KB",
+          "notes_final.txt    {2-40} KB",
+          "notes_final2.txt   {2-40} KB",
+          "notes_lost.txt     ? KB",
+          "",
+          "Total: {90-180} notes",
+          "Read:  {0-3}"
+        ],
+        "untitled": [
+          "{date} 08:58  System started",
+          "{date} 09:01  User logged in",
+          "{date} 09:02  File created: untitled",
+          "{date} 09:15  File saved, no changes",
+          "{date} 11:40  File saved, no changes",
+          "{date} 14:05  Printer found",
+          "{date} 14:06  Printer lost",
+          "{date} 17:29  File saved, no changes",
+          "{date} 17:30  User logged out"
+        ]
+      },
+      "JPG": {
+        "office_party": "Office party. Attendance was optional.",
+        "team_photo": "The whole team. Everyone blinked.",
+        "team_photo_eyes_open": "Second attempt. Kevin now faces the wall.",
+        "new_carpet": "The new carpet. The old one was also beige.",
+        "lobby_plant": "The lobby plant. It is plastic. It is also dead.",
+        "parking_lot": "The parking lot. One car, three spaces.",
+        "employee_of_the_month": "Employee of the month: the photocopier.",
+        "whiteboard": "The \"do not erase\" board, shortly after.",
+        "broken_chair": "The broken chair. It is still in use.",
+        "summer_picnic": "Summer picnic. Summer did not attend.",
+        "logo_big": "The company logo, big.",
+        "logo_bigger": "The company logo, bigger, as requested.",
+        "fire_exit": "The fire exit, behind the safety manuals.",
+        "birthday_cake": "Birthday cake. Serves 42.",
+        "stapler_evidence": "The stapler, as found. It was not on its own desk.",
+        "ceiling": "The ceiling. Nobody remembers why."
+      },
+      "DOC": {
+        "memo_to_all_staff": ["Memo to all staff", "Date: {date}. New rules apply from {risk}.", "From that day, every memo must be signed by {person} before it is written.", "Please file this memo under M, then under F for filed."],
+        "memo_about_memos": ["Memo about memos", "Memos received since {date}: {200-900}. New limit from {risk}: ten a day.", "To announce a limit on memos, please use a memo.", "Contact: {person}, Memo Department."],
+        "FINAL_FINAL_REALLY_FINAL_v7": ["Annual Report, version 7", "Approved on {date}. To be published on {risk}.", "This version replaces versions 1 to 6 and corrects the word \"final\".", "Reviewed by {person}. Comments are welcome in version 8."],
+        "meeting_minutes": ["Meeting Minutes", "Meeting of {date}. Next meeting: {risk}.", "The minutes of the last meeting were read, which took {40-90} minutes.", "{person} proposed a break. The proposal will be studied."],
+        "vacation_request": ["Vacation Request", "Employee: {person}. Return to work: {risk}.", "Reason for request: vacation. Days requested: {2-15}. Request sent on {date}.", "Decision: approved, if the work is finished first."],
+        "dress_code": ["Dress Code", "Adopted on {date}. In force from {risk}.", "Ties must be worn at all times. Maximum number of ties: {1-3}.", "Shoes are expected in pairs. Questions: {person}."],
+        "job_description": ["Job Description: File Clerk", "Position open since {date}. Start date: {risk}.", "The clerk opens files, closes files, and knows the difference.", "Files per day: {200-900}. Reports to {person}."],
+        "fax_cover_sheet": ["Fax", "Sent on {date}. Please reply before {risk}.", "To: {person}. Pages: {2-30}, including this one and the blank ones.", "If this fax is unreadable, please read it again."],
+        "complaint_microwave": ["Complaint No. {100-999}", "Received on {date}. To be answered before {risk}.", "The microwave on floor {2-6} has been heating the same fish since Monday.", "Signed: {person}, and the rest of floor {2-6}."],
+        "complaint_reply": ["Reply to Complaint No. {100-999}", "Your letter of {date} will be processed on {risk}.", "We take every complaint seriously, in the order in which it is convenient.", "Yours sincerely, {person}, Customer Care."],
+        "safety_procedure": ["Fire Safety Procedure", "Last drill: {date}. Next drill: {risk}.", "1. Stay calm. 2. Leave the building. 3. Take the stairs, not the minutes.", "Safety officer for floor {1-6}: {person}."],
+        "contract_draft": ["Supply Contract (Draft)", "Signed on {date}. This contract ends on {risk}.", "The Supplier will deliver {200-900} chairs. The Customer will sit on them.", "For the Customer: {person}. For the Supplier: to be found."],
+        "welcome_letter": ["Welcome to the Company", "Letter of {date}. Your first day of work is {risk}.", "Your desk is number {10-99}. Your chair will be announced later.", "{person} will show you the building, and where it leaks."],
+        "apology_letter": ["Letter of Apology", "We refer to the incident of {date}. Repairs will end on {risk}.", "We are sorry about the ceiling, the carpet and the {2-9} umbrellas.", "On behalf of everyone involved: {person}."],
+        "five_year_plan": ["Five-Year Plan", "Written on {date}. Year one begins on {risk}.", "Goal 1: grow by {5-40} percent. Goal 2: find out what we sell.", "Plan owner: {person}. Years four and five are left as an exercise."],
+        "agenda": ["Agenda", "Prepared on {date}. Meeting date: {risk}, room B{10-39}.", "09:00 Welcome. 09:15 Year 2000. 09:20 Lunch. 14:00 Questions about lunch.", "Chair of the meeting: {person}, who should bring a chair."]
+      },
+      "XLS": {
+        "budget": {"sheet": "Budget", "items": ["Salaries", "Rent", "Paper", "More paper", "Electricity", "Umbrellas", "Year 2000", "Coffee", "Other"], "columns": [["Line", "{row}"], ["Item", "{item}"], ["Due Date", "{date}"], ["Planned", "{2000-9900}"], ["Spent", "{2000-9900}"]]},
+        "budget_revised": {"sheet": "Revision", "items": ["Salaries", "Rent", "Paper", "Revisions", "Electricity", "Umbrellas", "Year 2000", "Coffee", "Other"], "columns": [["Line", "{row}"], ["Item", "{item}"], ["Review Date", "{date}"], ["Before", "{5000-9900}"], ["After", "{1000-4900}"]]},
+        "expenses": {"sheet": "Expenses", "items": ["Stapler", "Taxi", "Staples", "Stapler guard", "Lunch", "Second lunch", "Parking", "Floppy disks", "Flowers"], "columns": [["ID", "{row}"], ["Item", "{item}"], ["Paid by", "{person}"], ["Refund Date", "{date}"], ["Amount", "{5-480}"]]},
+        "payroll": {"sheet": "Payroll", "columns": [["ID", "{row}"], ["Name", "{person}"], ["Department", "{department}"], ["Pay Date", "{date}"], ["Salary", "{14000-24000}"]]},
+        "inventory_paperclips": {"sheet": "Paperclips", "items": ["Small", "Medium", "Large", "Colored", "Bent", "Straightened", "Giant", "Missing", "Borrowed"], "columns": [["Box", "{row}"], ["Type", "{item}"], ["Counted by", "{person}"], ["Next Count", "{date}"], ["Quantity", "{100-4900}"]]},
+        "sales_forecast": {"sheet": "Forecast", "items": ["North", "South", "East", "West", "Head office", "By fax", "By mistake", "Export", "Other"], "columns": [["Region", "{item}"], ["Manager", "{person}"], ["Due Date", "{date}"], ["Target", "{20000-90000}"], ["Hope", "{40-99}%"]]},
+        "overtime": {"sheet": "Overtime", "columns": [["ID", "{row}"], ["Name", "{person}"], ["Department", "{department}"], ["Payment Date", "{date}"], ["Hours", "{2-38}"]]},
+        "phone_bill": {"sheet": "Calls", "items": ["Wrong number", "Client", "Supplier", "Weather line", "Fax, by voice", "Home", "Pizza", "Silent call", "Client"], "columns": [["Call", "{row}"], ["Caller", "{person}"], ["Reason", "{item}"], ["Bill Date", "{date}"], ["Minutes", "{1-95}"]]},
+        "invoice_list": {"sheet": "Invoices", "items": ["Paid", "Late", "Very late", "Paid", "Lost", "Late", "Paid twice", "Paid", "Late"], "columns": [["Invoice", "{row}"], ["Client", "{person}"], ["Due Date", "{date}"], ["Amount", "{100-9900}"], ["Status", "{item}"]]},
+        "office_supplies": {"sheet": "Orders", "items": ["Pens", "Pen caps", "Toner", "Paper, white", "Paper, whiter", "Rubber bands", "Folders", "Tape", "Lamp"], "columns": [["Order", "{row}"], ["Item", "{item}"], ["Department", "{department}"], ["Delivery", "{date}"], ["Quantity", "{10-900}"]]},
+        "holiday_calendar": {"sheet": "Holidays", "items": ["Holiday", "Half day", "Sick leave", "Holiday", "Training", "Dentist", "Holiday", "Half day", "Dentist"], "columns": [["ID", "{row}"], ["Name", "{person}"], ["Reason", "{item}"], ["Return Date", "{date}"], ["Days", "{1-15}"]]},
+        "travel_costs": {"sheet": "Travel", "items": ["Airport", "Car park", "Head office", "Wrong office", "Trade fair", "Lunch", "Airport", "Client", "Car park"], "columns": [["Trip", "{row}"], ["Traveler", "{person}"], ["Destination", "{item}"], ["Departure", "{date}"], ["Cost", "{20-940}"]]},
+        "chair_allocation": {"sheet": "Chairs", "items": ["Good", "Squeaks", "Three legs", "Good", "Too low", "Stool", "Good", "Spins", "On loan"], "columns": [["Chair", "{row}"], ["Employee", "{person}"], ["State", "{item}"], ["Next Check", "{date}"], ["Floor", "{1-6}"]]},
+        "quarterly_report": {"sheet": "Quarter 4", "columns": [["Line", "{row}"], ["Department", "{department}"], ["Closing Date", "{date}"], ["Income", "{20000-90000}"], ["Costs", "{20000-90000}"]]},
+        "coffee_fund": {"sheet": "Coffee", "columns": [["ID", "{row}"], ["Name", "{person}"], ["Next Payment", "{date}"], ["Cups", "{20-400}"], ["Paid", "{0-9}"]]},
+        "staff_birthdays": {"sheet": "Birthdays", "items": ["Chocolate", "Lemon", "Carrot", "None", "Chocolate", "Fruit", "Lemon", "Chocolate", "None"], "columns": [["ID", "{row}"], ["Name", "{person}"], ["Department", "{department}"], ["Next Party", "{date}"], ["Cake", "{item}"]]}
+      }
     },
+    "extraPictures": {
+      "thumb": "A very large thumb, in front of something.",
+      "clock": "The office clock.",
+      "mug": "A mug of coffee on a desk.",
+      "shoes": "The photographer's shoes."
+    },
+    "people": ["Martin, Jean", "Dupont, Claire", "Leroy, Marc", "Bernard, Sophie", "Moreau, Paul", "Clark, Linda", "Weber, Kevin", "Rossi, Carla", "Jensen, Erik", "Novak, Petra", "Silva, Hugo", "Murphy, Ann"],
+    "departments": ["IT", "HR", "Sales", "Accounting", "Reception", "Archives"],
+    "unreadable": "¤§þØ¶ÿæ¥¿Þ±ß",
     "analysis": {
-      "none": "No problem found.",
-      "twoDigitYear": "Years are stored with two digits. This file will think 2000 is 1900.",
-      "duplicate": "Unneeded copy of {original}, which you already processed.",
+      "none": { "result": "No problem found.", "detail": "This file is ready for the year 2000." },
+      "twoDigitYear": {
+        "result": "Y2K risk detected.",
+        "detail": {
+          "DOC": "A date in this document uses the format DD/MM/YY.\nThe year \"00\" may be read as 1900 instead of 2000.",
+          "XLS": "The column \"{column}\" uses the format DD/MM/YY.\nThe year \"00\" may be read as 1900 instead of 2000."
+        }
+      },
+      "duplicate": { "result": "Copy already processed.", "detail": "Same content as {original}, which you already processed." },
       "damaged": {
-        "TXT": "Some characters are unreadable.",
-        "JPG": "The image data is damaged.",
-        "DOC": "Part of the document is unreadable."
+        "result": "File corrupted.",
+        "detail": {
+          "TXT": "Some lines contain unreadable characters.",
+          "JPG": "Part of the image data is damaged.",
+          "DOC": "Part of the document is unreadable."
+        }
       }
     },
     "feedback": {

@@ -1,0 +1,80 @@
+import { useEffect, useRef } from "react";
+import { currentFile, filePreview, type GameState, type Line, type Preview } from "../../game";
+import { fill, inspectorText } from "../../text";
+import { Picture } from "./Picture";
+import "./preview.css";
+
+const t = inspectorText.preview;
+
+/** Ce que contient le fichier, visible dès l'ouverture. L'analyse finie, le problème y est marqué en rouge. */
+export function FilePreview({ game }: { game: GameState }) {
+  const file = currentFile(game);
+  const preview = file && filePreview(game.seed, file);
+  const body = useRef<HTMLDivElement>(null);
+  // Chaque fichier se montre depuis le début.
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [file?.id]);
+  return (
+    <section className={`preview raised${game.phase === "deciding" ? " preview-analyzed" : ""}`} aria-label={t.title}>
+      <p className="preview-bar"><b>{t.title}</b> {preview && subtitle(preview)}</p>
+      <div className={`preview-body sunken preview-${preview?.kind ?? "empty"}`} ref={body} tabIndex={preview ? 0 : -1}>
+        {preview && <Content preview={preview} />}
+      </div>
+      {preview?.kind === "sheet" && <p className="preview-tabs" aria-hidden="true"><span>{preview.sheet}</span></p>}
+    </section>
+  );
+}
+
+function subtitle(preview: Preview): string {
+  switch (preview.kind) {
+    case "text": return fill(t.text, { count: String(preview.lines.length) });
+    case "sheet": return fill(t.sheet, { sheet: preview.sheet });
+    default: return t[preview.kind];
+  }
+}
+
+function Content({ preview }: { preview: Preview }) {
+  switch (preview.kind) {
+    case "text":
+      return <ol>{preview.lines.map((line, index) => <li key={index}><Text line={line} /></li>)}</ol>;
+    case "document":
+      return (
+        <div className="preview-page">
+          <h3>{preview.title}</h3>
+          {preview.paragraphs.map((line, index) => <p key={index}><Text line={line} /></p>)}
+        </div>
+      );
+    case "sheet":
+      return <Sheet header={preview.header} rows={preview.rows} />;
+    case "picture":
+      return <Picture name={preview.picture} label={preview.label} damaged={preview.damaged} />;
+  }
+}
+
+const Text = ({ line }: { line: Line }) =>
+  line.map((piece, index) => (piece.bad ? <mark key={index}>{piece.text}</mark> : piece.text));
+
+/** Un tableur : lettres en haut, numéros à gauche, et la première ligne pour les titres. */
+function Sheet({ header, rows }: { header: string[]; rows: Line[][] }) {
+  return (
+    <table>
+      <thead>
+        <tr aria-hidden="true"><th />{header.map((_, index) => <th key={index}>{String.fromCharCode(65 + index)}</th>)}</tr>
+      </thead>
+      <tbody>
+        <tr><th aria-hidden="true">1</th>{header.map((name) => <td key={name} className="heading">{name}</td>)}</tr>
+        {rows.map((cells, row) => (
+          <tr key={row}>
+            <th aria-hidden="true">{row + 2}</th>
+            {cells.map((cell, index) => (
+              <td key={index} className={cell[0].bad ? "bad" : /^\d+%?$/.test(cell[0].text) ? "number" : undefined}>
+                {cell[0].text}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

@@ -8,7 +8,9 @@ import { count, fill, inspectorText as t } from "../../text";
 import { act, useGame, useGameClock } from "../session";
 import { Button, keyOf, plain } from "./Button";
 import { FileIcon } from "./FileIcon";
+import { ResultIcon, TipIcon } from "./icons";
 import "./inspector.css";
+import { FilePreview } from "./Preview";
 import { Upgrades } from "./Upgrades";
 
 const ACTIONS: FileAction[] = ["validate", "correct", "delete"];
@@ -47,6 +49,7 @@ export function Inspector({ open }: ContentProps) {
       <div className="inspector-columns">
         <div className="inspector-main">
           <FileDetails game={game} />
+          <FilePreview game={game} />
           <Analysis game={game} suggested={suggested} />
           <div className="inspector-actions">
             {ACTIONS.map((action) => (
@@ -60,7 +63,7 @@ export function Inspector({ open }: ContentProps) {
             ))}
           </div>
           <div className="inspector-next">
-            <Feedback game={game} />
+            <Feedback game={game} suggested={suggested} />
             <Button label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
           </div>
         </div>
@@ -81,11 +84,13 @@ function FileDetails({ game }: { game: GameState }) {
     <div className="inspector-file">
       <FileIcon extension={file?.extension} />
       <div>
-        <p className="inspector-name">{file?.name ?? t.noFile}</p>
+        <p className="inspector-name">
+          {file?.copyOf && game.phase === "deciding" ? <mark>{file.name}</mark> : file?.name ?? t.noFile}
+        </p>
         {file && (
           <dl>
             <dt>{t.type}</dt>
-            <dd>{fill(t.typeValue, { extension: file.extension })}</dd>
+            <dd>{t.types[file.extension]}</dd>
             <dt>{t.size}</dt>
             <dd>{fill(t.sizeValue, { size: count(file.sizeKb) })}</dd>
             <dt>{t.path}</dt>
@@ -111,15 +116,28 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
           </div>
         </>
       )}
-      {game.phase === "deciding" && file && <p className="inspector-result">{analysisMessage(file)}</p>}
-      {suggested && <p>{fill(t.recommended, { action: plain(t.actions[suggested]) })}</p>}
+      {game.phase === "deciding" && file && (
+        <div className="inspector-found">
+          <ResultIcon problem={file.problem} />
+          <div>
+            <p className="inspector-result">{analysisMessage(file).result}</p>
+            <p className="inspector-detail">{analysisMessage(file).detail}</p>
+            {suggested && <p>{fill(t.recommended, { action: plain(t.actions[suggested]) })}</p>}
+          </div>
+        </div>
+      )}
       {game.phase === "waiting" && <p>{t.ready}</p>}
       {game.phase === "finished" && <p className="inspector-result">{fill(t.finished, { count: count(balance.demoFiles) })}</p>}
     </section>
   );
 }
 
-function Feedback({ game }: { game: GameState }) {
+/** La réponse à la dernière décision. Avec le bouton conseillé, un conseil la remplace si le fichier a un problème. */
+function Feedback({ game, suggested }: { game: GameState; suggested: FileAction | null }) {
+  const problem = currentFile(game)?.problem;
+  if (suggested && problem && problem !== "none") {
+    return <p className="inspector-feedback inspector-tip"><TipIcon /><span>{t.tip} {t.tips[problem]}</span></p>;
+  }
   const decision = game.lastDecision;
   return (
     <p className="inspector-feedback" role="status">

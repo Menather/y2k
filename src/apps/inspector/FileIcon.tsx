@@ -2,6 +2,13 @@ import type { Extension } from "../../game";
 
 const COLORS: Record<Extension, string> = { TXT: "#404040", JPG: "#800080", DOC: "#000080", XLS: "#006000" };
 
+const GLYPHS: Record<Extension, string> = {
+  TXT: "M9 6h8v1H9zM9 9h8v1H9zM9 12h14v1H9z",
+  JPG: "M9 5h9v1H9zM9 13h9v1H9zM9 6h1v7H9zM17 6h1v7h-1zM11 7h2v2h-2zM11 12v-1h1v-1h1v1h1v-2h1v1h1v2z",
+  DOC: "M9 5h7v2H9zM9 9h9v1H9zM9 11h14v1H9zM9 13h11v1H9z",
+  XLS: "M9 5h10v1H9zM9 8h10v1H9zM9 11h10v1H9zM9 14h10v1H9zM9 5h1v10H9zM13 5h1v10h-1zM18 5h1v10h-1z",
+};
+
 /** Une feuille cornée avec l'extension sur un bandeau. Sans fichier, une feuille vide. */
 export function FileIcon({ extension }: { extension?: Extension }) {
   return (
@@ -11,7 +18,8 @@ export function FileIcon({ extension }: { extension?: Extension }) {
       <path fill="#c0c0c0" d="M21 3v4h4v-1h-1V5h-1V4h-1V3zM25 9h1v21H7v-1h18z" />
       {extension && (
         <>
-          <path fill="#808080" d="M9 6h8v1H9zM9 9h8v1H9zM9 12h14v1H9zM9 26h14v1H9z" />
+          <path fill={extension === "TXT" ? "#808080" : COLORS[extension]} d={GLYPHS[extension]} />
+          <path fill="#808080" d="M9 26h14v1H9z" />
           <path fill={COLORS[extension]} d="M2 15h28v9H2z" />
           <text x="16" y="22" fill="#fff" fontSize="7.5" fontWeight="bold" textAnchor="middle">{extension}</text>
         </>
