@@ -100,6 +100,15 @@ const drawings = {
       <path fill="#00c000" d="M24 21h2v1h-2z" />
     </>
   ),
+  // Un éclair, pour le lecteur de musique.
+  amp: (
+    <>
+      <path fill="#000" d="M15 1h12v3h-1v2h-1v2h-1v2h-1v1h5v3h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v1H6v-4h1v-2h1v-2h1v-2h1v-2H5v-3h1v-2h1v-2h1v-2h1V8h1V6h1V5h1V3h1V2h2z" />
+      <path fill="#ffff00" d="M15 3h10v1h-1v2h-1v2h-1v2h-1v3h4v1h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H9v1H8v-1h1v-2h1v-2h1v-2h1v-4H7v-1h1v-2h1v-2h1v-2h1V8h1V6h1V5h1V4h1z" />
+      <path fill="#fff" d="M15 3h3v1h-1v2h-1v2h-1v2h-1v2h-1v1h-2v-1h1v-2h1V8h1V6h1V4h-1z" />
+      <path fill="#ff8000" d="M23 5h1v1h-1v2h-1v2h-1V8h1V6h1zM21 14h2v2h-2v2h-2v2h-2v-1h1v-2h1v-1h2z" />
+    </>
+  ),
   // Une fiche avec un « i ».
   about: (
     <>

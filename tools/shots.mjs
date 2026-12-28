@@ -113,6 +113,36 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator("#icon-settings").dblclick();
   await page.locator("#start-button").click();
   await shot("open");
+  await page.keyboard.press("Escape");
+  // MillenniAmp : la musique de fond tourne déjà, et chaque commande agit.
+  const music = () => page.evaluate(() => JSON.parse(localStorage.getItem("y2k.music")));
+  await page.locator(".tray").getByRole("button", { name: "MillenniAmp" }).click();
+  await page.locator(".amp-now", { hasText: "128 kbps" }).waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll(".amp-spectrum i")].some((bar) => bar.offsetHeight > 10));
+  await checkFits("MillenniAmp");
+  await shot("amp");
+  await page.locator(".amp-rows .amp-row").nth(1).dblclick();
+  if ((await music()).current !== 1) errors.push("un double-clic ne change pas de morceau");
+  await page.locator(".amp-now", { hasText: "Loading" }).waitFor({ state: "detached" });
+  await page.getByRole("slider", { name: "Position in the song" }).press("ArrowRight");
+  await page.waitForFunction(() => Number(document.querySelector(".amp-seek").value) >= 5).catch(() => errors.push("la position ne bouge pas au clavier"));
+  await page.keyboard.press("r");
+  if ((await music()).list.length !== 2) errors.push("Rem ne retire pas le morceau");
+  await page.keyboard.press("a");
+  await shot("amp-add");
+  await page.keyboard.press("Enter");
+  if ((await music()).list.length !== 3) errors.push("Add ne remet pas le morceau");
+  await page.keyboard.press("a");
+  await page.locator(".window.active .message-box").waitFor();
+  await shot("amp-nothing-to-add");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("o");
+  await shot("amp-options");
+  await page.keyboard.press("Escape");
+  await page.locator(".window.active").getByRole("button", { name: "Maximize" }).click();
+  await shot("amp-maximized");
+  await page.locator(".amp-controls").getByRole("button", { name: "Stop" }).click();
+  if ((await music()).status !== "stopped") errors.push("la musique ne s'arrête pas");
   // Le bouton muet est retenu.
   await press("Mute sounds");
   await page.reload({ waitUntil: "networkidle" });

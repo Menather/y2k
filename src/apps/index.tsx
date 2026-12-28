@@ -1,6 +1,8 @@
 import type { DesktopApp } from "../desktop/types";
-import { desktopText as t } from "../text";
+import { ampText, desktopText as t } from "../text";
 import { About } from "./about/About";
+import { Amp } from "./amp/Amp";
+import { boxes } from "./amp/boxes";
 import { Explorer } from "./explorer/Explorer";
 import { Inspector } from "./inspector/Inspector";
 import { Messages } from "./messages/Messages";
@@ -16,9 +18,11 @@ export const apps: DesktopApp[] = [
   { id: "messages", name: t.apps.messages, icon: "messages", place: "both", width: 540, Content: Messages },
   { id: "explorer", name: t.apps.explorer, icon: "explorer", place: "both", width: 880, Content: Explorer },
   notInstalled({ id: "tasks", name: t.apps.tasks, icon: "tasks" }),
+  { id: "amp", name: t.apps.amp, title: ampText.title, icon: "amp", place: "both", tray: true, width: 620, Content: Amp },
   { id: "settings", name: t.apps.settings, icon: "settings", place: "both", width: 480, Content: Settings },
   { id: "about", name: t.apps.about, icon: "about", place: "both", width: 500, Content: About },
   { id: "shutDown", name: t.apps.shutDown, icon: "shutDown", place: "menuEnd", width: 410, dialog: true, Content: ShutDown },
   { id: "report", name: t.apps.report, icon: "report", place: "hidden", width: 520, Content: Report },
   { id: "startOver", name: t.apps.startOver, icon: "warning", place: "hidden", width: 430, dialog: true, Content: StartOver },
+  ...boxes,
 ];

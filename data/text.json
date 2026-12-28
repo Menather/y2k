@@ -23,6 +23,7 @@
       "messages": "Messages",
       "explorer": "MillenniOS Explorer",
       "tasks": "Task Manager",
+      "amp": "MillenniAmp",
       "settings": "Settings",
       "about": "About MillenniOS 99",
       "shutDown": "Shut Down",
@@ -52,6 +53,58 @@
         ["Backspace", "In MillenniOS Explorer, go up one level"],
         ["Window icon", "Open its menu to move, minimize, maximize or close. When moving, use the arrow keys, then Enter."]
       ]
+    }
+  },
+  "amp": {
+    "title": "MillenniAmp 1.0 - MillenniOS 99",
+    "file": "{title}.mp3",
+    "format": ["128 kbps", "44 kHz", "Stereo"],
+    "loading": "Loading...",
+    "elapsed": "Time played",
+    "position": "Position in the song",
+    "volume": "Volume",
+    "playlist": "Playlist",
+    "columns": { "number": "#", "title": "Title", "time": "Time" },
+    "total": "{count} tracks ({time})",
+    "totalOne": "1 track ({time})",
+    "menus": { "file": "&File", "playback": "&Playback", "playlist": "Play&list", "options": "&Options", "help": "&Help" },
+    "previous": "Previous track",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "next": "Next track",
+    "shuffle": "Shuffle",
+    "repeat": "Repeat this track",
+    "louder": "Volume up",
+    "quieter": "Volume down",
+    "add": "&Add...",
+    "remove": "&Rem",
+    "select": "&Sel",
+    "misc": "&Misc...",
+    "addLong": "Add a track...",
+    "removeLong": "Remove selected track",
+    "selectLong": "Select the track being played",
+    "sortTitle": "Sort by title",
+    "sortTime": "Sort by time",
+    "reset": "Back to the approved order",
+    "exit": "Close this window",
+    "about": "About MillenniAmp...",
+    "boxes": {
+      "aboutAmp": {
+        "title": "About MillenniAmp",
+        "message": "MillenniAmp 1.0, licensed to Worldwide Company.",
+        "detail": "Music is known to increase productivity by 2%. Your targets have been raised by 4%."
+      },
+      "nothingToAdd": {
+        "title": "Add a track",
+        "message": "There is no other music on this workstation.",
+        "detail": "Management approved three songs. It was a very long meeting."
+      },
+      "lastTrack": {
+        "title": "Remove a track",
+        "message": "The last track cannot be removed.",
+        "detail": "An empty playlist would let you hear the office."
+      }
     }
   },
   "inspector": {

@@ -32,7 +32,7 @@ function MuteButton() {
   return (
     <button
       type="button"
-      className="mute"
+      className="tray-button"
       aria-label={label}
       title={label}
       // La souris ne prend pas le clavier à la fenêtre en cours.
@@ -109,6 +109,19 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
         })}
       </div>
       <div className="tray">
+        {apps.filter((app) => app.tray).map((app) => (
+          <button
+            key={app.id}
+            type="button"
+            className="tray-button"
+            aria-label={app.name}
+            title={app.name}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => open(app)}
+          >
+            <Icon name={app.icon} size={22} />
+          </button>
+        ))}
         <MuteButton />
         <Clock />
       </div>

@@ -19,6 +19,8 @@ export interface DesktopApp {
   /** « both » : sur le bureau et dans le menu Démarrer. « menuEnd » : seulement au bas du menu. « hidden » : ouverte par une autre. */
   place: "both" | "menuEnd" | "hidden";
   width: number;
+  /** Aussi un petit bouton près de l'horloge. */
+  tray?: boolean;
   /** Une boîte de message ne se réduit pas et ne s'agrandit pas. */
   dialog?: boolean;
   Content: ComponentType<ContentProps>;

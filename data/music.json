@@ -1,0 +1,323 @@
+{
+  "sampleRate": 22050,
+  "loudness": 0.16,
+  "player": { "volume": 60, "shuffle": false, "repeat": true },
+  "instruments": {
+    "epiano": { "wave": "fm", "volume": 0.17, "pan": -0.25, "room": 0.25, "attack": 0.004, "decay": 1.3, "sustain": 0.12, "release": 0.18, "ratio": 1, "depth": 1.9, "depthDecay": 0.5, "detune": 4 },
+    "guitar": { "wave": "pluck", "volume": 0.62, "pan": 0.35, "room": 0.3, "decay": 1.2, "release": 0.12, "bright": 0.45 },
+    "bass": { "wave": "fm", "volume": 0.36, "pan": 0, "room": 0.03, "attack": 0.006, "decay": 0.9, "sustain": 0.25, "release": 0.07, "ratio": 1, "depth": 2.2, "depthDecay": 0.3 },
+    "flute": { "wave": "fm", "volume": 0.21, "pan": 0.1, "room": 0.5, "attack": 0.05, "decay": 0.6, "sustain": 0.75, "release": 0.14, "ratio": 1, "depth": 0.8, "depthDecay": 3, "vibrato": 0.004 },
+    "vibes": { "wave": "fm", "volume": 0.22, "pan": 0.2, "room": 0.5, "attack": 0.002, "decay": 1.3, "release": 0.6, "ratio": 4, "depth": 0.7, "depthDecay": 0.12 },
+    "strings": { "wave": "fm", "volume": 0.08, "pan": 0, "room": 0.6, "attack": 0.35, "decay": 2, "sustain": 0.85, "release": 0.5, "ratio": 1, "depth": 1.1, "depthDecay": 9, "detune": 9, "vibrato": 0.002 },
+    "marimba": { "wave": "fm", "volume": 0.27, "pan": -0.35, "room": 0.3, "attack": 0.002, "decay": 0.22, "release": 0.08, "ratio": 4, "depth": 0.9, "depthDecay": 0.03 },
+    "chip": { "wave": "fm", "volume": 0.15, "pan": 0.12, "room": 0.4, "attack": 0.012, "decay": 0.5, "sustain": 0.6, "release": 0.12, "ratio": 2, "depth": 1.1, "depthDecay": 0.7, "vibrato": 0.004 },
+    "musicbox": { "wave": "fm", "volume": 0.17, "pan": 0.3, "room": 0.6, "attack": 0.001, "decay": 0.9, "release": 0.5, "ratio": 7, "depth": 0.5, "depthDecay": 0.06 },
+    "clarinet": { "wave": "fm", "volume": 0.19, "pan": -0.1, "room": 0.5, "attack": 0.04, "decay": 0.8, "sustain": 0.7, "release": 0.14, "ratio": 2, "depth": 0.8, "depthDecay": 4, "vibrato": 0.003 },
+    "pizzicato": { "wave": "pluck", "volume": 0.42, "pan": -0.3, "room": 0.45, "decay": 0.16, "release": 0.06, "bright": 0.35 },
+    "contrabass": { "wave": "pluck", "volume": 1, "pan": 0.05, "room": 0.12, "decay": 0.7, "release": 0.1, "bright": 0.22 },
+    "kick": { "wave": "fm", "volume": 0.42, "room": 0.03, "attack": 0.002, "decay": 0.09, "release": 0.05, "depth": 0, "drop": 2.2 },
+    "rim": { "wave": "fm", "volume": 0.32, "pan": 0.3, "room": 0.35, "attack": 0.001, "decay": 0.022, "release": 0.03, "ratio": 1.47, "depth": 2.2, "depthDecay": 0.02 },
+    "shaker": { "wave": "noise", "volume": 0.32, "pan": -0.4, "room": 0.1, "attack": 0.018, "decay": 0.035, "release": 0.02, "bright": 0.95 },
+    "snare": { "wave": "noise", "volume": 0.3, "pan": 0.05, "room": 0.3, "attack": 0.001, "decay": 0.07, "release": 0.04, "bright": 0.6 },
+    "keys": { "wave": "noise", "volume": 0.3, "pan": 0.45, "room": 0.12, "attack": 0.001, "decay": 0.012, "release": 0.02, "bright": 0.75 },
+    "bell": { "wave": "fm", "volume": 0.07, "pan": 0.5, "room": 0.5, "attack": 0.001, "decay": 0.7, "release": 0.6, "ratio": 2.76, "depth": 0.8, "depthDecay": 0.4 },
+    "clock": { "wave": "fm", "volume": 0.22, "pan": -0.45, "room": 0.4, "attack": 0.001, "decay": 0.02, "release": 0.03, "ratio": 2.3, "depth": 1.6, "depthDecay": 0.012 }
+  },
+  "tracks": [
+    {
+      "title": "Corporate Groove",
+      "bpm": 112,
+      "beats": 4,
+      "form": ["intro", "theme", "answer", "bridge", "guitarSolo", "coffeeBreak", "bridge", "theme", "answerVibes", "outro"],
+      "chords": {
+        "Fmaj9": { "bass": "F2 C2", "notes": "A3 C4 E4 G4" },
+        "Gm9": { "bass": "G2 D2", "notes": "F3 Bb3 D4 G4" },
+        "C13": { "bass": "C2 G2", "notes": "Bb3 D4 E4 G4" },
+        "Am9": { "bass": "A2 E2", "notes": "G3 C4 E4 A4" },
+        "D7b9": { "bass": "D2 A2", "notes": "F#3 C4 Eb4 A4" },
+        "Cm9": { "bass": "C2 G2", "notes": "Bb3 C4 Eb4 G4" },
+        "F13": { "bass": "F2 C2", "notes": "A3 D4 Eb4 G4" },
+        "Bbmaj9": { "bass": "Bb1 F2", "notes": "A3 C4 D4 F4" },
+        "Eb9": { "bass": "Eb2 Bb1", "notes": "G3 Bb3 Db4 F4" },
+        "Abdim": { "bass": "Ab2 D2", "notes": "Ab3 B3 D4 F4" }
+      },
+      "sections": {
+        "intro": {
+          "bars": 4,
+          "chords": "Fmaj9 | Gm9 C13 | Fmaj9 | Gm9 C13",
+          "parts": {
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - . . x - . x? | - - . x - . . .",
+            "bass": ". . . . . . . . | . . . . . . . . | r - - r? q - - q? | r - - r? r - - r?",
+            "rim": ". . . . . . . . | . . . . . . . . | C5 . . C5 . . C5 . | . . C5 . . C5 . ."
+          }
+        },
+        "theme": {
+          "bars": 8,
+          "chords": "Fmaj9 | Fmaj9 | Gm9 | C13 | Am9 | D7b9 | Gm9 | C13",
+          "parts": {
+            "bass": "r - - r? q - - q?",
+            "kick": "C2 . . C2? C2 . . C2?",
+            "rim": "C5 . . C5 . . C5 . | . . C5 . . C5 . .",
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - . . x - . x? | - - . x - . . .",
+            "flute": "C5 - - A4 . G4 A4 - | - - - - . . . . | Bb4 - - G4 . F4 G4 - | - - A4 - Bb4 - - A4 | - - - - . G4 A4 C5 | - - Eb5 - D5 - C5 - | Bb4 - - A4 . G4 D5 - | - - - - . . . ."
+          }
+        },
+        "answer": {
+          "bars": 8,
+          "chords": "Fmaj9 | Fmaj9 | Cm9 | F13 | Bbmaj9 | Eb9 | Am9 D7b9 | Gm9 C13",
+          "parts": {
+            "bass": "r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? r - - r? | r - - r? r - - r?",
+            "kick": "C2 . . C2? C2 . . C2?",
+            "rim": "C5 . . C5 . . C5 . | . . C5 . . C5 . .",
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - . . x - . x? | - - . x - . . .",
+            "flute": "C5 - - A4 . G4 A4 - | - - - - . C5 D5 - | Eb5 - - D5 . C5 D5 - | - - - - . C5 D5 - | F5 - - D5 . C5 D5 - | F5 - - Db5 . Bb4 Db5 - | C5 - - E5 Eb5 - - D5 | D5 - - Bb4 A4 - G4 -",
+            "guitar": "1? . 3 . 4 . 3? . | 2? . 4 . 3 . . ."
+          }
+        },
+        "bridge": {
+          "bars": 8,
+          "chords": "Bbmaj9 | Eb9 | Am9 | Abdim | Gm9 | C13 | Fmaj9 | Cm9 F13",
+          "parts": {
+            "bass": "r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? r - - r?",
+            "kick": "C2 . . C2? C2 . . C2?",
+            "rim": "C5 . . C5 . . C5 . | . . C5 . . C5 . .",
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - - - - - - -",
+            "vibes": "D5 - - - - - C5 D5 | F5 - - - - - Eb5 Db5 | C5 - - - - G4 A4 C5 | B4 - - - - - . . | Bb4 - - - - - A4 Bb4 | D5 - - C5 - - Bb4 - | A4 - - - - - - - | - - . . . . . .",
+            "strings": "x - - - - - - -"
+          }
+        },
+        "guitarSolo": {
+          "bars": 8,
+          "chords": "Fmaj9 | Fmaj9 | Gm9 | C13 | Am9 | D7b9 | Gm9 | C13",
+          "parts": {
+            "bass": "r - - r? q - - q?",
+            "kick": "C2 . . C2? C2 . . C2?",
+            "rim": "C5 . . C5 . . C5 . | . . C5 . . C5 . .",
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - . . x - . x? | - - . x - . . .",
+            "guitar": ". . A4 C5 E5 - - C5 | G4 - A4 - - - . . | . . Bb4 D5 F5 - - D5 | E5 - D5 - - - . . | . . C5 E5 G5 - - E5 | F#5 - Eb5 - C5 - A4 - | Bb4 - D5 - F5 - - A5 | G5 - - E5 - - . ."
+          }
+        },
+        "coffeeBreak": {
+          "bars": 8,
+          "chords": "Fmaj9 | Fmaj9 | Eb9 | Eb9 | Fmaj9 | Fmaj9 | Gm9 | C13",
+          "parts": {
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "bass": "r - - - . . . r? | q - - - . . . .",
+            "epiano": ". . x - - - - - | . . . . . . . .",
+            "vibes": ". . . . . . . . | . . . . A5? - G5? - | . . . . . . . . | . . . . F5? - Db5? - | . . . . . . . . | . . . . A5? - C6? - | . . . . . . . . | . . . . . . . ."
+          }
+        },
+        "answerVibes": {
+          "bars": 8,
+          "chords": "Fmaj9 | Fmaj9 | Cm9 | F13 | Bbmaj9 | Eb9 | Am9 D7b9 | Gm9 C13",
+          "parts": {
+            "bass": "r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? q - - q? | r - - r? r - - r? | r - - r? r - - r?",
+            "kick": "C2 . . C2? C2 . . C2?",
+            "rim": "C5 . . C5 . . C5 . | . . C5 . . C5 . .",
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5?",
+            "epiano": "x - . . x - . x? | - - . x - . . .",
+            "vibes": "C5 - - A4 . G4 A4 - | - - - - . C5 D5 - | Eb5 - - D5 . C5 D5 - | - - - - . C5 D5 - | F5 - - D5 . C5 D5 - | F5 - - Db5 . Bb4 Db5 - | C5 - - E5 Eb5 - - D5 | D5 - - Bb4 A4 - G4 -",
+            "strings": "x - - - - - - -"
+          }
+        },
+        "outro": {
+          "bars": 4,
+          "chords": "Gm9 C13 | Fmaj9 | Gm9 C13 | Fmaj9",
+          "parts": {
+            "shaker": "C5? C5? C5 C5? C5? C5? C5 C5? | C5? C5? C5 C5? C5? C5? C5 C5? | C5? C5? C5 C5? C5? C5? C5 C5? | C5? . . . . . . .",
+            "bass": "r - - r? r - - r? | r - - r? q - - q? | r - - r? r - - r? | r - - - - - . .",
+            "epiano": "x - - - x - - - | x - . . x - . . | x - - - x - - - | x - - - - - . .",
+            "flute": "D5 - - Bb4 A4 - G4 - | A4 - - - - - . . | D5 - - Bb4 A4 - G4 - | C5 - - - - - . ."
+          }
+        }
+      }
+    },
+    {
+      "title": "Data Processing",
+      "bpm": 104,
+      "beats": 4,
+      "form": ["bootUp", "routine", "theme", "overtime", "routine", "nightShift", "overtime", "duet", "saveAndExit"],
+      "chords": {
+        "Dm9": { "bass": "D2 A2", "notes": "F3 A3 C4 D4" },
+        "G13": { "bass": "G2 D2", "notes": "F3 A3 B3 E4" },
+        "Bbmaj9": { "bass": "Bb1 F2", "notes": "F3 A3 C4 D4" },
+        "C69": { "bass": "C2 G2", "notes": "E3 G3 A3 D4" },
+        "Am7": { "bass": "A2 E2", "notes": "E3 G3 A3 C4" },
+        "Fmaj9": { "bass": "F2 C2", "notes": "E3 G3 A3 C4" },
+        "A7": { "bass": "A2 E2", "notes": "E3 G3 A3 C#4" }
+      },
+      "sections": {
+        "bootUp": {
+          "bars": 4,
+          "chords": "Dm9 | G13 | Dm9 | G13",
+          "parts": {
+            "marimba": "1' . 3' . 2' . 4' 3'? . 2' . 4' . 3'? 2' . | 1' . 3' . 2' . 4' 3'? . 4' . 2' . 3'? 4' .",
+            "keys": ". . . . | . . . . | C5 . C5? C5 . . C5 . C5? C5 . . C5 . C5? . | . C5 . C5? C5 . C5 C5? . . C5 . . . . .",
+            "bass": ". . | . . | r - - - | r - - -"
+          }
+        },
+        "routine": {
+          "bars": 8,
+          "chords": "Dm9 | G13 | Dm9 | G13 | Bbmaj9 | C69 | Am7 | Am7",
+          "parts": {
+            "kick": "C2 . . . . . C2? . C2 . . . . . . .",
+            "snare": ". . . . C4 . . . . . . . C4 . . C4?",
+            "marimba": "1' . 3' . 2' . 4' 3'? . 2' . 4' . 3'? 2' . | 1' . 3' . 2' . 4' 3'? . 4' . 2' . 3'? 4' .",
+            "bass": "r . . r? . . r' . . . q . r . . .",
+            "keys": "C5 . C5? C5 . . C5 . C5? C5 . . C5 . C5? . | . C5 . C5? C5 . C5 C5? . . C5 . . . . .",
+            "bell": ". . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . E6"
+          }
+        },
+        "theme": {
+          "bars": 8,
+          "chords": "Dm9 | G13 | Dm9 | G13 | Bbmaj9 | C69 | Am7 | Am7",
+          "parts": {
+            "kick": "C2 . . . . . C2? . C2 . . . . . . .",
+            "snare": ". . . . C4 . . . . . . . C4 . . C4?",
+            "marimba": "1' . 3' . 2' . 4' 3'? . 2' . 4' . 3'? 2' . | 1' . 3' . 2' . 4' 3'? . 4' . 2' . 3'? 4' .",
+            "bass": "r . . r? . . r' . . . q . r . . .",
+            "chip": ". . D5 E5 F5 - E5 - | D5 - B4 - A4 - - - | . . D5 E5 F5 - G5 - | E5 - - - - - . . | D5 - - F5 - - E5 D5 | E5 - - C5 - - G4 - | A4 - - - - - - - | . . . . . . . .",
+            "epiano": ". . x - . . . . | . . x - . . x? -"
+          }
+        },
+        "overtime": {
+          "bars": 8,
+          "chords": "Bbmaj9 | C69 | Am7 | Dm9 | Bbmaj9 | C69 | Fmaj9 | A7",
+          "parts": {
+            "kick": "C2 . . . . . C2? . C2 . . . . . . .",
+            "snare": ". . . . C4 . . . . . . . C4 . . C4?",
+            "strings": "x - - -",
+            "bass": "r . . r? . . r' . . . q . r . . .",
+            "chip": "F5 - - - E5 - D5 - | E5 - - - D5 - C5 - | C5 - - - B4 - G4 - | A4 - - - - - . . | F5 - - - E5 - D5 - | G5 - - - E5 - D5 - | C5 - - - A4 - C5 - | C#5 - - - - - . .",
+            "marimba": "1' . . 2' . . 3' . . 4' . . 3'? . 2'? ."
+          }
+        },
+        "nightShift": {
+          "bars": 8,
+          "chords": "Bbmaj9 | Bbmaj9 | Am7 | Am7 | Bbmaj9 | Bbmaj9 | C69 | C69",
+          "parts": {
+            "strings": "x - - - | - - - -",
+            "keys": "C5 . C5? C5 . . C5 . C5? C5 . . C5 . C5? . | . C5 . C5? C5 . C5 C5? . . C5 . . . . .",
+            "bell": ". . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . E6",
+            "bass": "r - - - | . . . .",
+            "vibes": ". . . . . . . . | . . A5? - - F5? - - | . . . . . . . . | . . G5? - - E5? - - | . . . . . . . . | . . A5? - - C6? - - | . . . . . . . . | . . . . . . . ."
+          }
+        },
+        "duet": {
+          "bars": 8,
+          "chords": "Dm9 | G13 | Dm9 | G13 | Bbmaj9 | C69 | Am7 | Am7",
+          "parts": {
+            "kick": "C2 . . . . . C2? . C2 . . . . . . .",
+            "snare": ". . . . C4 . . . . . . . C4 . . C4?",
+            "marimba": "1' . 3' . 2' . 4' 3'? . 2' . 4' . 3'? 2' . | 1' . 3' . 2' . 4' 3'? . 4' . 2' . 3'? 4' .",
+            "bass": "r . . r? . . r' . . . q . r . . .",
+            "vibes": ". . D5 E5 F5 - E5 - | D5 - B4 - A4 - - - | . . D5 E5 F5 - G5 - | E5 - - - - - . . | D5 - - F5 - - E5 D5 | E5 - - C5 - - G4 - | A4 - - - - - - - | . . . . . . . .",
+            "strings": "x - - -",
+            "keys": "C5 . C5? C5 . . C5 . C5? C5 . . C5 . C5? . | . C5 . C5? C5 . C5 C5? . . C5 . . . . ."
+          }
+        },
+        "saveAndExit": {
+          "bars": 4,
+          "chords": "Bbmaj9 | C69 | Dm9 | Dm9",
+          "parts": {
+            "marimba": "1' . 3' . 2' . 4' 3'? . 2' . 4' . 3'? 2' . | 1' . 3' . 2' . 4' 3'? . 4' . 2' . 3'? 4' . | 1' . 3' . 2' . 4' . . . . . . . . . | . . . .",
+            "bass": "r - - - | r - - - | r - - - | - - . .",
+            "strings": "x - - - | x - - - | x - - - | - - . .",
+            "bell": ". . . . | . . . . | . . . . | E6 . . ."
+          }
+        }
+      }
+    },
+    {
+      "title": "Y2K Anxiety",
+      "bpm": 120,
+      "beats": 3,
+      "form": ["waiting", "theme", "worry", "themeAgain", "midnight", "worry", "relief"],
+      "chords": {
+        "Am": { "bass": "A2 E2", "notes": "E3 A3 C4 E4" },
+        "AmM7": { "bass": "G#2 E2", "notes": "E3 G#3 C4 E4" },
+        "Am7": { "bass": "G2 E2", "notes": "E3 G3 C4 E4" },
+        "Am6": { "bass": "F#2 C2", "notes": "E3 F#3 C4 E4" },
+        "Dm7": { "bass": "D2 A2", "notes": "F3 A3 C4 D4" },
+        "E7b9": { "bass": "E2 B2", "notes": "D3 G#3 B3 F4" },
+        "D9": { "bass": "D2 A2", "notes": "F#3 A3 C4 E4" },
+        "Fmaj7": { "bass": "F2 C2", "notes": "E3 A3 C4 F4" },
+        "G7": { "bass": "G2 D2", "notes": "F3 G3 B3 D4" },
+        "Cmaj7": { "bass": "C2 G2", "notes": "E3 G3 B3 C4" },
+        "Bm7b5": { "bass": "B1 F2", "notes": "F3 A3 B3 D4" },
+        "A7": { "bass": "A2 E2", "notes": "E3 G3 A3 C#4" },
+        "Bb": { "bass": "Bb1 F2", "notes": "D3 F3 A3 D4" },
+        "Abdim": { "bass": "Ab2 D2", "notes": "F3 Ab3 B3 D4" },
+        "Esus": { "bass": "E2 B2", "notes": "E3 A3 B3 D4" }
+      },
+      "sections": {
+        "waiting": {
+          "bars": 8,
+          "chords": "Am | Am | AmM7 | AmM7 | Am7 | Am7 | E7b9 | E7b9",
+          "parts": {
+            "clock": "C6 C5? C6 | C5? C6 C5?",
+            "contrabass": ". . . | . . . | . . . | . . . | r - - | - - . | r - - | - - .",
+            "musicbox": ". . . | . . . | E5? - C5? | B4? - - | . . . | . . . | F5? - D5? | B4? - -"
+          }
+        },
+        "theme": {
+          "bars": 16,
+          "chords": "Am | AmM7 | Am7 | Am6 | Dm7 | Dm7 | E7b9 | E7b9 | Am | AmM7 | Am7 | D9 | Fmaj7 | E7b9 | Am | Am",
+          "parts": {
+            "contrabass": "r - .",
+            "pizzicato": ". x x?",
+            "clock": "C6 C5? C6 | C5? C6 C5?",
+            "clarinet": ". . E5 - C5 - | B4 - - - - - | . . E5 - C5 - | F#4 - - - - - | . . F5 - D5 - | A4 - - - C5 - | B4 - - - G#4 - | F4 - E4 - . . | . . E5 - C5 - | B4 - - - - - | C5 - E5 - G5 - | F#5 - - - - - | E5 - - - C5 - | B4 - - - G#4 - | A4 - - - - - | - - - - . ."
+          }
+        },
+        "worry": {
+          "bars": 16,
+          "chords": "Dm7 | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7b9 | Am | A7 | Dm7 | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7b9 | Am6 | Am6",
+          "parts": {
+            "contrabass": "r - . | q - .",
+            "pizzicato": ". x x?",
+            "strings": "x - -",
+            "vibes": "F5 - - - E5 - | D5 - - - B4 - | E5 - - - D5 - | C5 - - - A4 - | D5 - - - C5 - | B4 - - - G#4 - | A4 - - - B4 - | C#5 - - - . . | F5 - - - G5 - | A5 - - - F5 - | G5 - - - E5 - | E5 - - - C5 - | D5 - F5 - A5 - | G#5 - - - E5 - | F#5 - - - - - | E5 - - - . ."
+          }
+        },
+        "themeAgain": {
+          "bars": 16,
+          "chords": "Am | AmM7 | Am7 | Am6 | Dm7 | Dm7 | E7b9 | E7b9 | Am | AmM7 | Am7 | D9 | Fmaj7 | E7b9 | Am | Am",
+          "parts": {
+            "contrabass": "r - .",
+            "pizzicato": ". x x?",
+            "clock": "C6 C5? C6 | C5? C6 C5?",
+            "strings": "x - -",
+            "musicbox": ". . E5 - C5 - | B4 - - - - - | . . E5 - C5 - | F#4 - - - - - | . . F5 - D5 - | A4 - - - C5 - | B4 - - - G#4 - | F4 - E4 - . . | . . E5 - C5 - | B4 - - - - - | C5 - E5 - G5 - | F#5 - - - - - | E5 - - - C5 - | B4 - - - G#4 - | A4 - - - - - | - - - - . .",
+            "clarinet": ". . . | . . . | . . . | C4? - - | . . . | . . . | . . . | D4? - - | . . . | . . . | . . . | A4? - - | . . . | . . . | . . . | . . ."
+          }
+        },
+        "midnight": {
+          "bars": 16,
+          "chords": "Am | Am | Bb | Bb | Am | Am | Bb | Bb | Dm7 | Dm7 | Abdim | Abdim | Esus | Esus | E7b9 | E7b9",
+          "parts": {
+            "clock": "C6 C5? C6 | C5? C6 C5?",
+            "strings": "x - - | - - -",
+            "contrabass": "r - - | - - .",
+            "musicbox": ". . . | E5 - C5 | . . . | D5 - A4 | . . . | E5 - A5 | . . . | F5 - D5 | . . . | F5 - A5 | . . . | G#5? - F5? | . . . | E5? - B4? | . . . | . . ."
+          }
+        },
+        "relief": {
+          "bars": 16,
+          "chords": "Am | AmM7 | Am7 | Am6 | Dm7 | Dm7 | E7b9 | E7b9 | Am | AmM7 | Am7 | D9 | Fmaj7 | E7b9 | Am | Am",
+          "parts": {
+            "clock": "C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6 C5? C6 | C5? C6 C5? | C6? . . | . . .",
+            "contrabass": "r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - . | r - - | - - .",
+            "pizzicato": ". x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | . x x? | x . . | . . .",
+            "clarinet": ". . E5 - C5 - | B4 - - - - - | . . E5 - C5 - | F#4 - - - - - | . . F5 - D5 - | A4 - - - C5 - | B4 - - - G#4 - | F4 - E4 - . . | . . E5 - C5 - | B4 - - - - - | C5 - E5 - G5 - | F#5 - - - - - | E5 - - - C5 - | B4 - - - G#4 - | A4 - - - - - | - - - - . ."
+          }
+        }
+      }
+    }
+  ]
+}
