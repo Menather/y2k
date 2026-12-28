@@ -19,7 +19,7 @@ export interface Player {
   /** De 0 à 100. */
   volume: number;
   shuffle: boolean;
-  /** Le morceau en cours tourne en boucle ; sinon, toute la liste. */
+  /** Le morceau choisi tourne en boucle ; sinon, il s'arrête à la fin. Jamais le lecteur ne passe seul au suivant. */
   repeat: boolean;
 }
 
@@ -135,7 +135,7 @@ function spin(): void {
     node.start(0, offset);
     source = { node, fade, startedAt: now };
     node.onended = () => {
-      if (source?.node === node) skip(1);
+      if (source?.node === node) stop();
     };
   } catch {
     // Pas de son sur cet ordinateur : le jeu continue sans.
@@ -199,7 +199,7 @@ export function seek(to: number): void {
   if (player.status === "playing") spin();
 }
 
-/** Le morceau suivant (1) ou précédent (-1), au hasard avec Shuffle. */
+/** À la demande du joueur : le morceau suivant (1) ou précédent (-1), un autre au hasard avec Shuffle. */
 export function skip(direction: 1 | -1): void {
   const { list, current, shuffle } = player;
   const others = list.filter((track) => track !== current);
@@ -237,7 +237,11 @@ export const add = (track: number): void => change({ list: [...player.list, trac
 /** Refuse, et renvoie faux, s'il ne reste qu'un morceau. */
 export function remove(track: number): boolean {
   if (player.list.length === 1) return false;
-  if (track === player.current) skip(1);
+  if (track === player.current) {
+    // Le joueur n'a pas choisi le suivant : il attend, sans démarrer.
+    stop();
+    skip(1);
+  }
   change({ list: player.list.filter((other) => other !== track) });
   return true;
 }

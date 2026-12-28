@@ -73,7 +73,7 @@
     "pause": "Pause",
     "stop": "Stop",
     "next": "Next track",
-    "shuffle": "Shuffle",
+    "shuffle": "Shuffle next track",
     "repeat": "Repeat this track",
     "louder": "Volume up",
     "quieter": "Volume down",

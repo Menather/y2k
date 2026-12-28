@@ -63,7 +63,7 @@ Mr Sylvester est un grand patron pour qui le profit passe avant tout, même avan
 - Fenêtres qui se déplacent, se réduisent, s'agrandissent et se ferment.
 - MillenniOS Explorer et l'arborescence des 50 fichiers.
 - File Inspector, boutique d'améliorations, messagerie qui garde seulement le dernier message de la direction, « Not installed » pour le reste, dont Task Manager.
-- MillenniAmp : trois thèmes originaux de deux à trois minutes, qui tournent en boucle, au choix du joueur. La musique est de fond : elle démarre avec le bureau, se coupe sans couper les sons, et continue quand la fenêtre est fermée.
+- MillenniAmp : trois thèmes originaux de deux à trois minutes, au choix du joueur. Le morceau choisi tourne en boucle, sans jamais passer tout seul au suivant. La musique est de fond : elle démarre avec le bureau, se coupe sans couper les sons, et continue quand la fenêtre est fermée.
 - Sauvegarde locale, remise à zéro avec confirmation.
 - Textes en anglais seulement.
 - Mention « prototype » visible, numéro de version, lien vers les issues GitHub.

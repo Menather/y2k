@@ -74,10 +74,10 @@ test("la liste, le volume et l'arrêt sont retenus, à part de la partie", async
   expect(again.getPlayer()).toMatchObject({ list: [0, 2], current: 2, status: "stopped", volume: 100, shuffle: true });
 });
 
-test("retirer le morceau en cours passe au suivant, et le dernier reste", async () => {
+test("retirer le morceau en cours arrête la musique, et le dernier reste", async () => {
   const music = await import("../src/music");
   music.remove(0);
-  expect(music.getPlayer()).toMatchObject({ list: [1, 2], current: 1 });
+  expect(music.getPlayer()).toMatchObject({ list: [1, 2], current: 1, status: "stopped" });
   music.remove(1);
   expect(music.remove(2)).toBe(false);
   expect(music.getPlayer()).toMatchObject({ list: [2], current: 2 });
