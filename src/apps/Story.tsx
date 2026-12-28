@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { currentMail } from "../game";
 import { Guide } from "./guide/Guide";
+import { startWithComputer } from "../music";
 import { useGame } from "./session";
 import { workplace } from "./workplace";
 
@@ -9,6 +10,8 @@ export function Story({ open }: { open: (id: string) => void }) {
   const game = useGame();
   const mail = currentMail(game);
   const read = game.readMail === mail;
+
+  useEffect(startWithComputer, []);
 
   // Lire le message ne doit rien ouvrir : seule l'arrivée d'un autre message relance ceci.
   useEffect(() => {

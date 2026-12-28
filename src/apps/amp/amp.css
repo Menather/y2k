@@ -1,0 +1,66 @@
+.amp { --lcd: #40ff20; display: flex; flex-direction: column; padding: 0 5px 8px; }
+.window.maximized .amp { height: 100%; }
+.amp hr { align-self: stretch; width: 2px; margin: 0 8px; border: 0; background: linear-gradient(90deg, var(--shadow) 50%, var(--light) 50%); }
+
+.amp-menus { display: flex; padding: 2px 0; }
+.amp-menu { position: relative; }
+.amp-menu-button { height: 26px; padding: 0 10px; }
+.amp-menu-button.pressed { background: var(--navy); color: #fff; }
+.amp-menu-button:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+.amp-popup { position: absolute; z-index: 2; top: 26px; left: 0; padding: 3px; }
+.amp-popup.up { top: auto; bottom: 31px; }
+
+.amp-deck { padding: 8px 9px 9px; border: 1px solid var(--shadow); box-shadow: 1px 1px var(--light), inset 1px 1px var(--light); }
+.amp-screen { display: flex; height: 62px; box-shadow: var(--sunken); padding: 2px; background: #000; color: var(--lcd); }
+.amp-meter { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 210px; padding: 6px 10px 6px 8px; }
+.amp-digits { display: block; fill: var(--lcd); }
+/* Neuf carrés par colonne : verts, puis jaunes. */
+.amp-spectrum { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 45px; }
+.amp-spectrum i { width: 7px; background: repeating-linear-gradient(0deg, transparent 0 4px, #000 4px 5px), linear-gradient(0deg, #20e000 20px, #f0f000 20px) bottom / 100% 45px no-repeat; }
+.amp-now { flex: 1; min-width: 0; padding: 6px 10px; border-left: 2px solid var(--shadow); }
+.amp-now p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amp-now p:first-child { font-size: 17px; }
+.amp-now p + p { margin-top: 5px; font-size: 14px; }
+.amp-now span + span { margin-left: 18px; }
+.amp-badge { display: grid; place-items: center; width: 66px; border-left: 2px solid var(--shadow); background: #282828; }
+
+.amp input { display: block; margin: 0; appearance: none; background: none; }
+.amp input:focus { outline: 0; }
+.amp input:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+.amp-seek { width: 100%; height: 20px; margin: 8px 0 !important; }
+.amp-seek::-webkit-slider-runnable-track { height: 12px; box-shadow: var(--sunken); background: linear-gradient(90deg, #ffff00 calc(var(--done) * 100%), var(--shadow) 0); }
+.amp-seek::-moz-range-track { height: 12px; box-shadow: var(--sunken); background: linear-gradient(90deg, #ffff00 calc(var(--done) * 100%), var(--shadow) 0); }
+.amp-volume { flex: 1; min-width: 60px; height: 22px; margin-left: 8px !important; }
+.amp-volume::-webkit-slider-runnable-track { height: 4px; background: #000; border-bottom: 1px solid var(--light); }
+.amp-volume::-moz-range-track { height: 4px; background: #000; border-bottom: 1px solid var(--light); }
+.amp input::-webkit-slider-thumb { appearance: none; width: 18px; height: 20px; margin-top: -4px; background: var(--face); box-shadow: var(--raised); }
+.amp input::-moz-range-thumb { width: 18px; height: 20px; border: 0; border-radius: 0; background: var(--face); box-shadow: var(--raised); }
+.amp .amp-volume::-webkit-slider-thumb { margin-top: -8px; }
+
+.amp-controls { display: flex; align-items: center; gap: 3px; }
+.amp-controls .push { display: grid; place-items: center; min-width: 48px; padding: 3px 6px; }
+.amp-controls .push:active, .amp-controls .push.pressed { padding: 4px 5px 2px 7px; }
+.amp-controls .pressed { background: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px; }
+.amp-controls hr + .push, .amp-controls hr + .push + .push { min-width: 40px; }
+
+.amp-list { flex: 1; display: flex; flex-direction: column; min-height: 178px; margin-top: 8px; padding: 2px; box-shadow: var(--sunken); background: #000; }
+.amp-row { display: grid; grid-template-columns: 38px 1fr 84px; align-items: center; width: 100%; height: 25px; color: var(--lcd); text-align: left; }
+.amp-row span { padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amp-row span:first-child, .amp-row span:nth-child(3) { text-align: center; }
+.amp-row[aria-current="true"] { color: #fff; }
+.amp-row.selected { background: #0000a0; }
+.amp-row:focus { outline: 0; }
+.amp-row:focus-visible { outline: 1px dotted #ffff80; outline-offset: -1px; }
+.amp-header { grid-template-columns: 38px 1fr 84px 17px; background: var(--face); color: #000; }
+.amp-header span { height: 100%; padding-top: 3px; box-shadow: var(--raised); }
+.amp-rows { flex: 1; overflow-y: scroll; }
+/* L'ascenseur d'époque : gris et en relief. */
+.amp-rows::-webkit-scrollbar { width: 17px; background: var(--soft); }
+.amp-rows::-webkit-scrollbar-thumb { background: var(--face); box-shadow: var(--raised); }
+.amp-rows::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: var(--face) center / 9px 5px no-repeat; box-shadow: var(--raised); }
+.amp-rows::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h1v1h1v1h1v1h1v1H0V4h1V3h1V2h1V1h1z' fill='%23808080'/%3E%3C/svg%3E"); }
+.amp-rows::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h9v1H8v1H7v1H6v1H5v1H4V4H3V3H2V2H1V1H0z' fill='%23808080'/%3E%3C/svg%3E"); }
+
+.amp-foot { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.amp-foot .push { min-width: 76px; }
+.amp-total { flex: 1; padding: 6px 10px; box-shadow: var(--sunken); background: #000; color: var(--lcd); text-align: center; white-space: nowrap; }

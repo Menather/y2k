@@ -88,7 +88,7 @@ export function Desktop({ apps, Background }: Props) {
               // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il ouvre tout de suite.
               onClick={(event) => event.detail === 0 && open(app)}
             >
-              <Icon name={app.icon} size={40} />
+              <Icon name={app.shortcutIcon ?? app.icon} size={40} />
               <span>{app.name}</span>
             </button>
           ))}

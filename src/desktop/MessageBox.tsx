@@ -1,18 +1,19 @@
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 
 interface Props {
   message: string;
   detail: string;
   button: string;
   close: () => void;
+  icon?: IconName;
   /** Second choix, placé avant le bouton de fermeture. Le clavier commence sur la fermeture. */
   action?: { label: string; run: () => void };
 }
 
-export function MessageBox({ message, detail, button, close, action }: Props) {
+export function MessageBox({ message, detail, button, close, action, icon = "warning" }: Props) {
   return (
     <div className="message-box">
-      <Icon name="warning" size={40} />
+      <Icon name={icon} size={40} />
       <div>
         <p>{message}</p>
         <p>{detail}</p>

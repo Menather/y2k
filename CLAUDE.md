@@ -15,6 +15,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - `src/apps/` : une application par dossier. Agit sur la partie seulement par les fonctions publiques de `src/game/`.
 - `data/balance.json` : tout l'équilibrage. Aucune valeur de jeu dans le code.
 - `data/sounds.json` : les notes et le volume de chaque son, joués par `src/sound.ts`. Aucun fichier audio.
+- `data/music.json` : les instruments et les partitions des musiques, lus par `src/synth.ts` (la notation y est expliquée) et joués par `src/music.ts`. Aucun fichier audio.
 - `data/text.json` : tous les textes du jeu, en anglais. Aucun texte visible dans le code.
 
 ## Noms, choisis par le directeur créatif
@@ -25,6 +26,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - Explorateur de fichiers : MillenniOS Explorer
 - Gestionnaire des tâches : Task Manager
 - Logiciel principal : File Inspector
+- Lecteur de musique : MillenniAmp 1.0
 - Entreprise : Worldwide Company
 - Responsable, qui signe les messages : Mr Sylvester
 - Écran de démarrage : « MillenniOS — Making the future compatible. »

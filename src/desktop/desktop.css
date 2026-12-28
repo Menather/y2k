@@ -3,7 +3,7 @@
 /* clip, pas hidden : une fenêtre à moitié sortie ne doit pas faire défiler le bureau. */
 .workspace { position: relative; height: calc(100vh - var(--taskbar)); overflow: clip; isolation: isolate; }
 
-.icons { display: flex; flex-flow: column wrap; align-content: flex-start; gap: 10px; width: max-content; height: 100%; padding: 12px 8px; }
+.icons { display: flex; flex-flow: column wrap; align-content: flex-start; gap: 8px; width: max-content; height: 100%; padding: 12px 8px; }
 .desktop-icon { display: grid; justify-items: center; align-content: start; gap: 5px; width: 120px; min-height: 84px; padding: 4px 2px; color: #fff; }
 .desktop-icon span { padding: 1px 3px; border: 1px dotted transparent; }
 .desktop-icon:focus { outline: 0; }
@@ -30,6 +30,8 @@
 .menu button { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 3px 24px 3px 12px; text-align: left; white-space: nowrap; }
 .menu button:focus { outline: 0; background: var(--navy); color: #fff; }
 .menu button[aria-disabled="true"] { color: var(--shadow); }
+.menu [role=menuitemcheckbox] { padding-left: 30px; position: relative; }
+.menu [aria-checked=true]::before { content: ""; position: absolute; left: 12px; width: 5px; height: 9px; margin-top: -3px; border: solid currentcolor; border-width: 0 2px 2px 0; rotate: 45deg; }
 .menu .separated { position: relative; margin-top: 9px; }
 .menu .separated::before { content: ""; position: absolute; top: -5px; left: 2px; right: 2px; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); }
 .title-popup { position: absolute; z-index: 1; }
@@ -56,6 +58,6 @@
 .task { display: flex; align-items: center; gap: 5px; flex: 0 1 200px; min-width: 0; height: 31px; padding: 3px 7px; text-align: left; }
 .task.pressed { padding: 4px 6px 2px 8px; font-weight: bold; background: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px; }
 .task span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tray { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 122px; padding: 0 10px 0 5px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }
-.mute { padding: 2px; }
-.mute:focus-visible { outline: 1px dotted #000; }
+.tray { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 150px; padding: 0 10px 0 5px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }
+.tray-button { padding: 2px; }
+.tray-button:focus-visible { outline: 1px dotted #000; }

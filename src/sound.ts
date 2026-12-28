@@ -75,11 +75,9 @@ export function playRepeated(name: SoundName): void {
 
 function start(name: SoundName, adjust: (now: number) => { volume: number; speed: number }): void {
   // Avant le premier clic ou la première touche, le navigateur refuse tout son : celui-ci est perdu, pas retardé.
-  if (muted || !navigator.userActivation?.hasBeenActive) return;
+  if (muted || !canPlay()) return;
   try {
-    speaker ??= turnOn();
-    const { context, master } = speaker;
-    if (context.state !== "running") context.resume().catch(() => {});
+    const { context, master } = openSpeaker();
     const buffer = buffers.get(name) ?? record(context, name);
     const { volume, speed } = adjust(context.currentTime);
     const source = new AudioBufferSourceNode(context, { buffer, playbackRate: speed });
@@ -96,9 +94,19 @@ export function playIfQuiet(name: SoundName): void {
   if (!speaker || speaker.context.currentTime >= busyUntil) play(name);
 }
 
+/** Vrai dès que le joueur a cliqué ou appuyé sur une touche. */
+export const canPlay = (): boolean => navigator.userActivation?.hasBeenActive === true;
+
+/** La sortie commune aux sons et à la musique : le bouton muet coupe tout. Lève une erreur si l'ordinateur n'a pas de son. */
+export function openSpeaker(): { context: AudioContext; master: GainNode } {
+  speaker ??= turnOn();
+  if (speaker.context.state !== "running") speaker.context.resume().catch(() => {});
+  return speaker;
+}
+
 function turnOn(): { context: AudioContext; master: GainNode } {
   const context = new AudioContext();
-  const master = new GainNode(context, { gain: data.volume });
+  const master = new GainNode(context, { gain: muted ? 0 : data.volume });
   master.connect(context.destination);
   return { context, master };
 }

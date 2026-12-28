@@ -5,6 +5,8 @@ export interface MenuItem {
   label: string;
   icon?: IconName;
   disabled?: boolean;
+  /** Pour une option : cochée ou non. */
+  checked?: boolean;
   /** Trait de séparation au-dessus. */
   separated?: boolean;
   run: () => void;
@@ -32,7 +34,7 @@ export function moveFocus(key: string, list: HTMLElement): boolean {
   return true;
 }
 
-/** Menu Démarrer et menu des fenêtres. À placer, avec son bouton, dans un parent marqué data-menu-owner. */
+/** Menu Démarrer, menus des fenêtres et des applications. À placer, avec son bouton, dans un parent marqué data-menu-owner. */
 export function Menu({ label, items, onClose }: Props) {
   const list = useRef<HTMLDivElement>(null);
   const latestClose = useRef(onClose);
@@ -61,7 +63,8 @@ export function Menu({ label, items, onClose }: Props) {
         <button
           key={item.label}
           type="button"
-          role="menuitem"
+          role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
+          aria-checked={item.checked}
           tabIndex={-1}
           aria-disabled={item.disabled}
           className={item.separated ? "separated" : undefined}
