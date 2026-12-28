@@ -4,7 +4,7 @@
 .inspector [aria-disabled="true"] { color: var(--shadow); text-shadow: 1px 1px var(--light); }
 .inspector .push[aria-disabled="true"]:active { box-shadow: var(--raised); padding: 3px 10px; }
 
-.inspector-file { display: flex; gap: 14px; min-height: 8em; }
+.inspector-file { display: flex; gap: 14px; min-height: 8.3em; }
 .inspector-file > div { min-width: 0; }
 .inspector-name { font-size: 1.25em; font-weight: bold; overflow-wrap: anywhere; }
 .inspector-file dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 6px 0 0; }
@@ -12,7 +12,7 @@
 .inspector-file dd { margin: 0; }
 
 /* Hauteurs réservées : les boutons ne bougent pas d'un fichier à l'autre. */
-.inspector-analysis { display: grid; align-content: center; gap: 8px; min-height: 7.5em; padding: 10px 14px; background: #fff; }
+.inspector-analysis { display: grid; align-content: center; gap: 8px; min-height: 8.5em; padding: 10px 14px; background: #fff; }
 .inspector-result { font-size: 1.25em; font-weight: bold; }
 .inspector-progress { height: 22px; padding: 4px; }
 .inspector-progress div { height: 100%; background: repeating-linear-gradient(90deg, var(--navy) 0 10px, transparent 10px 12px); }
