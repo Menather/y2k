@@ -20,7 +20,8 @@ function replace(next: GameState): void {
     next.fileId === state.fileId &&
     next.folder === state.folder &&
     next.upgrades === state.upgrades &&
-    next.readMail === state.readMail;
+    next.readMail === state.readMail &&
+    next.guide === state.guide;
   if (!onlyTime) playChange(state, next);
   state = next;
   if (!onlyTime) saveGame(state);

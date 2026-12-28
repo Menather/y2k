@@ -39,12 +39,12 @@ const extensions = Object.keys(balance.families) as Extension[];
  * fichier sain est copié : le joueur peut ouvrir la copie avant l'original sans supprimer la bonne version.
  */
 export function fileAt(seed: number, id: number): GameFile {
-  const openingSize = balance.opening.actions.length;
+  const openingSize = balance.opening.length;
   const inOpening = id <= openingSize;
   const blockSize = inOpening ? openingSize : balance.actionBlock.length;
   const block = inOpening ? 0 : Math.floor((id - openingSize - 1) / blockSize);
   const firstId = inOpening ? 1 : openingSize + block * blockSize + 1;
-  const actions = inOpening ? balance.opening.actions : blockActions(seed, block);
+  const actions = inOpening ? balance.opening.map(({ action }) => action) : blockActions(seed, block);
   const position = id - firstId;
 
   if (actions[position] !== "delete") {
@@ -102,7 +102,7 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
 }
 
 function extensionAt(seed: number, id: number): Extension {
-  if (id <= balance.opening.actions.length) return balance.opening.extension;
+  if (id <= balance.opening.length) return balance.opening[id - 1].extension;
   const total = extensions.reduce((sum, extension) => sum + balance.families[extension].weight, 0);
   let left = randomFrom(seed, DRAW_EXTENSION, id)() * total;
   return extensions.find((extension) => (left -= balance.families[extension].weight) < 0) ?? extensions[0];

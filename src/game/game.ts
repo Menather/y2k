@@ -1,6 +1,6 @@
 import { balance, type FileAction, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
-import { climb, findFolder, folderOf } from "./folders";
+import { climb, filesLeft, findFolder, folderOf } from "./folders";
 
 /**
  * - `waiting` : aucun fichier ouvert, le joueur en choisit un.
@@ -13,6 +13,13 @@ export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
 export const MAILS = ["assignment", "budget", "congratulations"] as const;
 export type MailId = (typeof MAILS)[number];
+
+/**
+ * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
+ * montre les améliorations, dit au revoir. `null` : il est parti.
+ */
+export const GUIDES = ["welcome", "files", "upgrades", "goodbye"] as const;
+export type Guide = (typeof GUIDES)[number] | null;
 
 export interface Decision {
   fileId: number;
@@ -40,6 +47,7 @@ export interface GameState {
   readonly lastDecision: Decision | null;
   /** Dernier message de la direction affiché au joueur. */
   readonly readMail: MailId | null;
+  readonly guide: Guide;
 }
 
 export interface Summary {
@@ -67,6 +75,7 @@ export function newGame(seed: number): GameState {
     playedMs: 0,
     lastDecision: null,
     readMail: null,
+    guide: "welcome",
   };
 }
 
@@ -86,11 +95,20 @@ export function nextFile(state: GameState): number | null {
   return left.find((id) => id > (last ?? 0)) ?? left[0] ?? null;
 }
 
+const tutorialLeft = (done: readonly number[]): boolean => filesLeft(done, folderOf(1)) > 0;
+
+/** Pendant le tutoriel, seul son dossier s'ouvre : le responsable veut d'abord le finir. */
+export const heldByGuide = (state: GameState, id: number): boolean =>
+  state.guide !== null && tutorialLeft(state.done) && folderOf(id) !== folderOf(1);
+
 /** Ouvre le fichier choisi, à la place de celui déjà ouvert. Sans choix, le suivant du dossier. */
 export function openFile(state: GameState, chosen?: number): GameState {
   const id = chosen ?? (state.phase === "waiting" ? nextFile(state) : null);
   if (id === null || id === state.fileId || state.done.includes(id) || !(id >= 1 && id <= balance.demoFiles)) return state;
-  return { ...state, phase: "analyzing", fileId: id, folder: folderOf(id), analysisLeftMs: analysisMs(state) };
+  if (heldByGuide(state, id)) return state;
+  // Se mettre au travail vaut une réponse : le responsable n'attend pas son bouton.
+  const guide: Guide = state.guide !== null && tutorialLeft(state.done) ? "files" : null;
+  return { ...state, phase: "analyzing", fileId: id, guide, folder: folderOf(id), analysisLeftMs: analysisMs(state) };
 }
 
 /** Affiche un dossier dans l'explorateur. */
@@ -121,6 +139,7 @@ export function decide(state: GameState, action: FileAction): GameState {
     done,
     fileId: null,
     folder: climb(done, state.folder),
+    guide: state.guide !== null && !tutorialLeft(done) ? "upgrades" : state.guide,
     right: state.right + (right ? 1 : 0),
     money: state.money + reward,
     lastDecision: { fileId: file.id, action, right, reward },

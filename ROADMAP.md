@@ -32,6 +32,7 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Essai dans Chrome, Firefox et Edge
 - [x] Aperçu du contenu de chaque fichier dans File Inspector
 - [x] MillenniOS Explorer : les 50 fichiers dans une arborescence
+- [x] Tutoriel : Mr Sylvester guide les quatre premiers fichiers
 - [ ] Rythme remesuré sur de vraies parties
 - [x] README avec captures, lien d'avis
 - [ ] Partie du directeur créatif, puis quelques testeurs

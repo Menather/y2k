@@ -1,9 +1,9 @@
 import { balance } from "./balance";
 import { climb, findFolder, folderOf } from "./folders";
-import { analysisMs, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
+import { analysisMs, GUIDES, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -20,7 +20,7 @@ export function loadGame(): GameState {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
     if (isRecord(saved) && isRecord(saved.state)) {
-      const state = saved.version === SAVE_VERSION ? saved.state : saved.version === 1 ? fromVersion1(saved.state) : null;
+      const state = upgrade(saved.version, saved.state);
       if (isGameState(state)) return state;
     }
   } catch {
@@ -29,8 +29,21 @@ export function loadGame(): GameState {
   return newGame(randomSeed());
 }
 
+function upgrade(version: unknown, state: Record<string, unknown>): unknown {
+  switch (version) {
+    case SAVE_VERSION: return state;
+    case 2: return withGuide(state);
+    case 1: return withGuide(fromVersion1(state));
+    default: return null;
+  }
+}
+
+/** Jusqu'à la 0.6.0, pas de tutoriel : une partie déjà commencée s'en passe. */
+const withGuide = (state: Record<string, unknown> | null) =>
+  state && { ...state, guide: state.processed === 0 && state.phase === "waiting" ? "welcome" : null };
+
 /** Jusqu'à la 0.5.0, les fichiers se suivaient par numéro, sans dossiers. L'arborescence range les numéros dans cet ordre. */
-function fromVersion1(old: Record<string, unknown>): unknown {
+function fromVersion1(old: Record<string, unknown>): Record<string, unknown> | null {
   const { processed, phase } = old;
   if (!isCount(processed, balance.demoFiles)) return null;
   const done = Array.from({ length: processed }, (_, index) => index + 1);
@@ -69,7 +82,7 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, phase, processed, done, fileId, folder, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail } = value;
+  const { seed, phase, processed, done, fileId, folder, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail, guide } = value;
   return (
     isCount(seed, 2 ** 32 - 1) &&
     PHASES.includes(phase) &&
@@ -92,7 +105,8 @@ function isGameState(value: unknown): value is GameState {
     analysisLeftMs <= analysisMs(value as unknown as GameState) &&
     (phase === "analyzing") === (analysisLeftMs > 0) &&
     (processed === 0 ? lastDecision === null : isDecision(lastDecision, done.at(-1))) &&
-    (readMail === null || MAILS.some((mail) => mail === readMail))
+    (readMail === null || MAILS.some((mail) => mail === readMail)) &&
+    (guide === null || GUIDES.some((candidate) => candidate === guide))
   );
 }
 

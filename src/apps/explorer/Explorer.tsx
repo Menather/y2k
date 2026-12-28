@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
-import { fileAt, filesLeft, folders, openFile, openFolder, type Folder } from "../../game";
-import { count, explorerText as t, fill, inspectorText } from "../../text";
+import { fileAt, filesLeft, folders, heldByGuide, openFile, openFolder, type Folder } from "../../game";
+import { count, explorerText as t, fill, guideText, inspectorText, messagesText } from "../../text";
 import { FileIcon } from "../inspector/FileIcon";
 import { act, useGame, useGameClock } from "../session";
 import "./explorer.css";
@@ -29,6 +29,10 @@ export function Explorer({ open }: ContentProps) {
 
   const openRow = (id: number, name: string) => {
     if (done.includes(id)) return setNotice(fill(t.alreadyProcessed, { name }));
+    if (heldByGuide(game, id)) {
+      const { path: first } = fileAt(game.seed, 1);
+      return setNotice(fill(guideText.held, { manager: messagesText.manager, folder: first.slice(first.lastIndexOf("\\") + 1) }));
+    }
     setNotice(null);
     act((current) => openFile(current, id));
     open("inspector");
@@ -74,7 +78,7 @@ export function Explorer({ open }: ContentProps) {
             <TreeRow key={candidate.path} folder={candidate} left={filesLeft(done, candidate.path)} current={candidate.path === path} show={show} />
           ))}
         </nav>
-        <div className="explorer-list sunken">
+        <div className="explorer-list sunken" data-guide="files">
           <div className="explorer-row explorer-header" aria-hidden="true">
             {Object.values(t.columns).map((name) => <span key={name}>{name}</span>)}
           </div>
@@ -108,6 +112,7 @@ export function Explorer({ open }: ContentProps) {
                   status={processed ? t.processed : id === game.fileId ? t.open : ""}
                   done={processed}
                   first={firstFolder === undefined && id === firstFile}
+                  guide={id === 1 ? "file" : undefined}
                   run={() => openRow(id, file.name)}
                 />
               );
@@ -160,15 +165,18 @@ interface RowProps {
   status: string;
   done: boolean;
   first: boolean;
+  /** Nom que cherche le tutoriel pour entourer cette ligne. */
+  guide?: string;
   run: () => void;
 }
 
-function Row({ icon, name, size, type, status, done, first, run }: RowProps) {
+function Row({ icon, name, size, type, status, done, first, guide, run }: RowProps) {
   return (
     <button
       type="button"
       className={`explorer-row${done ? " done" : ""}`}
       data-autofocus={first || undefined}
+      data-guide={guide}
       onDoubleClick={run}
       // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il ouvre tout de suite.
       onClick={(event) => event.detail === 0 && run()}

@@ -34,7 +34,7 @@ Ce sera la boucle de chaque chapitre du jeu complet.
 
 Le pack d'origine ne donnait presque que des fichiers à corriger. La copie inutile a été ajoutée pour que les trois boutons servent. Viser environ un tiers de chaque action, jamais plus de trois fois la même de suite.
 
-Les trois premiers fichiers sont des TXT, un par action, pour apprendre sans tutoriel.
+Les quatre premiers fichiers remplissent le premier dossier et servent de tutoriel : un fichier sain, un abîmé, une copie, une année sur deux chiffres. Ils font partie des 50.
 
 Une erreur ne coûte rien : le fichier compte, rapporte 1 $, et un message explique gentiment.
 
@@ -50,10 +50,12 @@ Moments tirés d'une simulation simple (trois temps de décision, 75 à 97 % de 
 
 ## Le déroulé
 
-1. Écran de démarrage bref, « MillenniOS — Making the future compatible. », puis un message d'accueil : « Your assignment: process 1,000,000 files. »
-2. MillenniOS Explorer s'ouvre sur le premier dossier.
+1. Écran de démarrage bref, « MillenniOS — Making the future compatible. », puis Mr Sylvester accueille le joueur dans MillenniOS Explorer. Il est à côté de lui et parle dans une bulle : ce n'est pas un message.
+2. Il guide les quatre premiers fichiers, en entourant ce qu'il faut regarder ou cliquer, montre les améliorations, puis laisse le joueur se débrouiller. « Skip training » passe le tutoriel. Le message de bienvenue reste à lire dans la messagerie.
 3. Vers le 40e, un message annonce un budget d'automatisation, « pending further approval ».
 4. Au 50e, la direction félicite sans augmenter. Bilan (temps, bonnes réponses, argent), « 999,950 files remaining », la mention d'une suite à venir, un lien pour donner son avis et un bouton pour recommencer.
+
+Mr Sylvester est un grand patron pour qui le profit passe avant tout, même avant l'indécent, avec un calme parfait. Il reste poli avec le joueur, et c'est de lui qu'on rit, jamais des victimes. Personnage original : ni portrait d'une personne réelle, ni reprise d'un personnage existant.
 
 ## Au programme
 

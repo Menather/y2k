@@ -5,8 +5,13 @@
   "bootMs": 2600,
   "analysisMs": 2400,
   "wrongReward": 1,
-  "folderFiles": [3, 6, 6, 6, 6, 6, 6, 6, 5],
-  "opening": { "extension": "TXT", "actions": ["validate", "correct", "delete"] },
+  "folderFiles": [4, 6, 6, 6, 6, 6, 6, 6, 4],
+  "opening": [
+    { "extension": "TXT", "action": "validate" },
+    { "extension": "TXT", "action": "correct" },
+    { "extension": "TXT", "action": "delete" },
+    { "extension": "XLS", "action": "correct" }
+  ],
   "actionBlock": ["validate", "validate", "correct", "correct", "delete", "delete"],
   "families": {
     "TXT": { "weight": 35, "reward": [1, 3], "sizeKb": [1, 48], "problems": ["damaged"] },

@@ -6,7 +6,7 @@ A tiny Y2K-era office job simulator. Process files, upgrade your beige PC, and a
 
 **[Play in your browser](https://menather.github.io/y2k/)** on a computer, in Chrome, Edge or Firefox. Nothing to install, no account.
 
-![The first day at work: a message from Mr Sylvester on the MillenniOS 99 desktop](docs/screenshots/first-day.png)
+![The first day at work: Mr Sylvester greets you in MillenniOS Explorer](docs/screenshots/first-day.png)
 
 ![File Inspector, with a file to validate, correct or delete, and the upgrades](docs/screenshots/file-inspector.png)
 

@@ -117,6 +117,40 @@
     "leftHere": "Left in this folder: {count}",
     "leftTotal": "Left on drive {drive} {count}"
   },
+  "guide": {
+    "welcome": {
+      "text": "Welcome to {company}. I am {manager}. The year 2000 threatens hospitals, power plants and, far worse, our profits. You will process {total} files. I will help you with the first ones.",
+      "button": "Good morning, {manager}",
+      "skip": "Skip training"
+    },
+    "open": ["We closed an orphanage to make room for this folder. It has never looked better. Double-click the highlighted file to open it."],
+    "analysis": [
+      "File Inspector is looking for problems. You are not paid for waiting. I checked.",
+      "Breathe if you must. We do not charge for it yet."
+    ],
+    "decide": {
+      "none": "Nothing is wrong with this file. Press Validate. We will still invoice the client for the worry.",
+      "damaged": "The red parts are damaged. Press Correct. Files are repaired at once. The factory roof can wait.",
+      "duplicate": "This is only a copy. Two files doing one job: we fire people for less. Press Delete.",
+      "twoDigitYear": "A year with only two digits. In January, this file will think it is 1900. Wages were lovely in 1900. Sadly, press Correct."
+    },
+    "next": [
+      "Well done. You have been paid. Your money is at the bottom of the window. It hurt me a little. Now open the next file.",
+      "I saw a famine on the news. Heartbreaking. Wheat is up nine percent, so I bought more. Open the next file, please.",
+      "Only one file left in this folder. At your speed, I can let two of your colleagues go. Open the next file, please."
+    ],
+    "wrong": ["Wrong button, but the client pays either way. I call that quality. Open the next file, please."],
+    "upgrades": {
+      "text": "That was the whole folder. Here you can buy better equipment for your computer, with your own money. I tried using mine once. I did not enjoy it.",
+      "button": "How generous"
+    },
+    "goodbye": {
+      "text": "You now know enough to make me richer. The other folders are in MillenniOS Explorer. I must go to a charity dinner. We are the charity.",
+      "button": "Thank you, {manager}"
+    },
+    "lost": { "text": "I cannot see your work, and I am paying for it. Allow me.", "button": "Show me" },
+    "held": "{manager} would like to finish the folder {folder} first."
+  },
   "messages": {
     "company": "Worldwide Company",
     "manager": "Mr Sylvester",
@@ -128,9 +162,9 @@
         "subject": "Welcome to {company}",
         "headline": "Your assignment: process {total} files.",
         "body": [
-          "The year 2000 is almost here, and our files have not been told.",
+          "The year 2000 is almost here. Experts fear for hospitals, airplanes and power plants. I fear for our fourth quarter.",
           "Your files are in MillenniOS Explorer. Double-click one, and File Inspector will find what is wrong with it. You decide what to do about it.",
-          "Please take your time. The deadline is December 31."
+          "Please take your time, as long as it is your own. The deadline is December 31."
         ],
         "button": "Open MillenniOS Explorer"
       },
@@ -138,8 +172,8 @@
         "subject": "Automation budget",
         "headline": "Management has approved an automation budget, pending further approval.",
         "body": [
-          "One day, this budget will process files for you. A committee is now choosing the day.",
-          "Until then, please continue by hand. Your hands are already approved."
+          "One day, this budget will process files for you. We found the money in the heating, the fire exits and the children's Christmas party.",
+          "Until then, please continue by hand. Hands are still cheaper."
         ],
         "button": "Back to work"
       },
@@ -147,8 +181,8 @@
         "subject": "Congratulations",
         "headline": "You have processed {count} files. Management is delighted.",
         "body": [
-          "Your productivity has increased. Your salary remains unchanged, so as not to distract you.",
-          "We have prepared a report in your honor. It is one page long, like all our honors."
+          "Your productivity has increased. Your salary remains unchanged. In difficult times, one of us must make sacrifices, and I have a yacht.",
+          "We considered a bonus. It was a moving moment. We have prepared a report instead."
         ],
         "button": "Open my report"
       }

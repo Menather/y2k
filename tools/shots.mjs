@@ -15,6 +15,7 @@ mkdirSync("build/shots", { recursive: true });
 // Une page par taille, chacune avec son propre stockage, toutes en même temps.
 await Promise.all(SIZES.map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
+  page.setDefaultTimeout(8000);
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   const shot = (name) => page.screenshot({ path: `build/shots/${width}x${height}-${name}.png` });
@@ -33,28 +34,68 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     const bottom = await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom);
     if (bottom > height - 38) errors.push(`${name} dépasse de l'écran en ${width} x ${height}`);
   };
-  // L'accueil arrive tout seul, puis mène à l'explorateur, qui mène au premier fichier.
-  await page.locator(".mail").waitFor();
-  await shot("assignment");
-  await page.locator(".mail .push").click();
-  await page.locator(".explorer").waitFor();
-  await shot("explorer");
+  // Le tutoriel : le responsable accueille, puis guide sur chaque fichier du premier dossier, tout au clavier.
+  // Sans clignotement, pour que chaque capture montre le contour.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const bubble = page.locator(".guide-bubble");
+  const guided = async (name, target) => {
+    await page.waitForFunction((wanted) => {
+      const ring = document.querySelector(".guide-ring")?.getBoundingClientRect();
+      const box = document.querySelector(`[data-guide="${wanted}"]`)?.getBoundingClientRect();
+      return ring && box && Math.abs(ring.left + 5 - box.left) < 1 && Math.abs(ring.top + 5 - box.top) < 1;
+    }, target, { timeout: 5000 }).catch(() => errors.push(`tutoriel, ${name} : ${target} n'est pas entouré en ${width} x ${height}`));
+    const hidden = await page.evaluate((wanted) => {
+      const box = document.querySelector(`[data-guide="${wanted}"]`).getBoundingClientRect();
+      const talk = document.querySelector(".guide-bubble").getBoundingClientRect();
+      return talk.left < box.right && talk.right > box.left && talk.top < box.bottom && talk.bottom > box.top;
+    }, target);
+    if (hidden) errors.push(`tutoriel, ${name} : la bulle cache ${target} en ${width} x ${height}`);
+    await shot(`guide-${name}`);
+  };
+  await page.locator(".guide-buttons button").first().waitFor();
+  await page.waitForTimeout(100);
+  await shot("guide-welcome");
   await checkFits("MillenniOS Explorer");
-  await openFromExplorer();
-  await page.locator(".inspector-result").waitFor();
-  await shot("inspector");
-  await checkFits("File Inspector");
-  await page.locator(".inspector-actions button").first().click();
+  await page.keyboard.press("Enter");
+  await guided("open", "file");
+  await page.locator(".explorer-tree button", { hasText: "RECEPTION" }).click();
+  await page.locator(".explorer-list .explorer-row").nth(1).dblclick();
+  if (!(await page.locator(".explorer-status").innerText()).includes("OLDER")) errors.push("le tutoriel laisse ouvrir un autre dossier sans rien dire");
+  await page.getByRole("button", { name: "Show me" }).click();
+  await page.locator('[data-guide="file"]').dblclick();
+  await guided("analysis", "analysis");
+  for (const [index, [key, target]] of [["v", "validate"], ["c", "correct"], ["d", "delete"], ["c", "correct"]].entries()) {
+    await page.locator(".inspector-found").waitFor();
+    await guided(`decide-${index + 1}`, target);
+    if (index === 0) await checkFits("File Inspector");
+    if (index === 1) {
+      // Cible cachée : le responsable propose de la ramener.
+      await page.locator(".window.active").getByRole("button", { name: "Minimize" }).click();
+      await page.getByRole("button", { name: "Show me" }).waitFor();
+      await shot("guide-lost");
+      await page.getByRole("button", { name: "Show me" }).click();
+      await page.locator(".window.active .inspector").waitFor();
+    }
+    await page.keyboard.press(key);
+    if (index === 3) break;
+    await guided(`next-${index + 1}`, "next");
+    await page.keyboard.press("n");
+  }
+  await guided("upgrades", "upgrades");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-goodbye");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const status = await page.locator(".inspector-status").innerText();
   await page.reload({ waitUntil: "networkidle" });
   await start();
+  await page.locator(".active .explorer").waitFor();
+  if (await bubble.count()) errors.push("le tutoriel recommence après un rafraîchissement");
+  await page.locator("#icon-inspector").dblclick();
   if ((await page.locator(".inspector-status").innerText()) !== status) errors.push("partie perdue après un rafraîchissement");
-  // Au clavier : finir le premier dossier fait remonter d'un niveau dans l'explorateur.
-  for (const key of ["n", "n"]) {
-    await page.locator(".inspector").press(key);
-    await page.locator(".inspector-analysis .inspector-result").waitFor();
-    await page.keyboard.press("v");
-  }
+  // Le premier dossier fini fait remonter d'un niveau dans l'explorateur.
   await shot("folder-done");
   await page.keyboard.press("e");
   await page.locator(".active .explorer").waitFor();
@@ -64,7 +105,9 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
-  if ((await save()).state.fileId !== 4) errors.push("le clavier n'ouvre pas le premier fichier du dossier");
+  if ((await save()).state.fileId !== 5) errors.push("le clavier n'ouvre pas le premier fichier du dossier");
+  await page.locator(".inspector-result").waitFor();
+  await shot("inspector");
   // Le bureau en service : plusieurs fenêtres et le menu Démarrer.
   await page.locator("#icon-tasks").dblclick();
   await page.locator("#icon-settings").dblclick();
@@ -81,7 +124,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     const upgrades = ["ram", "inspector"];
     const lastDecision = { ...state.lastDecision, fileId: processed };
     const done = Array.from({ length: processed }, (_, index) => index + 1);
-    const later = { ...state, phase: "waiting", done, fileId: null, folder: "C:", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
+    const later = { ...state, phase: "waiting", guide: null, done, fileId: null, folder: "C:", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
     await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
@@ -113,12 +156,13 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".mail .push").click();
   await page.locator(".report").waitFor();
   await shot("report");
-  // Recommencer : confirmation, redémarrage, accueil.
+  // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");
   await page.locator(".message-buttons button").first().click();
   await start();
-  await page.locator(".mail").waitFor();
+  await press("Skip training");
+  if (await bubble.count()) errors.push("« Skip training » ne passe pas le tutoriel");
   if ((await save()).state.processed !== 0) errors.push("la partie n'est pas repartie de zéro");
   await page.close();
 }));

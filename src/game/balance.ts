@@ -31,7 +31,8 @@ export interface Balance {
   wrongReward: number;
   /** Nombre de fichiers de chaque dossier de data/text.json. Les limites tombent entre deux blocs d'actions. */
   folderFiles: number[];
-  opening: { extension: Extension; actions: FileAction[] };
+  /** Les fichiers du tutoriel, qui remplissent le premier dossier. */
+  opening: { extension: Extension; action: FileAction }[];
   actionBlock: FileAction[];
   families: Record<Extension, Family>;
   upgrades: Upgrade[];

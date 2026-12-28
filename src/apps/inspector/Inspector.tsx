@@ -58,6 +58,7 @@ export function Inspector({ open }: ContentProps) {
             {ACTIONS.map((action) => (
               <Button
                 key={action}
+                guide={action}
                 label={t.actions[action]}
                 className={action === suggested ? "suggested" : undefined}
                 disabled={game.phase !== "deciding"}
@@ -67,7 +68,7 @@ export function Inspector({ open }: ContentProps) {
           </div>
           <div className="inspector-next">
             <Feedback game={game} suggested={suggested} />
-            <Button label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
+            <Button guide="next" label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
           </div>
         </div>
         <Upgrades game={game} />
@@ -111,7 +112,7 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
   const analyzing = game.phase === "analyzing";
   const done = analyzing ? 1 - game.analysisLeftMs / analysisMs(game) : 0;
   return (
-    <section className="inspector-analysis sunken" aria-label={t.analysis} aria-live="polite">
+    <section className="inspector-analysis sunken" data-guide="analysis" aria-label={t.analysis} aria-live="polite">
       {analyzing && (
         <>
           <p>{t.analyzing}</p>
