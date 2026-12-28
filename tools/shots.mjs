@@ -44,11 +44,11 @@ for (const [width, height] of SIZES) {
   await start();
   await press("Unmute sounds");
   // Pour voir les messages sans jouer 50 fichiers, on avance la partie sauvegardée.
-  const jump = async (processed) => {
+  const jump = async (processed, changes = {}) => {
     const { version, state } = await save();
     const upgrades = ["ram", "inspector"];
     const lastDecision = { ...state.lastDecision, fileId: processed };
-    const later = { ...state, phase: "waiting", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision };
+    const later = { ...state, phase: "waiting", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
     await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
@@ -57,6 +57,15 @@ for (const [width, height] of SIZES) {
     await page.locator(".inspector").press("n");
     await page.locator(".inspector-actions .suggested").click();
   };
+  // Une amélioration devient achetable : elle se signale, et cesse une fois achetée.
+  const signals = page.locator(".upgrades .available");
+  if (await signals.count()) errors.push("amélioration signalée sans l'argent pour l'acheter");
+  await jump(7, { upgrades: [], money: 18 });
+  if ((await signals.count()) !== 1) errors.push("amélioration achetable non signalée");
+  await page.waitForTimeout(2300);
+  await shot("upgrade-available");
+  await signals.locator("button").click();
+  if (await signals.count()) errors.push("amélioration encore signalée après l'achat");
   await jump(39);
   await processOne();
   await page.locator(".mail").waitFor();

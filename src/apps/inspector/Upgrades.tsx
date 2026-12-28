@@ -15,8 +15,9 @@ export function Upgrades({ game }: { game: GameState }) {
         {balance.upgrades.map(({ id, cost, analysisMs = 0 }) => {
           const { name, effect } = t.items[id];
           const installed = game.upgrades.includes(id);
+          const available = canBuy(game, id);
           return (
-            <li key={id}>
+            <li key={id} className={available ? "available" : undefined}>
               <p className="upgrade-name">{name}</p>
               <p>{fill(effect, { before: seconds(balance.analysisMs), after: seconds(analysisMs) })}</p>
               <div>
@@ -24,7 +25,7 @@ export function Upgrades({ game }: { game: GameState }) {
                 <Button
                   label={installed ? t.installed : t.buy}
                   ariaLabel={installed ? undefined : fill(t.buyLabel, { name, cost: String(cost) })}
-                  disabled={!canBuy(game, id)}
+                  disabled={!available}
                   onClick={() => act((current) => buy(current, id))}
                 />
               </div>

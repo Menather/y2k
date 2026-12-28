@@ -35,6 +35,13 @@
 .upgrade-name { font-weight: bold; }
 .upgrades li div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
 
+/* Achat possible : le nom prend l'allure d'une barre de titre active, après trois clignotements. Rien ne bouge autour. */
+.upgrades .available .upgrade-name { margin: -5px -5px 0; padding: 5px 5px 0; background: var(--navy); color: #fff; animation: upgrade-available 0.7s step-end 3; }
+.upgrades .available .push { font-weight: bold; outline: 1px solid #000; }
+.upgrades .available .push:focus-visible { outline: 2px dotted #000; }
+@keyframes upgrade-available { 0% { background: transparent; color: inherit; } 50% { background: var(--navy); color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .upgrades .available .upgrade-name { animation: none; } }
+
 .inspector-status { display: flex; gap: 3px; margin-top: 10px; }
 .inspector-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
 .inspector-status .inspector-money { font-weight: bold; }
