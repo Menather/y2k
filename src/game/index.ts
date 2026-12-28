@@ -2,8 +2,11 @@
 export { balance } from "./balance";
 export type { Extension, FileAction, Problem, Upgrade, UpgradeId } from "./balance";
 export type { GameFile } from "./files";
+export { filesLeft, folders } from "./folders";
+export type { Folder } from "./folders";
+export { fileAt } from "./files";
 export {
-  advance, analysisMs, buy, canBuy, currentFile, currentMail, decide, newGame, openFile, readMail, suggestedAction, summary,
+  advance, analysisMs, buy, canBuy, currentFile, currentMail, decide, newGame, nextFile, openFile, openFolder, readMail, suggestedAction, summary,
 } from "./game";
 export type { Decision, GameState, MailId, Phase, Summary } from "./game";
 export { analysisMessage, feedbackMessage } from "./messages";

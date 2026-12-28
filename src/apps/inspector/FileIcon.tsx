@@ -9,10 +9,10 @@ const GLYPHS: Record<Extension, string> = {
   XLS: "M9 5h10v1H9zM9 8h10v1H9zM9 11h10v1H9zM9 14h10v1H9zM9 5h1v10H9zM13 5h1v10h-1zM18 5h1v10h-1z",
 };
 
-/** Une feuille cornée avec l'extension sur un bandeau. Sans fichier, une feuille vide. */
-export function FileIcon({ extension }: { extension?: Extension }) {
+/** Une feuille cornée avec l'extension sur un bandeau. Sans fichier, une feuille vide. En petit, le bandeau reste muet. */
+export function FileIcon({ extension, size = 64 }: { extension?: Extension; size?: number }) {
   return (
-    <svg className="icon" width="64" height="64" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="icon" width={size} height={size} viewBox="0 0 32 32" shapeRendering={size < 32 ? "auto" : "crispEdges"} aria-hidden="true">
       <path fill="#000" d="M5 1h16l6 6v24H5z" />
       <path fill="#fff" d="M6 2h14v6h6v22H6z" />
       <path fill="#c0c0c0" d="M21 3v4h4v-1h-1V5h-1V4h-1V3zM25 9h1v21H7v-1h18z" />
@@ -21,7 +21,7 @@ export function FileIcon({ extension }: { extension?: Extension }) {
           <path fill={extension === "TXT" ? "#808080" : COLORS[extension]} d={GLYPHS[extension]} />
           <path fill="#808080" d="M9 26h14v1H9z" />
           <path fill={COLORS[extension]} d="M2 15h28v9H2z" />
-          <text x="16" y="22" fill="#fff" fontSize="7.5" fontWeight="bold" textAnchor="middle">{extension}</text>
+          {size >= 32 && <text x="16" y="22" fill="#fff" fontSize="7.5" fontWeight="bold" textAnchor="middle">{extension}</text>}
         </>
       )}
     </svg>

@@ -1,6 +1,7 @@
 import text from "../data/text.json";
 
 export const desktopText = text.desktop;
+export const explorerText = text.explorer;
 export const inspectorText = text.inspector;
 export const messagesText = text.messages;
 export const reportText = text.report;

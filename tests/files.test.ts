@@ -3,6 +3,7 @@ import { balance } from "../src/game/balance";
 import { fileAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
+import { filesLeft, folderOf, folders } from "../src/game/folders";
 import text from "../data/text.json";
 
 const run = (seed: number): GameFile[] =>
@@ -43,7 +44,8 @@ test("chaque copie reprend un fichier déjà traité, et un seul", () => {
       if (file.problem !== "duplicate") return expect(file.copyOf).toBeNull();
       const source = files.slice(0, index).find((earlier) => earlier.name === file.copyOf);
       expect(source).toMatchObject({ extension: file.extension, sizeKb: file.sizeKb, path: file.path });
-      expect(source!.problem).not.toBe("duplicate");
+      // Un original sain : supprimer la copie d'abord ne fait perdre aucune bonne version.
+      expect(source!.problem).toBe("none");
       expect(copied.has(source!.name)).toBe(false);
       copied.add(source!.name);
     });
@@ -61,8 +63,10 @@ test("problème, action, prix, nom et message vont ensemble", () => {
       expect(file.reward).toBeGreaterThanOrEqual(family.reward[0]);
       expect(file.reward).toBeLessThanOrEqual(family.reward[1]);
       expect(file.name.endsWith(`.${file.extension.toLowerCase()}`)).toBe(true);
-      const { result, detail } = analysisMessage(file);
-      for (const shown of [result, detail]) expect(shown).toMatch(/^[^{}]+\.$/);
+      for (const done of [[], [file.sourceId]]) {
+        const { result, detail } = analysisMessage(file, done);
+        for (const shown of [result, detail]) expect(shown).toMatch(/^[^{}]+\.$/);
+      }
     }
   }
 });
@@ -110,4 +114,18 @@ test("une copie a le contenu de son original, deux originaux jamais le même tex
       expect(content(copy)).toBe(content(originals.find((file) => file.name === copy.copyOf)!));
     }
   });
+});
+
+test("l'arborescence range chaque fichier dans un seul dossier, la copie à côté de son original", () => {
+  expect(balance.folderFiles.length).toBe(text.game.folders.length);
+  const ids = folders.flatMap((folder) => folder.files);
+  expect([...ids].sort((a, b) => a - b)).toEqual(Array.from({ length: balance.demoFiles }, (_, index) => index + 1));
+  expect(filesLeft([], folders[0].path)).toBe(balance.demoFiles);
+  for (const folder of folders.slice(1)) expect(folders.some(({ path }) => path === folder.parent)).toBe(true);
+  for (const file of runs.flat()) expect(folderOf(file.sourceId)).toBe(file.path);
+});
+
+test("une copie ouverte avant son original ne le dit pas déjà traité", () => {
+  const copy = runs[0].find((file) => file.copyOf)!;
+  expect(analysisMessage(copy, []).detail).not.toBe(analysisMessage(copy, [copy.sourceId]).detail);
 });

@@ -29,6 +29,8 @@ export interface Balance {
   bootMs: number;
   analysisMs: number;
   wrongReward: number;
+  /** Nombre de fichiers de chaque dossier de data/text.json. Les limites tombent entre deux blocs d'actions. */
+  folderFiles: number[];
   opening: { extension: Extension; actions: FileAction[] };
   actionBlock: FileAction[];
   families: Record<Extension, Family>;

@@ -1,8 +1,9 @@
 import { balance, type FileAction, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
+import { climb, findFolder, folderOf } from "./folders";
 
 /**
- * - `waiting` : le fichier suivant attend d'être ouvert.
+ * - `waiting` : aucun fichier ouvert, le joueur en choisit un.
  * - `analyzing` : l'analyse tourne.
  * - `deciding` : le problème est affiché, le joueur choisit.
  * - `finished` : tous les fichiers de la démo sont traités.
@@ -24,6 +25,12 @@ export interface GameState {
   readonly seed: number;
   readonly phase: Phase;
   readonly processed: number;
+  /** Numéros des fichiers traités, dans l'ordre des décisions. Jamais plus que les fichiers de l'arborescence. */
+  readonly done: readonly number[];
+  /** Fichier ouvert dans File Inspector. */
+  readonly fileId: number | null;
+  /** Dossier affiché dans l'explorateur. */
+  readonly folder: string;
   readonly right: number;
   readonly money: number;
   readonly upgrades: readonly UpgradeId[];
@@ -50,6 +57,9 @@ export function newGame(seed: number): GameState {
     seed: seed >>> 0,
     phase: "waiting",
     processed: 0,
+    done: [],
+    fileId: null,
+    folder: folderOf(1),
     right: 0,
     money: 0,
     upgrades: [],
@@ -62,12 +72,30 @@ export function newGame(seed: number): GameState {
 
 /** Fichier ouvert, ou `null` s'il n'y en a pas. */
 export function currentFile(state: GameState): GameFile | null {
-  return state.phase === "analyzing" || state.phase === "deciding" ? fileAt(state.seed, state.processed + 1) : null;
+  return state.fileId === null ? null : fileAt(state.seed, state.fileId);
 }
 
-export function openFile(state: GameState): GameState {
-  if (state.phase !== "waiting") return state;
-  return { ...state, phase: "analyzing", analysisLeftMs: analysisMs(state) };
+/**
+ * Fichier à traiter après le dernier, sans sortir de son dossier : `null` si ce dossier est fini.
+ * Avant le premier, c'est celui du dossier affiché.
+ */
+export function nextFile(state: GameState): number | null {
+  const last = state.done.at(-1);
+  const files = findFolder(last === undefined ? state.folder : folderOf(last))?.files ?? [];
+  const left = files.filter((id) => !state.done.includes(id));
+  return left.find((id) => id > (last ?? 0)) ?? left[0] ?? null;
+}
+
+/** Ouvre le fichier choisi, à la place de celui déjà ouvert. Sans choix, le suivant du dossier. */
+export function openFile(state: GameState, chosen?: number): GameState {
+  const id = chosen ?? (state.phase === "waiting" ? nextFile(state) : null);
+  if (id === null || id === state.fileId || state.done.includes(id) || !(id >= 1 && id <= balance.demoFiles)) return state;
+  return { ...state, phase: "analyzing", fileId: id, folder: folderOf(id), analysisLeftMs: analysisMs(state) };
+}
+
+/** Affiche un dossier dans l'explorateur. */
+export function openFolder(state: GameState, path: string): GameState {
+  return path === state.folder || !findFolder(path) ? state : { ...state, folder: path };
 }
 
 /** Fait passer le temps de jeu. L'écran l'appelle avec la durée écoulée depuis le dernier appel. */
@@ -80,15 +108,19 @@ export function advance(state: GameState, ms: number): GameState {
 }
 
 export function decide(state: GameState, action: FileAction): GameState {
-  if (state.phase !== "deciding") return state;
-  const file = fileAt(state.seed, state.processed + 1);
+  const file = currentFile(state);
+  if (state.phase !== "deciding" || !file) return state;
   const right = action === file.correctAction;
   const reward = right ? file.reward : balance.wrongReward;
   const processed = state.processed + 1;
+  const done = [...state.done, file.id];
   const next: GameState = {
     ...state,
     phase: processed >= balance.demoFiles ? "finished" : "waiting",
     processed,
+    done,
+    fileId: null,
+    folder: climb(done, state.folder),
     right: state.right + (right ? 1 : 0),
     money: state.money + reward,
     lastDecision: { fileId: file.id, action, right, reward },
@@ -121,7 +153,7 @@ export function analysisMs(state: GameState): number {
 /** Action à mettre en évidence, une fois l'analyse finie et si l'amélioration est achetée. */
 export function suggestedAction(state: GameState): FileAction | null {
   if (state.phase !== "deciding" || !hasEffect(state, "highlightAction")) return null;
-  return fileAt(state.seed, state.processed + 1).correctAction;
+  return currentFile(state)?.correctAction ?? null;
 }
 
 /** Message de la direction à ce moment de la partie : un seul à la fois, le plus récent. */

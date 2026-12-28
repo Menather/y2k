@@ -1,8 +1,9 @@
 import { balance } from "./balance";
+import { climb, findFolder, folderOf } from "./folders";
 import { analysisMs, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -18,15 +19,30 @@ export function saveGame(state: GameState): boolean {
 export function loadGame(): GameState {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
-    if (isRecord(saved) && saved.version === SAVE_VERSION && isRecord(saved.state)) {
-      // Avant la 0.3.0, les messages n'existaient pas : une partie d'alors n'en a lu aucun.
-      const state = { readMail: null, ...saved.state };
+    if (isRecord(saved) && isRecord(saved.state)) {
+      const state = saved.version === SAVE_VERSION ? saved.state : saved.version === 1 ? fromVersion1(saved.state) : null;
       if (isGameState(state)) return state;
     }
   } catch {
     // Rien à réparer : on repart d'une nouvelle partie.
   }
   return newGame(randomSeed());
+}
+
+/** Jusqu'à la 0.5.0, les fichiers se suivaient par numéro, sans dossiers. L'arborescence range les numéros dans cet ordre. */
+function fromVersion1(old: Record<string, unknown>): unknown {
+  const { processed, phase } = old;
+  if (!isCount(processed, balance.demoFiles)) return null;
+  const done = Array.from({ length: processed }, (_, index) => index + 1);
+  const next = Math.min(processed + 1, balance.demoFiles);
+  return {
+    // Avant la 0.3.0, les messages n'existaient pas : une partie d'alors n'en a lu aucun.
+    readMail: null,
+    ...old,
+    done,
+    fileId: phase === "analyzing" || phase === "deciding" ? next : null,
+    folder: climb(done, folderOf(next)),
+  };
 }
 
 /** Efface la partie gardée, et elle seule, puis en rend une nouvelle. */
@@ -53,12 +69,19 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, phase, processed, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail } = value;
+  const { seed, phase, processed, done, fileId, folder, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail } = value;
   return (
     isCount(seed, 2 ** 32 - 1) &&
     PHASES.includes(phase) &&
     isCount(processed, balance.demoFiles) &&
     (phase === "finished") === (processed === balance.demoFiles) &&
+    Array.isArray(done) &&
+    done.length === processed &&
+    new Set(done).size === processed &&
+    done.every(isFileId) &&
+    (phase === "analyzing" || phase === "deciding" ? isFileId(fileId) && !done.includes(fileId) : fileId === null) &&
+    typeof folder === "string" &&
+    findFolder(folder) !== undefined &&
     isCount(right, processed) &&
     isCount(money) &&
     Array.isArray(upgrades) &&
@@ -68,15 +91,17 @@ function isGameState(value: unknown): value is GameState {
     isDuration(analysisLeftMs) &&
     analysisLeftMs <= analysisMs(value as unknown as GameState) &&
     (phase === "analyzing") === (analysisLeftMs > 0) &&
-    (processed === 0 ? lastDecision === null : isDecision(lastDecision, processed)) &&
+    (processed === 0 ? lastDecision === null : isDecision(lastDecision, done.at(-1))) &&
     (readMail === null || MAILS.some((mail) => mail === readMail))
   );
 }
 
-function isDecision(value: unknown, processed: number): value is Decision {
+const isFileId = (value: unknown): value is number => isCount(value, balance.demoFiles) && value > 0;
+
+function isDecision(value: unknown, lastId: number | undefined): value is Decision {
   return (
     isRecord(value) &&
-    value.fileId === processed &&
+    value.fileId === lastId &&
     balance.actionBlock.some((action) => action === value.action) &&
     typeof value.right === "boolean" &&
     isCount(value.reward)
