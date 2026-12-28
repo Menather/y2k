@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import { balance } from "../src/game/balance";
 import { fileAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
+import { filePreview } from "../src/game/preview";
+import text from "../data/text.json";
 
 const run = (seed: number): GameFile[] =>
   Array.from({ length: balance.demoFiles }, (_, index) => fileAt(seed, index + 1));
@@ -74,4 +76,35 @@ test("les extensions suivent les proportions de l'équilibrage", () => {
 
 test("un fichier lointain se calcule sans produire les précédents", () => {
   expect(fileAt(1999, balance.campaignFiles).id).toBe(balance.campaignFiles);
+});
+
+test("l'aperçu montre le problème annoncé, et aucun autre", () => {
+  runs.slice(0, 100).forEach((files, index) => {
+    const seed = index * 7919;
+    for (const file of files) {
+      const preview = filePreview(seed, file);
+      const shown = JSON.stringify(preview);
+      expect(filePreview(seed, file)).toEqual(preview);
+      expect(shown).not.toMatch(/undefined|[{]\w+[}]/);
+      if (file.extension === "DOC" || file.extension === "XLS") {
+        expect(/\b(19|20)\d\d\b/.test(shown), shown).toBe(file.problem !== "twoDigitYear");
+      }
+      const garbled = [...text.game.unreadable].some((char) => shown.includes(char));
+      const broken = garbled || (preview.kind === "picture" && preview.damaged);
+      expect(broken, shown).toBe(file.problem === "damaged");
+    }
+  });
+});
+
+test("une copie a le contenu de son original, deux originaux jamais le même", () => {
+  runs.slice(0, 100).forEach((files, index) => {
+    const seed = index * 7919;
+    // Sans leur problème, pour comparer seulement les contenus.
+    const content = (file: GameFile) => JSON.stringify(filePreview(seed, { ...file, problem: "none" }));
+    const originals = files.filter((file) => !file.copyOf);
+    expect(new Set(originals.map(content)).size).toBe(originals.length);
+    for (const copy of files.filter((file) => file.copyOf)) {
+      expect(content(copy)).toBe(content(originals.find((file) => file.name === copy.copyOf)!));
+    }
+  });
 });

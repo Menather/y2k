@@ -7,4 +7,6 @@ export {
 } from "./game";
 export type { Decision, GameState, MailId, Phase, Summary } from "./game";
 export { analysisMessage, feedbackMessage } from "./messages";
+export { filePreview } from "./preview";
+export type { Preview } from "./preview";
 export { loadGame, resetGame, saveGame } from "./save";

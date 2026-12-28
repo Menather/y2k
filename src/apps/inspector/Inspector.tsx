@@ -9,6 +9,7 @@ import { act, useGame, useGameClock } from "../session";
 import { Button, keyOf, plain } from "./Button";
 import { FileIcon } from "./FileIcon";
 import "./inspector.css";
+import { FilePreview } from "./Preview";
 import { Upgrades } from "./Upgrades";
 
 const ACTIONS: FileAction[] = ["validate", "correct", "delete"];
@@ -45,6 +46,7 @@ export function Inspector({ open }: ContentProps) {
   return (
     <div className="inspector" ref={root} tabIndex={-1} data-autofocus>
       <div className="inspector-columns">
+        <FilePreview game={game} />
         <div className="inspector-main">
           <FileDetails game={game} />
           <Analysis game={game} suggested={suggested} />

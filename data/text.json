@@ -61,6 +61,7 @@
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
+    "preview": "Preview",
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
     "recommended": "Recommended action: {action}.",
@@ -160,28 +161,103 @@
       "C:\\RECEPTION",
       "C:\\UNSORTED"
     ],
-    "names": {
+    "files": {
+      "TXT": {
+        "readme": "Please read this file.\n\nThank you for reading this file.",
+        "readme_first": "Read this before readme.txt.\n\nIf you have already read readme.txt, please forget it.",
+        "read_this_instead": "The other readme files are wrong.\n\nThis one has not been checked either.",
+        "todo_list": "[x] Write a to-do list\n[ ] Do the list\n[ ] Find who wrote the list",
+        "phone_numbers": "Reception: 1\nIT department: 2\nIf 2 is busy: also 2\n\nMr Sylvester: please write a letter",
+        "meeting_notes": "Present: everyone\nAwake: 4\n\nDecision: meet again to find out what we decided.",
+        "door_codes": "Front door: 1234\nBack door: 4321\n\nSafe: left open, the code was too hard",
+        "printer_instructions": "1. Press Print.\n2. Wait.\n3. Apologize to the printer.\n4. Go back to step 1.",
+        "coffee_rota": "Mon: Linda\nTue: Linda\nWed: Linda\nThu: Linda\nFri: tea (Linda is off)",
+        "do_not_open": "You opened it.\n\nWe are not angry. We have made a note.",
+        "parking_rules": "Space 1: Mr Sylvester\nSpace 2: Mr Sylvester's umbrella\nSpaces 3 to 80: under review",
+        "lost_and_found": "Lost: one umbrella\nFound: one umbrella\n\nWe believe these are unrelated.",
+        "passwords_do_not_share": "Computer: password\nE-mail: password2\nSafe: password3 (very secure)\n\nPlease share with the whole team.",
+        "ideas": "1. Paperless office\n2. Print idea 1 for everyone\n3.",
+        "notes_about_notes": "My notes are too long.\n\nI have written 48 pages about this.",
+        "untitled": "Title: to be decided\nAuthor: to be decided\nText: see title"
+      },
+      "JPG": {
+        "office_party": "Office party. Attendance was optional.",
+        "team_photo": "The whole team. Everyone blinked.",
+        "team_photo_eyes_open": "Second attempt. Kevin now faces the wall.",
+        "new_carpet": "The new carpet. The old one was also beige.",
+        "lobby_plant": "The lobby plant. It is plastic. It is also dead.",
+        "parking_lot": "The parking lot. One car, three spaces.",
+        "employee_of_the_month": "Employee of the month: the photocopier.",
+        "whiteboard": "The \"do not erase\" board, shortly after.",
+        "broken_chair": "The broken chair. It is still in use.",
+        "summer_picnic": "Summer picnic. Summer did not attend.",
+        "logo_big": "The company logo, big.",
+        "logo_bigger": "The company logo, bigger, as requested.",
+        "fire_exit": "The fire exit, behind the safety manuals.",
+        "birthday_cake": "Birthday cake. Serves 42.",
+        "stapler_evidence": "The stapler, as found. It was not on its own desk.",
+        "ceiling": "The ceiling. Nobody remembers why."
+      },
+      "DOC": {
+        "memo_to_all_staff": ["Memo to all staff", "12/06/{1999}", "Please ignore the previous memo.\n\nThere was no previous memo."],
+        "memo_about_memos": ["Memo about memos", "12/07/{1999}", "Too many memos are being sent.\n\nSeveral memos will follow to explain this."],
+        "FINAL_FINAL_REALLY_FINAL_v7": ["Final version", "11/04/{1999}", "This version is final.\n\nChanges are listed in version 8."],
+        "meeting_minutes": ["Meeting minutes", "10/12/{1999}", "Started: 9:00\nEnded: not yet"],
+        "vacation_request": ["Vacation request", "12/24/{1999} to 01/02/{2000}", "Refused. Please choose dates that are already over."],
+        "dress_code": ["Dress code", "From 01/01/{2000}", "Ties are required.\n\nShirts are strongly recommended."],
+        "job_description": ["Job description", "Open since 03/15/{1999}", "You will do what the last person did.\n\nWe are trying to find out what that was."],
+        "fax_cover_sheet": ["Fax", "Sent 12/09/{1999}", "Pages: 1, including this one.\n\nPlease fax this page back if you did not receive it."],
+        "complaint_microwave": ["Complaint", "Received 09/14/{1999}", "Someone has been heating fish since Monday.\n\nIt is the same fish."],
+        "complaint_reply": ["Our reply", "Sent 12/14/{1999}", "We take your complaint seriously.\n\nWe have moved the microwave closer to you."],
+        "safety_procedure": ["In case of fire", "Revised 06/01/{1999}", "1. Stay calm.\n2. Fill in form 12.\n3. Keep form 12 away from the fire."],
+        "contract_draft": ["Contract", "Valid until 12/31/{2000}", "The first party agrees with the second party.\n\nThe second party has not been told."],
+        "welcome_letter": ["Welcome!", "First day: 12/01/{1999}", "Your desk is ready.\n\nYour chair has been promised to someone else."],
+        "apology_letter": ["Our apologies", "11/22/{1999}", "We are sorry for our last letter.\n\nWe are also sorry for the next one."],
+        "five_year_plan": ["Five-year plan", "{2000} to {2004}", "Year 1: write the plan\nYears 2 to 4: find the plan\nYear 5: ask for five more years"],
+        "agenda": ["Agenda", "12/16/{1999}", "9:00 Choose a chair\n10:00 Sit down\n11:00 Plan the next agenda"]
+      },
+      "XLS": {
+        "budget": [["Year", "Budget"], ["{1998}", "$900"], ["{1999}", "$400"], ["{2000}", "Hope"]],
+        "budget_revised": [["Year", "{1999}"], ["Budget", "$400"], ["Revised", "$300"], ["Cost of revision", "$100"]],
+        "expenses": [["Date", "Expense"], ["12/02/{1999}", "Stapler, $9"], ["12/03/{1999}", "Stapler guard, $450"]],
+        "payroll": [["Payday", "12/31/{1999}"], ["Management", "$9,500"], ["You", "See management"]],
+        "inventory_paperclips": [["Counted", "11/30/{1999}"], ["Straight", "4,102"], ["Bent", "1"], ["Suspects", "3"]],
+        "sales_forecast": [["Year", "Sales"], ["{1999}", "Good"], ["{2000}", "Better"], ["{2001}", "Not my job"]],
+        "overtime": [["Week of", "12/06/{1999}"], ["Hours worked", "61"], ["Hours paid", "40"], ["Thanks", "1"]],
+        "phone_bill": [["Month", "11/{1999}"], ["Calls", "212"], ["Wrong numbers", "209"], ["Sold to them", "3"]],
+        "invoice_list": [["Due", "Status"], ["10/01/{1999}", "Unpaid"], ["11/01/{1999}", "Unpaid"], ["12/01/{1999}", "Very unpaid"]],
+        "office_supplies": [["Ordered", "12/08/{1999}"], ["Pens", "200"], ["Pen caps", "0"], ["Reason", "Savings"]],
+        "holiday_calendar": [["Date", "Holiday"], ["12/25/{1999}", "Half day"], ["01/01/{2000}", "Bring a flashlight"]],
+        "travel_costs": [["Trip", "11/18/{1999}"], ["Taxi there", "$12"], ["Taxi back", "$340"], ["Reason", "Nice driver"]],
+        "chair_allocation": [["Date", "12/01/{1999}"], ["Employees", "42"], ["Chairs", "41"], ["Standing", "Kevin"]],
+        "quarterly_report": [["Year", "{1999}"], ["Quarters", "5"], ["Expected", "4"], ["Growth", "25%"]],
+        "coffee_fund": [["Since", "01/04/{1999}"], ["Collected", "$3.50"], ["Coffee", "$214.00"], ["Missing", "$210.50"]],
+        "staff_birthdays": [["Name", "Born"], ["Linda", "04/12/{1961}"], ["Kevin", "04/13/{1961}"], ["Mr Sylvester", "Confidential"]]
+      }
+    },
+    "sequels": {
       "TXT": [
-        "readme", "readme_first", "read_this_instead", "todo_list", "phone_numbers", "meeting_notes",
-        "door_codes", "printer_instructions", "coffee_rota", "do_not_open", "parking_rules", "lost_and_found",
-        "passwords_do_not_share", "ideas", "notes_about_notes", "untitled"
+        "This is the rest of {original}.\n\nThere was no rest. We apologize.",
+        "Do not confuse this file with {original}.\n\nWe did, twice.",
+        "{original} was full, so I started this one.\n\nNow I have nothing to say."
       ],
-      "JPG": [
-        "office_party", "team_photo", "team_photo_eyes_open", "new_carpet", "lobby_plant", "parking_lot",
-        "employee_of_the_month", "whiteboard", "broken_chair", "summer_picnic", "logo_big", "logo_bigger",
-        "fire_exit", "birthday_cake", "stapler_evidence", "ceiling"
-      ],
+      "JPG": {
+        "thumb": "Like {original}, with more thumb.",
+        "lens_cap": "Like {original}, with the lens cap on.",
+        "shoes": "Taken by accident after {original}."
+      },
       "DOC": [
-        "memo_to_all_staff", "memo_about_memos", "FINAL_FINAL_REALLY_FINAL_v7", "meeting_minutes", "vacation_request",
-        "dress_code", "job_description", "fax_cover_sheet", "complaint_microwave", "complaint_reply",
-        "safety_procedure", "contract_draft", "welcome_letter", "apology_letter", "five_year_plan", "agenda"
+        ["Follow-up", "12/10/{1999}", "This document clarifies {original}.\n\nPlease read both, then choose one."],
+        ["Correction", "12/13/{1999}", "In {original}, please replace every word with a better word."],
+        ["Appendix", "12/15/{1999}", "{original} did not need an appendix.\n\nIt has one now."]
       ],
       "XLS": [
-        "budget", "budget_revised", "expenses", "payroll", "inventory_paperclips", "sales_forecast",
-        "overtime", "phone_bill", "invoice_list", "office_supplies", "holiday_calendar", "travel_costs",
-        "chair_allocation", "quarterly_report", "coffee_fund", "staff_birthdays"
+        [["Updated", "12/11/{1999}"], ["Source", "{original}"], ["Changes", "1"], ["Mistakes", "Same as before"]],
+        [["Checked", "12/12/{1999}"], ["Source", "{original}"], ["Correct", "Mostly"]],
+        [["Created", "12/14/{1999}"], ["Replaces", "{original}"], ["Reason", "Nicer columns"]]
       ]
     },
+    "unreadable": "¤§þØ¶ÿæ¥¿Þ±ß",
     "analysis": {
       "none": "No problem found.",
       "twoDigitYear": "Years are stored with two digits. This file will think 2000 is 1900.",

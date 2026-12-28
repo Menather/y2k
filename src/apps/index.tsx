@@ -11,7 +11,7 @@ import { StartOver } from "./start-over/StartOver";
 
 // L'ordre est celui des icônes et du menu Démarrer.
 export const apps: DesktopApp[] = [
-  { id: "inspector", name: t.apps.inspector, icon: "inspector", place: "both", width: 720, Content: Inspector },
+  { id: "inspector", name: t.apps.inspector, icon: "inspector", place: "both", width: 982, Content: Inspector },
   { id: "messages", name: t.apps.messages, icon: "messages", place: "both", width: 540, Content: Messages },
   notInstalled({ id: "explorer", name: t.apps.explorer, icon: "explorer" }),
   notInstalled({ id: "tasks", name: t.apps.tasks, icon: "tasks" }),

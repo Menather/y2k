@@ -6,6 +6,12 @@ export interface GameFile {
   /** Numéro du fichier, à partir de 1. */
   id: number;
   name: string;
+  /** Nom de base, sans numéro ni extension : il désigne le contenu. */
+  subject: string;
+  /** Combien de fois ce nom de base a servi, celle-ci comprise. */
+  uses: number;
+  /** Numéro du fichier d'où vient le contenu : le sien, ou celui de l'original pour une copie. */
+  sourceId: number;
   extension: Extension;
   sizeKb: number;
   path: string;
@@ -77,7 +83,8 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
   const family = balance.families[extension];
   return {
     id,
-    name: fileName(seed, id, extension),
+    ...fileName(seed, id, extension),
+    sourceId: id,
     extension,
     sizeKb: intBetween(random, family.sizeKb),
     path: pick(random, text.game.folders),
@@ -96,12 +103,13 @@ function extensionAt(seed: number, id: number): Extension {
 }
 
 // Chaque numéro a sa place dans la liste de noms mélangée. Un nom qui revient prend un numéro.
-function fileName(seed: number, id: number, extension: Extension): string {
-  const names = shuffle(randomFrom(seed, DRAW_NAMES, extensions.indexOf(extension)), text.game.names[extension]);
+function fileName(seed: number, id: number, extension: Extension): Pick<GameFile, "name" | "subject" | "uses"> {
+  const names = shuffle(randomFrom(seed, DRAW_NAMES, extensions.indexOf(extension)), Object.keys(text.game.files[extension]));
   let uses = 1;
   for (let earlier = id - names.length; earlier > 0; earlier -= names.length) {
     if (extensionAt(seed, earlier) === extension) uses++;
   }
   const suffix = uses === 1 ? "" : `_${uses}`;
-  return `${names[(id - 1) % names.length]}${suffix}.${extension.toLowerCase()}`;
+  const subject = names[(id - 1) % names.length];
+  return { name: `${subject}${suffix}.${extension.toLowerCase()}`, subject, uses };
 }
