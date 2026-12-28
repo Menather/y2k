@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch } from "react";
+import { isMuted, play, setMuted } from "../sound";
 import { desktopText as t } from "../text";
 import { Icon } from "./icons";
 import { Menu } from "./Menu";
@@ -19,9 +20,31 @@ function Clock() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <time className="tray sunken" title={t.clock}>
+    <time title={t.clock}>
       {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
     </time>
+  );
+}
+
+function MuteButton() {
+  const [off, setOff] = useState(isMuted);
+  const label = off ? t.unmute : t.mute;
+  return (
+    <button
+      type="button"
+      className="mute"
+      aria-label={label}
+      title={label}
+      // La souris ne prend pas le clavier à la fenêtre en cours.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => {
+        setMuted(!off);
+        setOff(!off);
+        if (off) play("validate");
+      }}
+    >
+      <Icon name={off ? "soundOff" : "soundOn"} size={22} />
+    </button>
   );
 }
 
@@ -85,7 +108,10 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
           );
         })}
       </div>
-      <Clock />
+      <div className="tray">
+        <MuteButton />
+        <Clock />
+      </div>
     </footer>
   );
 }

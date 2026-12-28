@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { advance, loadGame, resetGame, saveGame, type GameState } from "../game";
+import { advance, currentMail, loadGame, resetGame, saveGame, type GameState } from "../game";
+import { play, playRepeated } from "../sound";
 
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
 
@@ -18,9 +19,18 @@ function replace(next: GameState): void {
     next.processed === state.processed &&
     next.upgrades === state.upgrades &&
     next.readMail === state.readMail;
+  if (!onlyTime) playChange(state, next);
   state = next;
   if (!onlyTime) saveGame(state);
   listeners.forEach((listener) => listener());
+}
+
+/** Le son de ce qui vient d'arriver dans la partie. */
+function playChange(before: GameState, after: GameState): void {
+  const decision = after.lastDecision;
+  if (after.processed > before.processed && decision) playRepeated(decision.right ? decision.action : "wrong");
+  if (after.upgrades.length > before.upgrades.length) play("upgrade");
+  if (currentMail(after) !== currentMail(before)) play("mail");
 }
 
 function tick(): void {

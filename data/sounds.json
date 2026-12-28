@@ -1,0 +1,60 @@
+{
+  "volume": 0.5,
+  "sampleRate": 11025,
+  "bits": 8,
+  "repeat": { "withinMs": 2500, "softer": 0.7, "softest": 0.35, "drift": 0.06 },
+  "sounds": {
+    "startup": [
+      { "wave": "fm", "from": 174.61, "ratio": 1, "depth": 1.6, "attackMs": 60, "at": 0, "ms": 2300, "volume": 0.24 },
+      { "wave": "fm", "from": 261.63, "ratio": 1, "depth": 1.6, "attackMs": 60, "at": 0, "ms": 2100, "volume": 0.16 },
+      { "wave": "fm", "from": 440, "ratio": 2, "depth": 2, "at": 240, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 523.25, "ratio": 2, "depth": 2, "at": 480, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 392, "ratio": 2, "depth": 2, "at": 720, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 659.25, "ratio": 2, "depth": 2.2, "at": 1080, "ms": 1300, "volume": 0.24 },
+      { "wave": "fm", "from": 329.63, "ratio": 1, "depth": 2, "at": 1080, "ms": 1300, "volume": 0.14 }
+    ],
+    "open": [
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 18, "volume": 0.35 },
+      { "wave": "square", "from": 520, "at": 14, "ms": 34, "volume": 0.22 },
+      { "wave": "square", "from": 780, "at": 46, "ms": 40, "volume": 0.22 }
+    ],
+    "close": [
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 18, "volume": 0.35 },
+      { "wave": "square", "from": 780, "at": 14, "ms": 34, "volume": 0.22 },
+      { "wave": "square", "from": 520, "at": 46, "ms": 40, "volume": 0.22 }
+    ],
+    "alert": [
+      { "wave": "fm", "from": 233.08, "ratio": 1.41, "depth": 3, "at": 0, "ms": 420, "volume": 0.32 },
+      { "wave": "fm", "from": 311.13, "ratio": 1.41, "depth": 2.5, "at": 0, "ms": 300, "volume": 0.18 }
+    ],
+    "mail": [
+      { "wave": "fm", "from": 698.46, "ratio": 3, "depth": 1.6, "at": 380, "ms": 200, "volume": 0.32 },
+      { "wave": "fm", "from": 587.33, "ratio": 3, "depth": 1.6, "at": 500, "ms": 200, "volume": 0.32 },
+      { "wave": "fm", "from": 880, "ratio": 3, "depth": 1.8, "at": 620, "ms": 650, "volume": 0.36 }
+    ],
+    "validate": [
+      { "wave": "noise", "from": 2600, "to": 900, "at": 0, "ms": 40, "volume": 0.42 },
+      { "wave": "fm", "from": 130, "to": 70, "ratio": 0.5, "depth": 2, "at": 0, "ms": 60, "volume": 0.5 }
+    ],
+    "correct": [
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 16, "volume": 0.55 },
+      { "wave": "noise", "from": 3600, "to": 2000, "at": 48, "ms": 22, "volume": 0.55 }
+    ],
+    "delete": [
+      { "wave": "noise", "from": 4200, "to": 900, "at": 0, "ms": 85, "volume": 0.42 }
+    ],
+    "wrong": [
+      { "wave": "square", "from": 196, "at": 0, "ms": 120, "volume": 0.24 },
+      { "wave": "square", "from": 146.83, "at": 130, "ms": 210, "volume": 0.24 }
+    ],
+    "upgrade": [
+      { "wave": "square", "from": 95, "at": 0, "ms": 28, "volume": 0.4 },
+      { "wave": "square", "from": 80, "at": 55, "ms": 28, "volume": 0.4 },
+      { "wave": "square", "from": 95, "at": 110, "ms": 28, "volume": 0.4 },
+      { "wave": "fm", "from": 349.23, "ratio": 2, "depth": 2, "at": 190, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 440, "ratio": 2, "depth": 2, "at": 290, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 587.33, "ratio": 2, "depth": 2, "at": 390, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 698.46, "ratio": 2, "depth": 2.2, "at": 490, "ms": 480, "volume": 0.36 }
+    ]
+  }
+}

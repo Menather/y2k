@@ -14,6 +14,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - `src/desktop/` : bureau, fenêtres, barre des tâches, menu Démarrer. Ne connaît pas les règles du jeu ; `src/main.tsx` lui donne la liste des applications, tenue dans `src/apps/index.tsx`.
 - `src/apps/` : une application par dossier. Agit sur la partie seulement par les fonctions publiques de `src/game/`.
 - `data/balance.json` : tout l'équilibrage. Aucune valeur de jeu dans le code.
+- `data/sounds.json` : les notes et le volume de chaque son, joués par `src/sound.ts`. Aucun fichier audio.
 - `data/text.json` : tous les textes du jeu, en anglais. Aucun texte visible dans le code.
 
 ## Noms, choisis par le directeur créatif
