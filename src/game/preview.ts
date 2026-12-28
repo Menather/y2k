@@ -1,57 +1,130 @@
 import text from "../../data/text.json";
 import type { GameFile } from "./files";
-import { pick, randomFrom, type Random } from "./random";
+import { intBetween, pick, randomFrom, shuffle, type Random } from "./random";
+
+/** Un morceau de texte. `bad` : c'est lui, le problème que l'analyse annonce. */
+export interface Piece {
+  text: string;
+  bad: boolean;
+}
+export type Line = Piece[];
 
 /** Ce que contient un fichier, prêt à dessiner. L'écran choisit seulement la mise en page. */
 export type Preview =
-  | { kind: "text"; body: string }
-  | { kind: "document"; title: string; date: string; body: string }
-  | { kind: "sheet"; rows: string[][] }
-  | { kind: "picture"; picture: string; caption: string; damaged: boolean };
+  | { kind: "text"; lines: Line[] }
+  | { kind: "document"; title: string; paragraphs: Line[] }
+  | { kind: "sheet"; sheet: string; header: string[]; rows: Line[][] }
+  | { kind: "picture"; picture: string; label: string; damaged: boolean };
 
-const DRAW_SEQUEL = 5;
+const DRAW_CONTENT = 5;
 const DRAW_DAMAGE = 6;
-// Part des caractères illisibles dans un fichier abîmé : assez pour se voir, assez peu pour deviner le reste.
-const UNREADABLE_SHARE = 0.35;
+// Mise en scène, sans effet sur la partie. Le problème tombe toujours dans ce qui se voit sans défiler.
+const UNREADABLE_SHARE = 0.6;
+const UNREADABLE_LINES = 2;
+const SHEET_ROWS = 9;
+const FIRST_ID = 1001;
+
+const { files, extraPictures, people, departments, unreadable } = text.game;
 
 /**
- * Aperçu d'un fichier. Il montre le problème qu'annonce l'analyse, et aucun autre :
- * années sur deux chiffres ou caractères illisibles. Une copie est propre, comme son original une fois traité.
+ * Aperçu d'un fichier, tiré d'un modèle de data/text.json dont les {trous} sont remplis au hasard : deux
+ * fichiers du même nom de base diffèrent. Il montre le problème qu'annonce l'analyse, et aucun autre.
+ * Une copie est propre, comme son original une fois traité.
  */
 export function filePreview(seed: number, file: GameFile): Preview {
-  const { files, sequels } = text.game;
   const { subject, extension, problem } = file;
-  // Un nom qui revient (« budget_2.xls ») a son propre contenu : sinon il passerait pour une copie.
-  const sequel = file.uses > 1 ? randomFrom(seed, DRAW_SEQUEL, file.sourceId) : null;
+  const random = randomFrom(seed, DRAW_CONTENT, file.sourceId);
   const damage = problem === "damaged" ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
-  const write = (template: string) =>
-    template
-      .replace("{original}", `${subject}.${extension.toLowerCase()}`)
-      .replace(/\{(\d\d)(\d\d)\}/g, problem === "twoDigitYear" ? "$2" : "$1$2");
-  const body = (template: string) => (damage ? garble(damage, write(template)) : write(template));
+  const write = writer(random, problem === "twoDigitYear");
 
   switch (extension) {
-    case "TXT":
-      return { kind: "text", body: body(sequel ? pick(sequel, sequels.TXT) : contentOf(files.TXT, subject)) };
+    case "TXT": {
+      // Une seule date par fichier texte : un journal ne saute pas d'une année à l'autre.
+      const date = write("{date}")[0].text;
+      const lines = modelOf(files.TXT, subject).map((line) => write(line, { date }));
+      return { kind: "text", lines: damage ? garbleSome(damage, lines, 2, 8, UNREADABLE_LINES) : lines };
+    }
     case "DOC": {
-      const [title, date, content] = sequel ? pick(sequel, sequels.DOC) : contentOf(files.DOC, subject);
-      return { kind: "document", title: write(title), date: write(date), body: body(content) };
+      const [title, ...body] = modelOf(files.DOC, subject);
+      const paragraphs = body.map((line) => write(line));
+      return {
+        kind: "document",
+        title: write(title).map((piece) => piece.text).join(""),
+        paragraphs: damage ? garbleSome(damage, paragraphs, 0, 2, 1) : paragraphs,
+      };
     }
     case "XLS": {
-      const rows = sequel ? pick(sequel, sequels.XLS) : contentOf(files.XLS, subject);
-      return { kind: "sheet", rows: rows.map((row) => row.map(write)) };
+      const { sheet, columns, items = [] } = modelOf<SheetModel>(files.XLS, subject);
+      const names = shuffle(random, people);
+      const things = shuffle(random, items);
+      const riskyRow = intBetween(random, [1, 3]);
+      const rows = Array.from({ length: SHEET_ROWS }, (_, row) =>
+        columns.map(([, cell]) =>
+          write(row === riskyRow ? cell.replace("{date}", "{risk}") : cell, {
+            row: String(FIRST_ID + row), person: names[row], item: things[row],
+          }),
+        ),
+      );
+      return { kind: "sheet", sheet, header: columns.map(([name]) => name), rows };
     }
     case "JPG": {
-      const [picture, caption] = sequel
-        ? pick(sequel, Object.entries(sequels.JPG))
-        : [subject, contentOf(files.JPG, subject)];
-      return { kind: "picture", picture, caption: write(caption), damaged: damage !== null };
+      // Un nom qui revient est une autre photo, moins réussie.
+      const extras = Object.keys(extraPictures);
+      const picture = file.uses === 1 ? subject : extras[(subject.length + file.uses) % extras.length];
+      const label = modelOf({ ...files.JPG, ...extraPictures }, picture);
+      return { kind: "picture", picture, label, damaged: damage !== null };
     }
   }
 }
 
-const contentOf = <T>(contents: Record<string, T>, subject: string): T => contents[subject];
-
-function garble(random: Random, body: string): string {
-  return body.replace(/\S/g, (char) => (random() < UNREADABLE_SHARE ? pick(random, [...text.game.unreadable]) : char));
+/** Nom de la colonne de dates d'une feuille, pour l'analyse. */
+export function dateColumn(subject: string): string {
+  return modelOf<SheetModel>(files.XLS, subject).columns.find(([, cell]) => cell === "{date}")![0];
 }
+
+interface SheetModel {
+  sheet: string;
+  items?: string[];
+  columns: string[][];
+}
+
+const modelOf = <T>(models: Record<string, T>, subject: string): T => models[subject];
+
+/** Remplit les trous : {date}, {risk} (une date de 2000), {person}, {department}, {10-99}, ou une valeur donnée. */
+function writer(random: Random, twoDigitYears: boolean) {
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const date = (years: [number, number]) => {
+    const day = `${twoDigits(intBetween(random, [1, 28]))}/${twoDigits(intBetween(random, [1, 12]))}`;
+    const year = String(intBetween(random, years));
+    return `${day}/${twoDigitYears ? year.slice(2) : year}`;
+  };
+  return (model: string, values: Record<string, string> = {}): Line =>
+    model.split(/(\{[\w-]+\})/).filter(Boolean).map((part) => {
+      const hole = /^\{([\w-]+)\}$/.exec(part)?.[1];
+      if (hole === undefined) return { text: part, bad: false };
+      if (hole === "risk") return { text: date([2000, 2000]), bad: twoDigitYears };
+      return { text: values[hole] ?? fillHole(hole), bad: false };
+    });
+
+  function fillHole(hole: string): string {
+    if (hole === "date") return date([1997, 1999]);
+    // « Clark, Linda » dans une feuille, « Linda Clark » dans une phrase.
+    if (hole === "person") return pick(random, people).split(", ").reverse().join(" ");
+    if (hole === "department") return pick(random, departments);
+    const [min, max] = hole.split("-").map(Number);
+    return String(intBetween(random, [min, max]));
+  }
+}
+
+/** Rend illisibles quelques lignes, choisies entre `from` et `to` parmi celles qui ont du texte. */
+function garbleSome(random: Random, lines: Line[], from: number, to: number, count: number): Line[] {
+  const candidates = lines.flatMap((line, index) => (index >= from && index < to && line.length > 0 ? [index] : []));
+  const chosen = shuffle(random, candidates).slice(0, count);
+  return lines.map((line, index) => (chosen.includes(index) ? [{ text: garble(random, line), bad: true }] : line));
+}
+
+const garble = (random: Random, line: Line): string =>
+  line
+    .map((piece) => piece.text)
+    .join("")
+    .replace(/\S/g, (char) => (random() < UNREADABLE_SHARE ? pick(random, [...unreadable]) : char));

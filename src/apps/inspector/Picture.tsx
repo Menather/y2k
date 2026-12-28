@@ -69,7 +69,7 @@ const PICTURES: Record<string, Layer[]> = {
   logo_big: [["#fff", "0 0 48 36"], ...LOGO(10, 8, 2)],
   logo_bigger: [["#fff", "0 0 48 36"], ...LOGO(-12, -10, 6)],
   fire_exit: [
-    WALL, FLOOR, ["#207040", "15 1 18 5"], ["#fff", "18 3 8 1, 25 2 1 3, 26 3 2 1"], ["#a03020", "14 8 20 22"], ["#802010", "23 8 1 22"], ["#c0c0c0", "16 18 16 1"],
+    WALL, FLOOR, ["#207040", "15 1 18 5"], ["#fff", "19 3 7 1, 26 2 1 3, 27 3 1 1"], ["#a03020", "14 8 20 22"], ["#802010", "23 8 1 22"], ["#c0c0c0", "16 18 16 1"],
     ["#b08850", "8 20 12 13, 20 23 13 10, 33 18 9 15, 12 12 12 8"], ["#806030", "8 26 12 1, 20 28 13 1, 33 25 9 1, 12 16 12 1"],
   ],
   birthday_cake: [
@@ -85,7 +85,14 @@ const PICTURES: Record<string, Layer[]> = {
   thumb: [
     WALL, ["#80b0d0", "2 2 12 12"], ["#e0a888", "12 8 36 28, 16 5 32 4, 9 13 4 20"], ["#f0c0a0", "14 10 20 18"], ["#f8dcd0", "15 13 11 11"],
   ],
-  lens_cap: [["#101010", "0 0 48 36"], ["#181818", "10 8 28 20, 14 5 20 26"]],
+  clock: [
+    WALL, ["#202020", "17 5 14 26, 13 8 22 20, 11 11 26 14"], ["#fff", "18 7 12 22, 15 10 18 16, 13 12 22 12"],
+    ["#202020", "23 8 2 2, 23 26 2 2, 14 17 2 2, 32 17 2 2, 23 11 2 8, 24 17 6 2"], ["#c03030", "19 21 1 1, 20 20 1 1, 21 19 1 1, 22 18 1 1"],
+  ],
+  mug: [
+    ["#d8d0b0", "0 0 48 20"], ["#806040", "0 20 48 16"], ["#fff", "14 12 16 18, 30 15 5 2, 33 17 2 7, 30 24 5 2"], ["#d0d0d0", "27 14 3 16"],
+    ["#502810", "15 13 14 2"], ["#000080", "18 19 6 5"], ["#f0f0f0", "18 5 1 4, 19 3 1 3, 24 6 1 4, 25 3 1 4"], ["#604028", "10 30 3 1, 7 28 2 1"],
+  ],
   shoes: [
     ["#a09880", "0 0 48 36"], ["#908870", "0 12 48 1, 0 24 48 1, 16 0 1 36, 32 0 1 36"], ["#303850", "11 24 10 12, 27 24 10 12"],
     ["#301810", "10 9 11 17, 27 9 11 17, 12 7 7 3, 29 7 7 3"], ["#c0b090", "13 15 5 1, 13 18 5 1, 30 15 5 1, 30 18 5 1"],
@@ -98,11 +105,17 @@ const DEAD: Layer[] = [
   ["#808080", "0 26 48 10"], ["#00c0c0", "0 16 21 1, 30 22 18 1"], ["#ff00ff", "26 14 22 1, 0 24 13 2"], ["#40ff40", "8 20 16 1, 37 26 7 1"],
 ];
 
-export function Picture({ name, damaged }: { name: string; damaged: boolean }) {
+interface Props {
+  name: string;
+  label: string;
+  damaged: boolean;
+}
+
+export function Picture({ name, label, damaged }: Props) {
   const id = useId();
   const layers = PICTURES[name];
   return (
-    <svg viewBox="0 0 48 36" shapeRendering="crispEdges" aria-hidden="true">
+    <svg viewBox="0 0 48 36" shapeRendering="crispEdges" role="img" aria-label={label}>
       {!damaged && <Layers layers={layers} />}
       {damaged && BANDS.map(([y, height, shift]) => (
         <g key={y} clipPath={`url(#${id}${y})`}>
@@ -111,6 +124,7 @@ export function Picture({ name, damaged }: { name: string; damaged: boolean }) {
         </g>
       ))}
       {damaged && <Layers layers={DEAD} />}
+      {damaged && <path className="picture-mark" fill="none" stroke="#f00000" d="M.5 13.5h47v22H.5z" />}
     </svg>
   );
 }

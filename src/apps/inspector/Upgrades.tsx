@@ -2,6 +2,7 @@ import { balance, buy, canBuy, type GameState } from "../../game";
 import { fill, inspectorText } from "../../text";
 import { act } from "../session";
 import { Button } from "./Button";
+import { UpgradeIcon } from "./icons";
 
 const t = inspectorText.upgrades;
 const seconds = (ms: number): string => String(ms / 1000);
@@ -18,8 +19,9 @@ export function Upgrades({ game }: { game: GameState }) {
           const available = canBuy(game, id);
           return (
             <li key={id} className={available ? "available" : undefined}>
+              <UpgradeIcon id={id} />
               <p className="upgrade-name">{name}</p>
-              <p>{fill(effect, { before: seconds(balance.analysisMs), after: seconds(analysisMs) })}</p>
+              <p className="upgrade-effect">{fill(effect, { before: seconds(balance.analysisMs), after: seconds(analysisMs) })}</p>
               <div>
                 <b>{fill(t.price, { cost: String(cost) })}</b>
                 <Button

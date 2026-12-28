@@ -61,7 +61,8 @@ test("problème, action, prix, nom et message vont ensemble", () => {
       expect(file.reward).toBeGreaterThanOrEqual(family.reward[0]);
       expect(file.reward).toBeLessThanOrEqual(family.reward[1]);
       expect(file.name.endsWith(`.${file.extension.toLowerCase()}`)).toBe(true);
-      expect(analysisMessage(file)).toMatch(/^[^{}]+\.$/);
+      const { result, detail } = analysisMessage(file);
+      for (const shown of [result, detail]) expect(shown).toMatch(/^[^{}]+\.$/);
     }
   }
 });
@@ -80,29 +81,31 @@ test("un fichier lointain se calcule sans produire les précédents", () => {
 
 test("l'aperçu montre le problème annoncé, et aucun autre", () => {
   runs.slice(0, 100).forEach((files, index) => {
-    const seed = index * 7919;
     for (const file of files) {
-      const preview = filePreview(seed, file);
+      const preview = filePreview(index * 7919, file);
       const shown = JSON.stringify(preview);
-      expect(filePreview(seed, file)).toEqual(preview);
-      expect(shown).not.toMatch(/undefined|[{]\w+[}]/);
-      if (file.extension === "DOC" || file.extension === "XLS") {
-        expect(/\b(19|20)\d\d\b/.test(shown), shown).toBe(file.problem !== "twoDigitYear");
-      }
+      expect(filePreview(index * 7919, file)).toEqual(preview);
+      expect(shown).not.toMatch(/undefined|NaN|\{[\w-]+\}/);
       const garbled = [...text.game.unreadable].some((char) => shown.includes(char));
-      const broken = garbled || (preview.kind === "picture" && preview.damaged);
-      expect(broken, shown).toBe(file.problem === "damaged");
+      expect(garbled || (preview.kind === "picture" && preview.damaged), shown).toBe(file.problem === "damaged");
+      // Un texte abîmé peut couper une année par hasard : il ne compte pas.
+      if (!garbled) expect(/\d\d\/\d\d\/\d\d(?!\d)/.test(shown), shown).toBe(file.problem === "twoDigitYear");
+      if (preview.kind !== "picture") {
+        const hasProblem = file.problem === "damaged" || file.problem === "twoDigitYear";
+        expect(shown.includes('"bad":true'), shown).toBe(hasProblem);
+      }
+      if (file.problem === "twoDigitYear") expect(shown).toMatch(/\d\d\/00","bad":true/);
     }
   });
 });
 
-test("une copie a le contenu de son original, deux originaux jamais le même", () => {
+test("une copie a le contenu de son original, deux originaux jamais le même texte", () => {
   runs.slice(0, 100).forEach((files, index) => {
-    const seed = index * 7919;
     // Sans leur problème, pour comparer seulement les contenus.
-    const content = (file: GameFile) => JSON.stringify(filePreview(seed, { ...file, problem: "none" }));
+    const content = (file: GameFile) => JSON.stringify(filePreview(index * 7919, { ...file, problem: "none" }));
     const originals = files.filter((file) => !file.copyOf);
-    expect(new Set(originals.map(content)).size).toBe(originals.length);
+    const texts = originals.filter((file) => file.extension !== "JPG");
+    expect(new Set(texts.map(content)).size).toBe(texts.length);
     for (const copy of files.filter((file) => file.copyOf)) {
       expect(content(copy)).toBe(content(originals.find((file) => file.name === copy.copyOf)!));
     }

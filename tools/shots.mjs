@@ -8,6 +8,7 @@ const server = await preview({ preview: { port: 4173, strictPort: false } });
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome",
   args: ["--no-sandbox"],
+  ignoreDefaultArgs: ["--hide-scrollbars"],
 });
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
@@ -28,6 +29,9 @@ for (const [width, height] of SIZES) {
   await page.locator(".mail .push").click();
   await page.locator(".inspector-result").waitFor();
   await shot("inspector");
+  // La fenêtre principale tient en entier au-dessus de la barre des tâches.
+  const bottom = await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom);
+  if (bottom > height - 38) errors.push(`File Inspector dépasse de l'écran en ${width} x ${height}`);
   await page.locator(".inspector-actions button").first().click();
   const status = await page.locator(".inspector-status").innerText();
   await page.reload({ waitUntil: "networkidle" });

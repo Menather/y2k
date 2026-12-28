@@ -30,6 +30,7 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 ## Jalon 4 : les premiers joueurs
 
 - [x] Essai dans Chrome, Firefox et Edge
+- [x] Aperçu du contenu de chaque fichier dans File Inspector
 - [ ] Rythme remesuré sur de vraies parties
 - [x] README avec captures, lien d'avis
 - [ ] Partie du directeur créatif, puis quelques testeurs

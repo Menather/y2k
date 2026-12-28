@@ -7,9 +7,10 @@ Durée visée : 5 à 10 minutes. Navigateur sur ordinateur, à partir de 1280 ×
 ## Un fichier
 
 1. Il s'ouvre dans File Inspector : nom, extension, taille, chemin.
-2. L'analyse tourne 2,4 secondes, puis affiche le problème en une phrase claire.
-3. Le joueur choisit : Valider, Corriger ou Supprimer.
-4. Il est payé, le compteur avance, un message court répond, et il ouvre le suivant.
+2. Un aperçu montre son contenu, comme un vrai fichier : texte numéroté, page, feuille de calcul ou photo.
+3. L'analyse tourne 2,4 secondes, puis affiche le problème en une phrase claire et le marque en rouge dans le fichier. Lire l'aperçu n'est jamais nécessaire pour décider.
+4. Le joueur choisit : Valider, Corriger ou Supprimer.
+5. Il est payé, le compteur avance, un message court répond, et il ouvre le suivant.
 
 | Ce que dit l'analyse | Extensions | Bonne action |
 | :- | :- | :- |

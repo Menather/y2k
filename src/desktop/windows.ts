@@ -39,6 +39,7 @@ const GRIP = 96; // largeur de barre de titre toujours attrapable
 const BUTTONS = 80; // à gauche, les boutons de la fenêtre occupent le bout visible
 const TITLE = 29;
 const CASCADE = 29;
+const TOP = 0.08; // assez haut pour que File Inspector tienne en entier en 1280 x 720
 
 export function initialState(area: Area): DesktopState {
   return { area, windows: [], activeId: null, topZ: 0, focusRequest: 0, left: null };
@@ -54,7 +55,7 @@ export function clamp(x: number, y: number, width: number, area: Area): { x: num
 
 /** Place numéro `step` de la cascade. */
 function cascade(step: number, width: number, area: Area): { x: number; y: number } {
-  return clamp((area.width - width) / 2 + step * CASCADE, area.height * 0.18 + step * CASCADE, width, area);
+  return clamp((area.width - width) / 2 + step * CASCADE, area.height * TOP + step * CASCADE, width, area);
 }
 
 function update(state: DesktopState, id: string, change: Partial<WindowState>): DesktopState {
@@ -93,7 +94,7 @@ export function reduce(state: DesktopState, action: DesktopAction): DesktopState
     const { width } = action;
     // Première place libre de la cascade, pour ne jamais recouvrir exactement une autre fenêtre.
     let step = 0;
-    while (state.windows.some((w) => w.y === Math.round(state.area.height * 0.18 + step * CASCADE))) step++;
+    while (state.windows.some((w) => w.y === Math.round(state.area.height * TOP + step * CASCADE))) step++;
     const place = cascade(step, width, state.area);
     const opened = { id: action.id, ...place, width, z: 0, minimized: false, maximized: false };
     return activate({ ...state, windows: [...state.windows, opened] }, action.id);
