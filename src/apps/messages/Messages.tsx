@@ -3,6 +3,7 @@ import type { ContentProps } from "../../desktop/types";
 import { balance, currentMail, readMail } from "../../game";
 import { count, fill, messagesText as t } from "../../text";
 import { act, useGame } from "../session";
+import { workplace } from "../workplace";
 import "./messages.css";
 
 const VALUES = {
@@ -14,7 +15,8 @@ const VALUES = {
 
 /** La messagerie ne garde qu'un message : le dernier de la direction. */
 export function Messages({ close, open }: ContentProps) {
-  const id = currentMail(useGame());
+  const game = useGame();
+  const id = currentMail(game);
   const mail = t.items[id];
   useEffect(() => act(readMail), [id]);
 
@@ -37,7 +39,7 @@ export function Messages({ close, open }: ContentProps) {
         data-autofocus
         onClick={() => {
           close();
-          open(id === "congratulations" ? "report" : "inspector");
+          open(workplace(game));
         }}
       >
         {mail.button}

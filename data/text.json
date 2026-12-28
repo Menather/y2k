@@ -49,6 +49,7 @@
         ["Arrow keys", "Choose an icon or a menu command"],
         ["Enter", "Open the selected item"],
         ["Esc", "Close a menu or a message"],
+        ["Backspace", "In MillenniOS Explorer, go up one level"],
         ["Window icon", "Open its menu to move, minimize, maximize or close. When moving, use the arrow keys, then Enter."]
       ]
     }
@@ -56,6 +57,7 @@
   "inspector": {
     "actions": { "validate": "&Validate", "correct": "&Correct", "delete": "&Delete" },
     "next": "Open &next file",
+    "explorer": "Open &Explorer",
     "report": "Open &report",
     "type": "Type",
     "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet" },
@@ -80,6 +82,8 @@
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
+    "folderDone": "This folder is finished.",
+    "folderDoneDetail": "The remaining files are in MillenniOS Explorer.",
     "finished": "All {count} files of this prototype are processed. More paperwork is on its way.",
     "earned": "+${reward}",
     "processed": "Files processed: {count}",
@@ -94,9 +98,24 @@
       "items": {
         "ram": { "name": "Memory module", "effect": "Analysis takes {after} s instead of {before} s." },
         "inspector": { "name": "File Inspector 1.1", "effect": "Highlights the recommended action." },
-        "mouse": { "name": "Wheel mouse", "effect": "Opens the next file automatically." }
+        "mouse": { "name": "Wheel mouse", "effect": "Opens the next file in the same folder." }
       }
     }
+  },
+  "explorer": {
+    "up": "Up",
+    "address": "Address",
+    "folders": "Folders",
+    "contents": "Contents of {folder}",
+    "columns": { "name": "Name", "size": "Size", "type": "Type", "status": "Status" },
+    "folderType": "File Folder",
+    "left": "{count} left",
+    "folderDone": "Finished",
+    "open": "Open",
+    "processed": "Processed",
+    "alreadyProcessed": "{name} is already processed.",
+    "leftHere": "Left in this folder: {count}",
+    "leftTotal": "Left on drive {drive} {count}"
   },
   "messages": {
     "company": "Worldwide Company",
@@ -110,10 +129,10 @@
         "headline": "Your assignment: process {total} files.",
         "body": [
           "The year 2000 is almost here, and our files have not been told.",
-          "File Inspector will find what is wrong with each file. You decide what to do about it.",
+          "Your files are in MillenniOS Explorer. Double-click one, and File Inspector will find what is wrong with it. You decide what to do about it.",
           "Please take your time. The deadline is December 31."
         ],
-        "button": "Open File Inspector"
+        "button": "Open MillenniOS Explorer"
       },
       "budget": {
         "subject": "Automation budget",
@@ -164,14 +183,14 @@
   "game": {
     "copyName": "Copy of {original}",
     "folders": [
-      "C:\\ACCOUNTING",
-      "C:\\ARCHIVE\\1997",
-      "C:\\ARCHIVE\\1998",
-      "C:\\HR\\FORMS",
-      "C:\\OFFICE\\SHARED",
-      "C:\\OFFICE\\SHARED\\OLD",
       "C:\\OFFICE\\SHARED\\OLD\\OLDER",
+      "C:\\OFFICE\\SHARED\\OLD",
+      "C:\\OFFICE\\SHARED",
       "C:\\RECEPTION",
+      "C:\\HR\\FORMS",
+      "C:\\ACCOUNTING",
+      "C:\\ARCHIVE\\1998",
+      "C:\\ARCHIVE\\1997",
       "C:\\UNSORTED"
     ],
     "files": {
@@ -467,6 +486,7 @@
         }
       },
       "duplicate": { "result": "Copy already processed.", "detail": "Same content as {original}, which you already processed." },
+      "duplicateFirst": { "result": "Unneeded copy.", "detail": "Same content as {original}, which is waiting in the same folder." },
       "damaged": {
         "result": "File corrupted.",
         "detail": {

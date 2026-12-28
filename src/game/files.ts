@@ -1,5 +1,6 @@
 import text from "../../data/text.json";
 import { balance, type Extension, type FileAction, type Problem } from "./balance";
+import { folderOf } from "./folders";
 import { intBetween, pick, randomFrom, shuffle } from "./random";
 
 export interface GameFile {
@@ -16,7 +17,7 @@ export interface GameFile {
   sizeKb: number;
   path: string;
   problem: Problem;
-  /** Nom du fichier déjà traité, si celui-ci en est la copie. */
+  /** Nom de l'original, rangé dans le même dossier, si ce fichier en est la copie. */
   copyOf: string | null;
   correctAction: FileAction;
   reward: number;
@@ -34,7 +35,8 @@ const extensions = Object.keys(balance.families) as Extension[];
  * Fichier numéro `id` de la partie. Il se calcule seul, sans garder la liste des précédents.
  *
  * Les actions sont tirées par blocs, après les premiers fichiers fixes. Un bloc ne commence jamais par
- * deux actions identiques, donc pas plus de trois de suite, et chaque copie y suit son original.
+ * deux actions identiques, donc pas plus de trois de suite, et chaque copie y suit son original. Seul un
+ * fichier sain est copié : le joueur peut ouvrir la copie avant l'original sans supprimer la bonne version.
  */
 export function fileAt(seed: number, id: number): GameFile {
   const openingSize = balance.opening.actions.length;
@@ -48,10 +50,10 @@ export function fileAt(seed: number, id: number): GameFile {
   if (actions[position] !== "delete") {
     return originalFile(seed, id, actions[position]);
   }
-  // La énième copie du bloc reprend le énième original : deux copies n'ont jamais le même modèle.
+  // La énième copie du bloc reprend le énième fichier sain : deux copies n'ont jamais le même modèle.
   const rank = actions.slice(0, position).filter((action) => action === "delete").length;
-  const originals = actions.flatMap((action, index) => (action === "delete" ? [] : [index]));
-  const sourceIndex = originals[rank];
+  const healthy = actions.flatMap((action, index) => (action === "validate" ? [index] : []));
+  const sourceIndex = healthy[rank];
   const source = originalFile(seed, firstId + sourceIndex, actions[sourceIndex]);
   return {
     ...source,
@@ -74,7 +76,11 @@ function blockActions(seed: number, block: number): FileAction[] {
 
 function copiesFollowOriginals(actions: FileAction[]): boolean {
   let available = 0;
-  return actions.every((action) => (available += action === "delete" ? -1 : 1) >= 0);
+  return actions.every((action) => {
+    if (action === "validate") available++;
+    if (action === "delete") available--;
+    return available >= 0;
+  });
 }
 
 function originalFile(seed: number, id: number, action: FileAction): GameFile {
@@ -87,7 +93,7 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
     sourceId: id,
     extension,
     sizeKb: intBetween(random, family.sizeKb),
-    path: pick(random, text.game.folders),
+    path: folderOf(id),
     problem: action === "validate" ? "none" : pick(random, family.problems),
     copyOf: null,
     correctAction: action,

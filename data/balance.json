@@ -5,6 +5,7 @@
   "bootMs": 2600,
   "analysisMs": 2400,
   "wrongReward": 1,
+  "folderFiles": [3, 6, 6, 6, 6, 6, 6, 6, 5],
   "opening": { "extension": "TXT", "actions": ["validate", "correct", "delete"] },
   "actionBlock": ["validate", "validate", "correct", "correct", "delete", "delete"],
   "families": {

@@ -17,6 +17,8 @@ function replace(next: GameState): void {
   const onlyTime =
     next.phase === state.phase &&
     next.processed === state.processed &&
+    next.fileId === state.fileId &&
+    next.folder === state.folder &&
     next.upgrades === state.upgrades &&
     next.readMail === state.readMail;
   if (!onlyTime) playChange(state, next);

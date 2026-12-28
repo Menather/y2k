@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
-  analysisMessage, analysisMs, balance, currentFile, decide, feedbackMessage, openFile, suggestedAction, summary,
+  analysisMessage, analysisMs, balance, currentFile, decide, feedbackMessage, nextFile, openFile, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../../game";
 import type { ContentProps } from "../../desktop/types";
@@ -20,15 +20,18 @@ export function Inspector({ open }: ContentProps) {
   useGameClock();
   const finished = game.phase === "finished";
   // Après le dernier fichier, le même bouton mène au bilan.
-  const next = finished ? { label: t.report, run: () => open("report") } : { label: t.next, run: () => act(openFile) };
+  // Un dossier fini ramène à l'explorateur, pour choisir la suite.
+  const folderDone = game.phase === "waiting" && nextFile(game) === null;
+  const next = finished
+    ? { label: t.report, run: () => open("report") }
+    : folderDone
+      ? { label: t.explorer, run: () => open("explorer") }
+      : { label: t.next, run: () => act((current) => openFile(current)) };
   const latestNext = useRef(next);
   latestNext.current = next;
   const root = useRef<HTMLDivElement>(null);
   const suggested = suggestedAction(game);
   const { processed, remaining } = summary(game);
-
-  // Le tout premier fichier s'ouvre avec la fenêtre.
-  useEffect(() => act((current) => (current.processed === 0 ? openFile(current) : current)), []);
 
   // Les lettres soulignées marchent partout dans la fenêtre, barre de titre comprise.
   useEffect(() => {
@@ -104,6 +107,7 @@ function FileDetails({ game }: { game: GameState }) {
 
 function Analysis({ game, suggested }: { game: GameState; suggested: FileAction | null }) {
   const file = currentFile(game);
+  const message = file && analysisMessage(file, game.done);
   const analyzing = game.phase === "analyzing";
   const done = analyzing ? 1 - game.analysisLeftMs / analysisMs(game) : 0;
   return (
@@ -116,17 +120,23 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
           </div>
         </>
       )}
-      {game.phase === "deciding" && file && (
+      {game.phase === "deciding" && file && message && (
         <div className="inspector-found">
           <ResultIcon problem={file.problem} />
           <div>
-            <p className="inspector-result">{analysisMessage(file).result}</p>
-            <p className="inspector-detail">{analysisMessage(file).detail}</p>
+            <p className="inspector-result">{message.result}</p>
+            <p className="inspector-detail">{message.detail}</p>
             {suggested && <p>{fill(t.recommended, { action: plain(t.actions[suggested]) })}</p>}
           </div>
         </div>
       )}
-      {game.phase === "waiting" && <p>{t.ready}</p>}
+      {game.phase === "waiting" && nextFile(game) !== null && <p>{t.ready}</p>}
+      {game.phase === "waiting" && nextFile(game) === null && (
+        <div>
+          <p className="inspector-result">{t.folderDone}</p>
+          <p>{t.folderDoneDetail}</p>
+        </div>
+      )}
       {game.phase === "finished" && <p className="inspector-result">{fill(t.finished, { count: count(balance.demoFiles) })}</p>}
     </section>
   );

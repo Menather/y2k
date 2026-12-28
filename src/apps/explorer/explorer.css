@@ -1,0 +1,43 @@
+.explorer { padding: 8px 10px 10px; }
+.explorer-bar { display: flex; align-items: center; gap: 10px; }
+.explorer-bar .push { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; }
+.explorer-bar .push[aria-disabled="true"] { color: var(--shadow); text-shadow: 1px 1px var(--light); }
+.explorer-bar .push[aria-disabled="true"] .icon { opacity: 0.4; }
+.explorer-bar .push[aria-disabled="true"]:active { box-shadow: var(--raised); padding: 3px 10px; }
+.explorer-bar p { flex: 1; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; background: #fff; }
+
+/* Hauteur fixe : la fenêtre ne bouge pas d'un dossier à l'autre. */
+.explorer-panes { display: flex; gap: 5px; height: 350px; margin-top: 8px; }
+.explorer-tree, .explorer-list { padding: 4px; background: #fff; overflow: auto; }
+.explorer-tree { flex: 0 0 236px; }
+.explorer-list { flex: 1; min-width: 0; }
+
+.explorer-tree button { display: flex; align-items: center; gap: 5px; width: 100%; height: 26px; padding: 0 4px; white-space: nowrap; }
+.explorer-tree button > span:not(.spoken) { padding: 1px 3px; }
+.explorer-tree [aria-current] > span:not(.spoken) { background: var(--navy); color: #fff; }
+.explorer-tree b { font-weight: normal; }
+/* Les pointillés qui relient un dossier à son parent. */
+.explorer-tree i { position: relative; flex: none; align-self: stretch; width: 18px; margin-right: -5px; }
+.explorer-tree i:not(.gap)::before { content: ""; position: absolute; inset: 0 auto 0 9px; border-left: 1px dotted var(--shadow); }
+.explorer-tree i.corner:not(.gap)::before { bottom: 50%; }
+.explorer-tree :is(.tee, .corner)::after { content: ""; position: absolute; top: 50%; left: 9px; width: 8px; border-top: 1px dotted var(--shadow); }
+.explorer-tree i:last-of-type { margin-right: -4px; }
+.explorer-tree button:focus { outline: 0; }
+.explorer-tree button:focus-visible > span:not(.spoken) { outline: 1px dotted #000; outline-offset: 1px; }
+
+.explorer-row { display: grid; grid-template-columns: 1fr 76px 122px 104px; align-items: center; width: 100%; height: 27px; text-align: left; white-space: nowrap; }
+.explorer-row > span { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 6px; }
+.explorer-row > span:nth-child(2) { justify-content: flex-end; }
+.explorer-name { padding: 1px 3px; overflow: hidden; text-overflow: ellipsis; }
+.explorer-header { height: 24px; margin-bottom: 3px; }
+.explorer-header > span { height: 100%; background: var(--face); box-shadow: var(--raised); }
+.explorer .done { color: #606060; }
+.explorer-row.done > span > .icon:first-child:not(:only-child) { opacity: 0.55; }
+.explorer-row.done > span:last-child > .icon { opacity: 1; }
+.explorer-row:focus { outline: 1px dotted #000; outline-offset: -1px; background: var(--navy); color: #fff; }
+.explorer-row.done:focus > span:last-child .icon { filter: brightness(0) invert(1); }
+
+.explorer-status { display: flex; gap: 3px; margin-top: 8px; }
+.explorer-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+/* Lu par un lecteur d'écran, invisible à l'écran. */
+.explorer .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

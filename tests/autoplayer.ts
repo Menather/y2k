@@ -1,6 +1,6 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, canBuy, currentFile, decide, newGame, openFile, suggestedAction, summary,
+  advance, analysisMs, balance, buy, canBuy, currentFile, decide, folders, newGame, nextFile, openFile, suggestedAction, summary,
   type FileAction, type Summary, type UpgradeId,
 } from "../src/game";
 import { randomFrom } from "../src/game/random";
@@ -22,6 +22,8 @@ export const PLAYERS: Player[] = [
   { name: "lent", decideMs: 8000, accuracy: 0.75, openMs: 2000 },
 ];
 const SHOP_MS = 6000;
+/** Revenir à l'explorateur, choisir un dossier, y ouvrir un fichier. */
+const FOLDER_MS = 5000;
 const HELPED_ACCURACY = 0.99;
 const HELPED_SPEED = 0.7;
 
@@ -46,7 +48,11 @@ export function play(seed: number, player: Player): Playthrough {
       state = buy(advance(state, SHOP_MS), next.id);
       purchases[next.id] = { file: state.processed, ms: state.playedMs };
     }
-    if (state.phase === "waiting") state = openFile(advance(state, player.openMs));
+    if (state.phase === "waiting") {
+      const next = nextFile(state);
+      const left = folders.flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
+      state = openFile(advance(state, next === null ? FOLDER_MS : player.openMs), next ?? left);
+    }
     state = advance(state, analysisMs(state));
 
     const hint = suggestedAction(state);

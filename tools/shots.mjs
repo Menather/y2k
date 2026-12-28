@@ -12,7 +12,8 @@ const browser = await chromium.launch({
 });
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
-for (const [width, height] of SIZES) {
+// Une page par taille, chacune avec son propre stockage, toutes en même temps.
+await Promise.all(SIZES.map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
@@ -23,22 +24,49 @@ for (const [width, height] of SIZES) {
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
   if ((await page.locator("#root > *").count()) === 0) errors.push(`page vide en ${width} x ${height}`);
   await shot("boot");
-  // L'accueil arrive tout seul, puis mène au premier fichier.
+  // Dans l'explorateur, ouvre le premier travail à faire, en descendant les dossiers jusqu'à un fichier.
+  const openFromExplorer = async () => {
+    while (await page.locator(".active .explorer").count()) await page.locator(".explorer-list [data-autofocus]").dblclick();
+  };
+  // Une fenêtre tient en entier au-dessus de la barre des tâches.
+  const checkFits = async (name) => {
+    const bottom = await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom);
+    if (bottom > height - 38) errors.push(`${name} dépasse de l'écran en ${width} x ${height}`);
+  };
+  // L'accueil arrive tout seul, puis mène à l'explorateur, qui mène au premier fichier.
   await page.locator(".mail").waitFor();
   await shot("assignment");
   await page.locator(".mail .push").click();
+  await page.locator(".explorer").waitFor();
+  await shot("explorer");
+  await checkFits("MillenniOS Explorer");
+  await openFromExplorer();
   await page.locator(".inspector-result").waitFor();
   await shot("inspector");
-  // La fenêtre principale tient en entier au-dessus de la barre des tâches.
-  const bottom = await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom);
-  if (bottom > height - 38) errors.push(`File Inspector dépasse de l'écran en ${width} x ${height}`);
+  await checkFits("File Inspector");
   await page.locator(".inspector-actions button").first().click();
   const status = await page.locator(".inspector-status").innerText();
   await page.reload({ waitUntil: "networkidle" });
   await start();
   if ((await page.locator(".inspector-status").innerText()) !== status) errors.push("partie perdue après un rafraîchissement");
+  // Au clavier : finir le premier dossier fait remonter d'un niveau dans l'explorateur.
+  for (const key of ["n", "n"]) {
+    await page.locator(".inspector").press(key);
+    await page.locator(".inspector-analysis .inspector-result").waitFor();
+    await page.keyboard.press("v");
+  }
+  await shot("folder-done");
+  await page.keyboard.press("e");
+  await page.locator(".active .explorer").waitFor();
+  await shot("explorer-up");
+  const { state: climbed } = await save();
+  if (climbed.folder !== "C:\\OFFICE\\SHARED\\OLD") errors.push(`après le premier dossier, l'explorateur montre ${climbed.folder}`);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  if ((await save()).state.fileId !== 4) errors.push("le clavier n'ouvre pas le premier fichier du dossier");
   // Le bureau en service : plusieurs fenêtres et le menu Démarrer.
-  await page.locator("#icon-explorer").dblclick();
+  await page.locator("#icon-tasks").dblclick();
   await page.locator("#icon-settings").dblclick();
   await page.locator("#start-button").click();
   await shot("open");
@@ -52,13 +80,15 @@ for (const [width, height] of SIZES) {
     const { version, state } = await save();
     const upgrades = ["ram", "inspector"];
     const lastDecision = { ...state.lastDecision, fileId: processed };
-    const later = { ...state, phase: "waiting", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
+    const done = Array.from({ length: processed }, (_, index) => index + 1);
+    const later = { ...state, phase: "waiting", done, fileId: null, folder: "C:", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
     await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
   };
   const processOne = async () => {
-    await page.locator(".inspector").press("n");
+    await openFromExplorer();
+    if ((await save()).state.fileId === null) await page.locator(".inspector").press("n");
     await page.locator(".inspector-actions .suggested").click();
   };
   // Une amélioration devient achetable : elle se signale, et cesse une fois achetée.
@@ -91,7 +121,7 @@ for (const [width, height] of SIZES) {
   await page.locator(".mail").waitFor();
   if ((await save()).state.processed !== 0) errors.push("la partie n'est pas repartie de zéro");
   await page.close();
-}
+}));
 await browser.close();
 await server.close();
 if (errors.length) {

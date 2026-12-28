@@ -1,10 +1,20 @@
 import { expect, test } from "vitest";
 import {
-  advance, balance, buy, currentFile, currentMail, decide, feedbackMessage, newGame, openFile, readMail, suggestedAction, summary,
+  advance, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, folders, newGame, nextFile, openFile, openFolder, readMail, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../src/game";
 
-const ready = (state: GameState): GameState => advance(openFile(state), balance.analysisMs);
+/** Ouvre le fichier suivant, ou le premier à traiter ailleurs si le dossier est fini, et finit l'analyse. */
+const ready = (state: GameState): GameState => {
+  const left = folders.flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
+  const open = state.phase === "waiting" ? openFile(state, nextFile(state) ?? left) : state;
+  return advance(open, balance.analysisMs);
+};
+const finishFolder = (state: GameState): GameState => {
+  let next = answer(ready(state), true);
+  while (nextFile(next) !== null || next.phase === "analyzing") next = answer(ready(next), true);
+  return next;
+};
 const rich: GameState = { ...newGame(1999), money: 1000 };
 
 function answer(state: GameState, right: boolean): GameState {
@@ -88,4 +98,43 @@ test("les messages arrivent au début, au 40e fichier et au dernier, et se lisen
     state = answer(ready(state), true);
   }
   expect(arrivals).toEqual([[0, "assignment"], [balance.budgetMailAt, "budget"], [balance.demoFiles, "congratulations"]]);
+});
+
+test("le joueur ouvre les fichiers dans l'ordre qu'il veut, une seule fois chacun", () => {
+  const start = newGame(1999);
+  const third = openFile(start, 3);
+  expect(currentFile(third)!.id).toBe(3);
+  expect(openFile(third, 3)).toBe(third);
+  const instead = openFile(ready(third), 20);
+  expect(instead).toMatchObject({ phase: "analyzing", fileId: 20, processed: 0, folder: currentFile(instead)!.path });
+  const decided = answer(ready(third), true);
+  expect(decided.done).toEqual([3]);
+  expect(openFile(decided, 3)).toBe(decided);
+  expect(openFile(decided, 51)).toBe(decided);
+  expect(nextFile(decided)).toBe(1);
+});
+
+test("un dossier fini fait remonter jusqu'au premier où il reste du travail", () => {
+  const start = newGame(1999);
+  expect(start.folder).toBe("C:\\OFFICE\\SHARED\\OLD\\OLDER");
+  const older = finishFolder(start);
+  expect(older).toMatchObject({ processed: 3, phase: "waiting", folder: "C:\\OFFICE\\SHARED\\OLD" });
+  expect(nextFile(older)).toBeNull();
+  const old = finishFolder(openFile(older, 4));
+  expect(old.folder).toBe("C:\\OFFICE\\SHARED");
+  const office = finishFolder(openFile(old, 10));
+  expect(office.folder).toBe("C:");
+  expect(filesLeft(office.done, "C:\\OFFICE")).toBe(0);
+});
+
+test("la souris s'arrête à la fin du dossier", () => {
+  const done = finishFolder(buy(rich, "mouse"));
+  expect(done).toMatchObject({ processed: 3, phase: "waiting", fileId: null });
+  expect(buy({ ...finishFolder(newGame(1999)), money: 1000 }, "mouse").phase).toBe("waiting");
+});
+
+test("parcourir les dossiers ne change rien d'autre", () => {
+  const start = newGame(1999);
+  expect(openFolder(start, "C:\\HR")).toEqual({ ...start, folder: "C:\\HR" });
+  expect(openFolder(start, "C:\\NOWHERE")).toBe(start);
 });

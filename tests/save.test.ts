@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { advance, balance, decide, loadGame, newGame, openFile, readMail, resetGame, saveGame } from "../src/game";
+import { advance, balance, decide, fileAt, loadGame, newGame, openFile, readMail, resetGame, saveGame, type GameState } from "../src/game";
 import { SAVE_KEY } from "../src/game/save";
 
 const stored = new Map<string, string>();
@@ -15,6 +15,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const fresh = { phase: "waiting", processed: 0, money: 0 };
+// Une partie telle que l'enregistrait la 0.5.0.
+const old = ({ done: _, fileId: __, folder: ___, ...state }: GameState) => ({ version: 1, state });
 const decided = decide(advance(openFile(newGame(1999)), balance.analysisMs), "validate");
 
 test("la partie reprend exactement où elle était", () => {
@@ -26,13 +28,15 @@ test("la partie reprend exactement où elle était", () => {
 
 test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
   expect(loadGame()).toMatchObject(fresh);
-  const good = { version: 1, state: decided };
+  const good = { version: 2, state: decided };
   const broken: unknown[] = [
-    null, 12, [], {}, { ...good, version: 99 }, { version: 1 },
+    null, 12, [], {}, { ...good, version: 99 }, { version: 2 },
     ...[
       { seed: -1 }, { phase: "lunch" }, { phase: "finished" }, { processed: 51 }, { processed: 1.5 }, { right: 2 },
       { money: -5 }, { money: "12" }, { upgrades: ["laser"] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
       { playedMs: null }, { phase: "analyzing" }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" },
+      { done: [] }, { done: [51] }, { done: ["1"] }, { done: null }, { fileId: 2 }, { fileId: 1, phase: "deciding" }, { phase: "deciding" },
+      { folder: "C:\\NOWHERE" }, { folder: null },
       { lastDecision: { fileId: 1, action: "explode", right: true, reward: 1 } },
     ].map((change) => ({ ...good, state: { ...decided, ...change } })),
   ];
@@ -43,8 +47,8 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
 });
 
 test("une partie de la 0.2.0, sans messages, reprend où elle était", () => {
-  const { readMail: _, ...old } = decided;
-  stored.set(SAVE_KEY, JSON.stringify({ version: 1, state: old }));
+  const { readMail: _, ...state } = old(decided).state;
+  stored.set(SAVE_KEY, JSON.stringify({ version: 1, state }));
   expect(loadGame()).toEqual(decided);
 });
 
@@ -63,4 +67,24 @@ test("la remise à zéro ne touche pas aux autres jeux", () => {
   saveGame(decided);
   expect(resetGame()).toMatchObject(fresh);
   expect([...stored]).toEqual([["autre-jeu", "précieux"]]);
+});
+
+test("une partie de la 0.5.0 garde sa progression et retrouve son dossier", () => {
+  let state = newGame(1999);
+  for (let id = 1; id <= balance.demoFiles; id++) {
+    const waiting = { ...state, folder: state.phase === "finished" ? "C:" : fileAt(1999, id).path };
+    const open = openFile(state, id);
+    const deciding = advance(open, balance.analysisMs);
+    for (const before of [waiting, open, deciding]) {
+      stored.set(SAVE_KEY, JSON.stringify(old(before)));
+      expect(loadGame()).toEqual(before);
+    }
+    state = decide(deciding, "validate");
+  }
+  stored.set(SAVE_KEY, JSON.stringify(old(state)));
+  expect(loadGame()).toEqual(state);
+  for (const processed of [-1, 1.5, 51, 1e9, null]) {
+    stored.set(SAVE_KEY, JSON.stringify({ version: 1, state: { ...old(decided).state, processed } }));
+    expect(loadGame()).toMatchObject(fresh);
+  }
 });
