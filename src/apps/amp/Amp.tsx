@@ -86,11 +86,13 @@ function Slider({ label, value, max, step, spoken, className, onChange }: { labe
   );
 }
 
+const quarter = (): number => Math.floor(music.position() * 4) / 4;
+
 /** L'heure et la position avancent toutes seules : elles ont leur propre rythme. */
 function usePosition(): number {
-  const [time, setTime] = useState(music.position);
+  const [time, setTime] = useState(quarter);
   useEffect(() => {
-    const timer = setInterval(() => setTime(Math.floor(music.position() * 4) / 4), REFRESH_MS);
+    const timer = setInterval(() => setTime(quarter()), REFRESH_MS);
     return () => clearInterval(timer);
   }, []);
   return time;
