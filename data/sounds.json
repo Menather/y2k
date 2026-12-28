@@ -1,60 +1,60 @@
 {
   "volume": 0.5,
+  "sampleRate": 11025,
+  "bits": 8,
+  "repeat": { "withinMs": 2500, "softer": 0.7, "softest": 0.35, "drift": 0.06 },
   "sounds": {
     "startup": [
-      { "wave": "triangle", "from": 174.61, "at": 0, "ms": 2300, "volume": 0.2, "attackMs": 120 },
-      { "wave": "triangle", "from": 261.63, "at": 120, "ms": 2100, "volume": 0.14, "attackMs": 120 },
-      { "wave": "sine", "from": 440, "at": 260, "ms": 900, "volume": 0.22 },
-      { "wave": "sine", "from": 523.25, "at": 480, "ms": 900, "volume": 0.22 },
-      { "wave": "sine", "from": 392, "at": 700, "ms": 900, "volume": 0.22 },
-      { "wave": "sine", "from": 659.25, "at": 1000, "ms": 1500, "volume": 0.24 },
-      { "wave": "triangle", "from": 1318.5, "at": 1000, "ms": 700, "volume": 0.04 }
+      { "wave": "fm", "from": 174.61, "ratio": 1, "depth": 1.6, "attackMs": 60, "at": 0, "ms": 2300, "volume": 0.24 },
+      { "wave": "fm", "from": 261.63, "ratio": 1, "depth": 1.6, "attackMs": 60, "at": 0, "ms": 2100, "volume": 0.16 },
+      { "wave": "fm", "from": 440, "ratio": 2, "depth": 2, "at": 240, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 523.25, "ratio": 2, "depth": 2, "at": 480, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 392, "ratio": 2, "depth": 2, "at": 720, "ms": 700, "volume": 0.2 },
+      { "wave": "fm", "from": 659.25, "ratio": 2, "depth": 2.2, "at": 1080, "ms": 1300, "volume": 0.24 },
+      { "wave": "fm", "from": 329.63, "ratio": 1, "depth": 2, "at": 1080, "ms": 1300, "volume": 0.14 }
     ],
     "open": [
-      { "wave": "noise", "from": 1400, "to": 2600, "at": 0, "ms": 45, "volume": 0.4 },
-      { "wave": "triangle", "from": 420, "to": 560, "at": 5, "ms": 60, "volume": 0.24 }
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 18, "volume": 0.35 },
+      { "wave": "square", "from": 520, "at": 14, "ms": 34, "volume": 0.22 },
+      { "wave": "square", "from": 780, "at": 46, "ms": 40, "volume": 0.22 }
     ],
     "close": [
-      { "wave": "noise", "from": 2200, "to": 1000, "at": 0, "ms": 45, "volume": 0.4 },
-      { "wave": "triangle", "from": 480, "to": 330, "at": 5, "ms": 60, "volume": 0.24 }
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 18, "volume": 0.35 },
+      { "wave": "square", "from": 780, "at": 14, "ms": 34, "volume": 0.22 },
+      { "wave": "square", "from": 520, "at": 46, "ms": 40, "volume": 0.22 }
     ],
     "alert": [
-      { "wave": "triangle", "from": 311.13, "at": 0, "ms": 260, "volume": 0.3 },
-      { "wave": "triangle", "from": 466.16, "at": 0, "ms": 200, "volume": 0.16 },
-      { "wave": "triangle", "from": 233.08, "at": 130, "ms": 380, "volume": 0.3 }
+      { "wave": "fm", "from": 233.08, "ratio": 1.41, "depth": 3, "at": 0, "ms": 420, "volume": 0.32 },
+      { "wave": "fm", "from": 311.13, "ratio": 1.41, "depth": 2.5, "at": 0, "ms": 300, "volume": 0.18 }
     ],
     "mail": [
-      { "wave": "sine", "from": 698.46, "at": 380, "ms": 260, "volume": 0.31 },
-      { "wave": "sine", "from": 587.33, "at": 500, "ms": 260, "volume": 0.31 },
-      { "wave": "sine", "from": 880, "at": 620, "ms": 700, "volume": 0.34 },
-      { "wave": "triangle", "from": 1760, "at": 620, "ms": 300, "volume": 0.05 }
+      { "wave": "fm", "from": 698.46, "ratio": 3, "depth": 1.6, "at": 380, "ms": 200, "volume": 0.32 },
+      { "wave": "fm", "from": 587.33, "ratio": 3, "depth": 1.6, "at": 500, "ms": 200, "volume": 0.32 },
+      { "wave": "fm", "from": 880, "ratio": 3, "depth": 1.8, "at": 620, "ms": 650, "volume": 0.36 }
     ],
     "validate": [
-      { "wave": "sine", "from": 190, "to": 70, "at": 0, "ms": 110, "volume": 0.54 },
-      { "wave": "noise", "from": 900, "to": 400, "at": 0, "ms": 60, "volume": 0.45 },
-      { "wave": "sine", "from": 659.25, "at": 70, "ms": 200, "volume": 0.13 }
+      { "wave": "noise", "from": 2600, "to": 900, "at": 0, "ms": 40, "volume": 0.42 },
+      { "wave": "fm", "from": 130, "to": 70, "ratio": 0.5, "depth": 2, "at": 0, "ms": 60, "volume": 0.5 }
     ],
     "correct": [
-      { "wave": "noise", "from": 3000, "at": 0, "ms": 25, "volume": 0.5 },
-      { "wave": "noise", "from": 3400, "at": 60, "ms": 25, "volume": 0.5 },
-      { "wave": "triangle", "from": 493.88, "at": 90, "ms": 110, "volume": 0.36 },
-      { "wave": "triangle", "from": 659.25, "at": 160, "ms": 210, "volume": 0.36 }
+      { "wave": "noise", "from": 5000, "at": 0, "ms": 16, "volume": 0.55 },
+      { "wave": "noise", "from": 3600, "to": 2000, "at": 48, "ms": 22, "volume": 0.55 }
     ],
     "delete": [
-      { "wave": "noise", "from": 3200, "to": 700, "at": 0, "ms": 170, "volume": 1.1, "attackMs": 25 },
-      { "wave": "noise", "from": 1800, "to": 500, "at": 110, "ms": 120, "volume": 0.9 },
-      { "wave": "sine", "from": 659.25, "at": 150, "ms": 200, "volume": 0.24 }
+      { "wave": "noise", "from": 4200, "to": 900, "at": 0, "ms": 85, "volume": 0.42 }
     ],
     "wrong": [
-      { "wave": "triangle", "from": 293.66, "at": 0, "ms": 170, "volume": 0.42 },
-      { "wave": "triangle", "from": 246.94, "to": 233.08, "at": 130, "ms": 260, "volume": 0.42 }
+      { "wave": "square", "from": 196, "at": 0, "ms": 120, "volume": 0.24 },
+      { "wave": "square", "from": 146.83, "at": 130, "ms": 210, "volume": 0.24 }
     ],
     "upgrade": [
-      { "wave": "noise", "from": 1200, "to": 2000, "at": 0, "ms": 50, "volume": 0.63 },
-      { "wave": "triangle", "from": 349.23, "at": 80, "ms": 160, "volume": 0.31 },
-      { "wave": "triangle", "from": 440, "at": 170, "ms": 160, "volume": 0.31 },
-      { "wave": "triangle", "from": 587.33, "at": 260, "ms": 160, "volume": 0.31 },
-      { "wave": "triangle", "from": 698.46, "at": 350, "ms": 480, "volume": 0.34 }
+      { "wave": "square", "from": 95, "at": 0, "ms": 28, "volume": 0.4 },
+      { "wave": "square", "from": 80, "at": 55, "ms": 28, "volume": 0.4 },
+      { "wave": "square", "from": 95, "at": 110, "ms": 28, "volume": 0.4 },
+      { "wave": "fm", "from": 349.23, "ratio": 2, "depth": 2, "at": 190, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 440, "ratio": 2, "depth": 2, "at": 290, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 587.33, "ratio": 2, "depth": 2, "at": 390, "ms": 130, "volume": 0.32 },
+      { "wave": "fm", "from": 698.46, "ratio": 2, "depth": 2.2, "at": 490, "ms": 480, "volume": 0.36 }
     ]
   }
 }
