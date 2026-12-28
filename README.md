@@ -2,11 +2,17 @@
 
 A tiny Y2K-era office job simulator. Process files, upgrade your beige PC, and automate the world's least urgent emergency.
 
-**Early prototype, in preparation.** The first demo will cover 50 files out of 1,000,000.
+**Early prototype.** The demo covers the first 50 files out of 1,000,000 and takes about 5 to 10 minutes.
 
-Play: https://menather.github.io/y2k/
+**[Play in your browser](https://menather.github.io/y2k/)** on a computer, in Chrome, Edge or Firefox. Nothing to install, no account.
 
-Feedback: [open an issue](https://github.com/Menather/y2k/issues)
+![The first day at work: a message from Mr Sylvester on the MillenniOS 99 desktop](docs/screenshots/first-day.png)
+
+![File Inspector, with a file to validate, correct or delete, and the upgrades](docs/screenshots/file-inspector.png)
+
+## Feedback
+
+[Open an issue](https://github.com/Menather/y2k/issues) and tell us what you think. The figures from your Performance Report, at the end of the demo, help us adjust the pace.
 
 ## Run it locally
 
