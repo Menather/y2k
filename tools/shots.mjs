@@ -38,6 +38,11 @@ for (const [width, height] of SIZES) {
   await page.locator("#icon-settings").dblclick();
   await page.locator("#start-button").click();
   await shot("open");
+  // Le bouton muet est retenu.
+  await press("Mute sounds");
+  await page.reload({ waitUntil: "networkidle" });
+  await start();
+  await press("Unmute sounds");
   // Pour voir les messages sans jouer 50 fichiers, on avance la partie sauvegardée.
   const jump = async (processed) => {
     const { version, state } = await save();

@@ -56,4 +56,6 @@
 .task { display: flex; align-items: center; gap: 5px; flex: 0 1 200px; min-width: 0; height: 31px; padding: 3px 7px; text-align: left; }
 .task.pressed { padding: 4px 6px 2px 8px; font-weight: bold; background: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px; }
 .task span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tray { display: grid; place-items: center; min-width: 90px; padding: 0 10px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }
+.tray { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 122px; padding: 0 10px 0 5px; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow); }
+.mute { padding: 2px; }
+.mute:focus-visible { outline: 1px dotted #000; }

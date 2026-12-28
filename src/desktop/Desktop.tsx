@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, type ComponentType } from "react";
+import { play, playIfQuiet } from "../sound";
 import { desktopText as t, fill } from "../text";
 import "./desktop.css";
 import { Icon } from "./icons";
@@ -26,6 +27,20 @@ export function Desktop({ apps, Background }: Props) {
     (id: string) => dispatch({ type: "open", id, width: apps.find((app) => app.id === id)!.width }),
     [apps],
   );
+
+  useEffect(() => play("startup"), []);
+
+  // Une fenêtre qui s'ouvre ou se ferme fait un petit bruit, une boîte de message un vrai son.
+  const heard = useRef(state.windows);
+  useEffect(() => {
+    const before = heard.current;
+    heard.current = state.windows;
+    const opened = state.windows.find((w) => !before.some((old) => old.id === w.id));
+    if (opened) {
+      if (apps.find((app) => app.id === opened.id)!.dialog) play("alert");
+      else playIfQuiet("open");
+    } else if (state.windows.length < before.length) playIfQuiet("close");
+  }, [state.windows, apps]);
 
   useEffect(() => {
     const onResize = () => dispatch({ type: "resize", area: readArea() });

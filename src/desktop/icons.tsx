@@ -122,6 +122,29 @@ const drawings = {
       <path fill="#808080" d="M15 5h2v2h-2zM15 25h2v2h-2z" />
     </>
   ),
+  // Une enceinte beige, qui joue ou barrée de rouge.
+  soundOn: (
+    <>
+      <path fill="#000" d="M2 2h17v28H2z" />
+      <path fill="#e8dcc0" d="M3 3h15v26H3z" />
+      <path fill="#fff" d="M3 3h15v1H3zM3 3h1v26H3z" />
+      <path fill="#a89870" d="M17 4h1v25H4v-1h13z" />
+      <path fill="#000" d="M8 6h5v1h1v4h-1v1H8v-1H7V7h1zM8 15h5v1h2v2h1v5h-1v2h-2v1H8v-1H6v-2H5v-5h1v-2h2z" />
+      <path fill="#808080" d="M9 18h3v1h1v3h-1v1H9v-1H8v-3h1z" />
+      <path fill="#0000c0" d="M21 11h2v2h1v6h-1v2h-2v-3h1v-4h-1zM25 7h2v2h2v3h1v8h-1v3h-2v2h-2v-3h2v-3h1v-6h-1v-3h-2z" />
+    </>
+  ),
+  soundOff: (
+    <>
+      <path fill="#000" d="M2 2h17v28H2z" />
+      <path fill="#e8dcc0" d="M3 3h15v26H3z" />
+      <path fill="#fff" d="M3 3h15v1H3zM3 3h1v26H3z" />
+      <path fill="#a89870" d="M17 4h1v25H4v-1h13z" />
+      <path fill="#000" d="M8 6h5v1h1v4h-1v1H8v-1H7V7h1zM8 15h5v1h2v2h1v5h-1v2h-2v1H8v-1H6v-2H5v-5h1v-2h2z" />
+      <path fill="#808080" d="M9 18h3v1h1v3h-1v1H9v-1H8v-3h1z" />
+      <path fill="#c00000" d="M12 11h4v2h2v2h2v2h2v-2h2v-2h2v-2h4v4h-2v2h-2v2h-2v2h2v2h2v2h2v4h-4v-2h-2v-2h-2v-2h-2v2h-2v2h-2v2h-4v-4h2v-2h2v-2h2v-2h-2v-2h-2v-2h-2z" />
+    </>
+  ),
   warning: (
     <>
       <path fill="#808080" d="M17 4h2v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v5H5v-2z" />

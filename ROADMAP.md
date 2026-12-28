@@ -25,7 +25,7 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Écran de démarrage, accueil, message d'annonce, fin au 50e fichier
 - [x] Textes relus, en anglais
 - [x] Réglages : remise à zéro, fenêtres remises en place
-- [ ] Sons et bouton muet, seulement si le reste est bon
+- [x] Sons et bouton muet
 
 ## Jalon 4 : les premiers joueurs
 
