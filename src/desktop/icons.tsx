@@ -100,6 +100,14 @@ const drawings = {
       <path fill="#00c000" d="M24 21h2v1h-2z" />
     </>
   ),
+  // Deux croches reliées, pour le raccourci du lecteur de musique.
+  music: (
+    <>
+      <path fill="#000" d="M25 2h4v22h-1v2h-1v1h-2v1h-5v-1h-2v-2h-1v-3h1v-2h2v-1h4v-8h-1v1h-5v1h-4v15h-1v2h-1v1h-2v1H5v-1H3v-2H2v-3h1v-2h2v-1h4V5h5V4h5V3h6z" />
+      <path fill="#0000c0" d="M25 3h3v21h-1v1h-1v1h-5v-1h-2v-3h2v-1h5V9h-2v1h-5v1h-5v16h-1v1h-1v1H6v-1H4v-3h2v-1h5V6h4V5h5V4h5z" />
+      <path fill="#1084d0" d="M25 3h3v2h-3v1h-5v1h-5v1h-3V6h3V5h5V4h5zM6 24h3v1H7v1H5v-1h1zM21 21h3v1h-2v1h-2v-1h1z" />
+    </>
+  ),
   // Un éclair, pour le lecteur de musique.
   amp: (
     <>

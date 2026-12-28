@@ -18,7 +18,7 @@ export const apps: DesktopApp[] = [
   { id: "messages", name: t.apps.messages, icon: "messages", place: "both", width: 540, Content: Messages },
   { id: "explorer", name: t.apps.explorer, icon: "explorer", place: "both", width: 880, Content: Explorer },
   notInstalled({ id: "tasks", name: t.apps.tasks, icon: "tasks" }),
-  { id: "amp", name: t.apps.amp, title: ampText.title, icon: "amp", place: "both", tray: true, width: 620, Content: Amp },
+  { id: "amp", name: t.apps.amp, title: ampText.title, icon: "amp", shortcutIcon: "music", place: "both", tray: true, width: 620, Content: Amp },
   { id: "settings", name: t.apps.settings, icon: "settings", place: "both", width: 480, Content: Settings },
   { id: "about", name: t.apps.about, icon: "about", place: "both", width: 500, Content: About },
   { id: "shutDown", name: t.apps.shutDown, icon: "shutDown", place: "menuEnd", width: 410, dialog: true, Content: ShutDown },

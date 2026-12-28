@@ -79,7 +79,7 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
               }}
               items={menuApps.map((app) => ({
                 label: app.name,
-                icon: app.icon,
+                icon: app.shortcutIcon ?? app.icon,
                 separated: app.place === "menuEnd",
                 run: () => open(app),
               }))}
@@ -119,7 +119,7 @@ export function Taskbar({ apps, state, open, dispatch }: Props) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => open(app)}
           >
-            <Icon name={app.icon} size={22} />
+            <Icon name={app.shortcutIcon ?? app.icon} size={22} />
           </button>
         ))}
         <MuteButton />
