@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import {
-  advance, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, folders, newGame, nextFile, openFile, openFolder, readMail, suggestedAction, summary,
+  advance, answerGuide, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, folders, guideStep, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, skipGuide, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../src/game";
 
@@ -101,7 +101,7 @@ test("les messages arrivent au début, au 40e fichier et au dernier, et se lisen
 });
 
 test("le joueur ouvre les fichiers dans l'ordre qu'il veut, une seule fois chacun", () => {
-  const start = newGame(1999);
+  const start = skipGuide(newGame(1999));
   const third = openFile(start, 3);
   expect(currentFile(third)!.id).toBe(3);
   expect(openFile(third, 3)).toBe(third);
@@ -111,25 +111,26 @@ test("le joueur ouvre les fichiers dans l'ordre qu'il veut, une seule fois chacu
   expect(decided.done).toEqual([3]);
   expect(openFile(decided, 3)).toBe(decided);
   expect(openFile(decided, 51)).toBe(decided);
-  expect(nextFile(decided)).toBe(1);
+  expect(nextFile(decided)).toBe(4);
+  expect(nextFile(answer(ready(decided), true))).toBe(1);
 });
 
 test("un dossier fini fait remonter jusqu'au premier où il reste du travail", () => {
   const start = newGame(1999);
   expect(start.folder).toBe("C:\\OFFICE\\SHARED\\OLD\\OLDER");
   const older = finishFolder(start);
-  expect(older).toMatchObject({ processed: 3, phase: "waiting", folder: "C:\\OFFICE\\SHARED\\OLD" });
+  expect(older).toMatchObject({ processed: 4, phase: "waiting", folder: "C:\\OFFICE\\SHARED\\OLD" });
   expect(nextFile(older)).toBeNull();
-  const old = finishFolder(openFile(older, 4));
+  const old = finishFolder(openFile(older, 5));
   expect(old.folder).toBe("C:\\OFFICE\\SHARED");
-  const office = finishFolder(openFile(old, 10));
+  const office = finishFolder(openFile(old, 11));
   expect(office.folder).toBe("C:");
   expect(filesLeft(office.done, "C:\\OFFICE")).toBe(0);
 });
 
 test("la souris s'arrête à la fin du dossier", () => {
   const done = finishFolder(buy(rich, "mouse"));
-  expect(done).toMatchObject({ processed: 3, phase: "waiting", fileId: null });
+  expect(done).toMatchObject({ processed: 4, phase: "waiting", fileId: null });
   expect(buy({ ...finishFolder(newGame(1999)), money: 1000 }, "mouse").phase).toBe("waiting");
 });
 
@@ -137,4 +138,42 @@ test("parcourir les dossiers ne change rien d'autre", () => {
   const start = newGame(1999);
   expect(openFolder(start, "C:\\HR")).toEqual({ ...start, folder: "C:\\HR" });
   expect(openFolder(start, "C:\\NOWHERE")).toBe(start);
+});
+
+test("le responsable guide les quatre premiers fichiers, puis s'en va", () => {
+  let state = newGame(1999);
+  const steps: string[] = [];
+  const note = () => {
+    const step = guideStep(state)!;
+    steps.push(step.id === "decide" ? step.problem : step.id);
+  };
+  note();
+  state = answerGuide(state);
+  for (const right of [true, true, false, true]) {
+    note();
+    expect(answerGuide(state)).toBe(state);
+    state = openFile(state);
+    note();
+    state = advance(state, balance.analysisMs);
+    note();
+    state = answer(state, right);
+  }
+  note();
+  state = answerGuide(state);
+  note();
+  expect(steps).toEqual([
+    "welcome", "open", "analysis", "none", "next", "analysis", "damaged", "next", "analysis", "duplicate", "wrong", "analysis", "twoDigitYear",
+    "upgrades", "goodbye",
+  ]);
+  expect(guideStep(answerGuide(state))).toBeNull();
+  // Reprendre le travail sans répondre le fait partir aussi.
+  expect(openFile(state, 5)).toMatchObject({ fileId: 5, guide: null });
+});
+
+test("pendant le tutoriel, seul son dossier s'ouvre, dans l'ordre qu'on veut", () => {
+  const start = newGame(1999);
+  expect(heldByGuide(start, 20)).toBe(true);
+  expect(openFile(start, 20)).toBe(start);
+  expect(openFile(start, 3)).toMatchObject({ fileId: 3, guide: "files" });
+  expect(openFile(skipGuide(start), 20)).toMatchObject({ fileId: 20, guide: null });
 });

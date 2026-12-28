@@ -1,0 +1,17 @@
+/* Le responsable parle par-dessus tout le bureau, dans une bulle d'aide jaune pâle. */
+.guide { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.guide-bubble { position: absolute; display: grid; grid-template-columns: 64px 1fr; gap: 10px 12px; width: 384px; padding: 12px; border: 1px solid #000; background: #ffffe1; box-shadow: 3px 3px rgb(0 0 0 / 0.35); line-height: 1.35; pointer-events: auto; }
+.guide-bubble.lost { right: 12px; bottom: 50px; }
+.guide-bubble > .icon { outline: 1px solid #000; }
+.guide-buttons .push { white-space: nowrap; }
+.guide-buttons { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+
+/* La pointe : un carré tourné, dont deux bords se voient. */
+.guide-bubble i { position: absolute; width: 15px; height: 15px; margin: -8px; background: #ffffe1; border: solid #000; border-width: 1px 0 0 1px; }
+.guide-bubble .left { left: 0; rotate: -45deg; }
+.guide-bubble .right { left: 100%; rotate: 135deg; }
+.guide-bubble .top { top: 0; rotate: 45deg; }
+
+.guide-ring { position: absolute; border: 3px solid #ffe000; outline: 1px solid #000; box-shadow: inset 0 0 0 1px #000; animation: guide-ring 0.5s step-end 3; }
+@keyframes guide-ring { 0% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .guide-ring { animation: none; } }

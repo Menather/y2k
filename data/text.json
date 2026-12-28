@@ -117,6 +117,40 @@
     "leftHere": "Left in this folder: {count}",
     "leftTotal": "Left on drive {drive} {count}"
   },
+  "guide": {
+    "welcome": {
+      "text": "Good morning, and welcome to {company}. I am {manager}. Your assignment is to process {total} files before the year 2000. I will help you with the first ones.",
+      "button": "Good morning, {manager}",
+      "skip": "Skip training"
+    },
+    "open": ["This is our oldest folder. It seemed polite to start here. Double-click the highlighted file to open it."],
+    "analysis": [
+      "File Inspector is now looking for problems. This is an excellent moment to look busy.",
+      "Looking busy again, please. You have a gift for it."
+    ],
+    "decide": {
+      "none": "Nothing is wrong with this file. It happens. Press Validate, and we will say no more about it.",
+      "damaged": "The red parts used to be words. Press Correct, and they will be words again.",
+      "duplicate": "This is only a copy. We have enough files without having them twice. Press Delete.",
+      "twoDigitYear": "Here is our famous problem: a year with only two digits. In January, this file will think it is 1900. Press Correct."
+    },
+    "next": [
+      "Well done. You have already been paid. Your money is at the bottom of the window. Now open the next file.",
+      "Very good. Either you are getting faster, or I am getting used to it. Open the next file, please.",
+      "Only one file left in this folder. I would sit down, but you have the chair. Open the next file, please."
+    ],
+    "wrong": ["Not the button I had in mind, but the file counts, and nobody was hurt. Open the next file, please."],
+    "upgrades": {
+      "text": "That was the whole folder. Your money can buy better equipment for your computer. Yes, your own money. It is a company tradition.",
+      "button": "How generous"
+    },
+    "goodbye": {
+      "text": "You now know everything I know. The other folders are in MillenniOS Explorer. I will be in my office. Please do not look for it.",
+      "button": "Thank you, {manager}"
+    },
+    "lost": { "text": "I can no longer see your work from here. Allow me.", "button": "Show me" },
+    "held": "{manager} would like to finish the folder {folder} first."
+  },
   "messages": {
     "company": "Worldwide Company",
     "manager": "Mr Sylvester",

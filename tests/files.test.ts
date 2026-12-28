@@ -15,11 +15,12 @@ test("la même graine donne les mêmes fichiers, une autre en donne d'autres", (
   expect(run(1999)).not.toEqual(run(2000));
 });
 
-test("les trois premiers fichiers sont des TXT, un par action", () => {
+test("le premier dossier montre une fois chaque réponse de l'analyse", () => {
   for (const files of runs) {
-    const opening = files.slice(0, 3);
-    expect(opening.map((file) => file.extension)).toEqual(["TXT", "TXT", "TXT"]);
-    expect(new Set(opening.map((file) => file.correctAction)).size).toBe(3);
+    const opening = files.slice(0, 4);
+    expect(opening.map((file) => file.extension)).toEqual(["TXT", "TXT", "TXT", "XLS"]);
+    expect(opening.map((file) => file.problem)).toEqual(["none", "damaged", "duplicate", "twoDigitYear"]);
+    expect(folders.find(({ path }) => path === opening[0].path)!.files).toEqual([1, 2, 3, 4]);
   }
 });
 
@@ -72,7 +73,7 @@ test("problème, action, prix, nom et message vont ensemble", () => {
 });
 
 test("les extensions suivent les proportions de l'équilibrage", () => {
-  const files = runs.flatMap((all) => all.slice(3));
+  const files = runs.flatMap((all) => all.slice(4));
   for (const [extension, family] of Object.entries(balance.families)) {
     const share = files.filter((file) => file.extension === extension).length / files.length;
     expect(Math.abs(share * 100 - family.weight)).toBeLessThan(2);

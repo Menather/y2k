@@ -10,7 +10,7 @@ const seconds = (ms: number): string => String(ms / 1000);
 /** La boutique, toujours visible à côté du fichier. */
 export function Upgrades({ game }: { game: GameState }) {
   return (
-    <section className="upgrades" aria-label={t.title}>
+    <section className="upgrades" data-guide="upgrades" aria-label={t.title}>
       <h2>{t.title}</h2>
       <ul>
         {balance.upgrades.map(({ id, cost, analysisMs = 0 }) => {
