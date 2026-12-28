@@ -29,9 +29,9 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 
 ## Jalon 4 : les premiers joueurs
 
-- [ ] Essai dans Chrome, Firefox et Edge
+- [x] Essai dans Chrome, Firefox et Edge
 - [ ] Rythme remesuré sur de vraies parties
-- [ ] README avec captures, lien d'avis
+- [x] README avec captures, lien d'avis
 - [ ] Partie du directeur créatif, puis quelques testeurs
 
 Ensuite seulement : itch.io et le jeu complet, selon `docs/design/`.
