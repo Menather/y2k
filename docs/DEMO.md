@@ -55,6 +55,8 @@ Moments tirés d'une simulation simple (trois temps de décision, 75 à 97 % de 
 3. Vers le 40e, un message annonce un budget d'automatisation, « pending further approval ».
 4. Au 50e, la direction félicite sans augmenter. Bilan (temps, bonnes réponses, argent), « 999,950 files remaining », la mention d'une suite à venir, un lien pour donner son avis et un bouton pour recommencer.
 
+Mr Sylvester est un grand patron pour qui le profit passe avant tout, même avant l'indécent, avec un calme parfait. Il reste poli avec le joueur, et c'est de lui qu'on rit, jamais des victimes. Personnage original : ni portrait d'une personne réelle, ni reprise d'un personnage existant.
+
 ## Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.

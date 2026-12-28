@@ -1,27 +1,29 @@
-/** Mr Sylvester, penché vers l'écran du joueur. Dessiné en pixels pour le jeu, sur une grille de 32. */
+/** Mr Sylvester, grand patron. Personnage original, dessiné en pixels pour le jeu, sur une grille de 32. */
 export const Portrait = () => (
   <svg className="icon" width="64" height="64" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
     <path fill="#008080" d="M0 0h32v32H0z" />
-    {/* Costume, chemise et nœud papillon. */}
-    <path fill="#000" d="M7 24h18v1h3v1h2v2h1v4H1v-4h1v-2h2v-1h3z" />
-    <path fill="#606080" d="M7 25h18v1h3v1h1v2h1v3H2v-3h1v-2h1v-1h3z" />
-    <path fill="#404060" d="M9 26h1v3h1v3h-1v-2H9zM22 26h1v4h-1v2h-1v-3h1z" />
-    <path fill="#fff" d="M11 24h10v4h-1v2h-1v2h-6v-2h-1v-2h-1z" />
-    <path fill="#800000" d="M11 26h3v1h4v-1h3v4h-3v-1h-4v1h-3z" />
-    <path fill="#ff4040" d="M12 27h1v1h-1zM19 27h1v1h-1zM15 27h2v1h-2z" />
-    {/* Tête chauve, oreilles, touffes de cheveux blancs. */}
-    <path fill="#000" d="M11 2h10v1h2v1h1v2h1v5h2v6h-2v2h-1v2h-1v2h-2v1H11v-1H9v-2H8v-2H7v-2H5v-6h2V6h1V4h1V3h2z" />
-    <path fill="#ffc8a0" d="M11 3h10v1h2v2h1v6h2v4h-2v2h-1v2h-1v2h-2v1h-8v-1h-2v-2H9v-2H8v-2H6v-4h2V6h1V4h2z" />
-    <path fill="#e09870" d="M22 5h1v2h1v5h2v4h-2v2h-1v2h-1v2h-2v1h-8v-1h8v-1h1v-2h1v-2h1zM7 13h1v2H7z" />
-    <path fill="#fff" d="M12 4h4v1h-3v1h-2V5h1z" />
-    <path fill="#fff" d="M6 8h2v4H6zM5 9h1v3H5zM24 8h2v4h-2zM26 9h1v3h-1z" />
-    <path fill="#c0c0c0" d="M6 11h2v1H6zM24 11h2v1h-2z" />
-    {/* Sourcils, lunettes rondes, nez, sourire poli. */}
-    <path fill="#c0c0c0" d="M10 8h4v1h-4zM18 8h4v1h-4z" />
-    <path fill="#000" d="M10 10h4v1h1v1h2v-1h1v-1h4v1h1v3h-1v1h-4v-1h-1v-1h-2v1h-1v1h-4v-1H9v-3h1z" />
-    <path fill="#d0ffff" d="M10 11h4v3h-4zM18 11h4v3h-4z" />
-    <path fill="#000" d="M12 12h1v2h-1zM19 12h1v2h-1z" />
-    <path fill="#e09870" d="M15 14h2v3h-3v-1h1z" />
-    <path fill="#800000" d="M12 18h1v1h6v-1h1v1h-1v1h-6v-1h-1z" />
+    {/* Épaules de déménageur, costume rayé, chemise, cravate et épingle en or. */}
+    <path fill="#000" d="M9 22h14v1h5v1h3v2h1v6H0v-6h1v-2h3v-1h5z" />
+    <path fill="#303050" d="M9 23h14v1h5v1h2v2h1v5H1v-5h1v-2h2v-1h5z" />
+    <path fill="#7070a0" d="M4 25h1v7H4zM7 24h1v8H7zM24 24h1v8h-1zM27 25h1v7h-1z" />
+    <path fill="#fff" d="M11 23h10v3h-1v2h-1v2h-1v2h-4v-2h-1v-2h-1v-2h-1z" />
+    <path fill="#c00000" d="M14 25h4v2h-1v1h1v4h-4v-4h1v-1h-1z" />
+    <path fill="#ffe000" d="M13 29h6v1h-6z" />
+    {/* Cou large, mâchoire carrée. */}
+    <path fill="#000" d="M9 2h13v1h2v2h1v6h1v4h-1v6h-1v2h-2v1h-2v1h-8v-1h-2v-1H8v-2H7v-6H6v-4h1V5h1V3h1z" />
+    <path fill="#f0b088" d="M8 7h16v4h1v3h-1v6h-1v2h-2v1h-2v1h-6v-1h-2v-1H9v-2H8v-6H7v-3h1z" />
+    <path fill="#c07850" d="M22 9h2v2h1v3h-1v6h-1v2h-2v1h-2v1h-6v-1h6v-1h2v-2h1zM15 21h2v1h-2z" />
+    {/* Cheveux argentés, plaqués en arrière. */}
+    <path fill="#a8a8b0" d="M9 3h13v1h1v1h1v5h-1V8h-2V7H10v1H9v2H8V5h1z" />
+    <path fill="#e8e8f0" d="M10 4h8v1h-8zM11 6h9v1h-9z" />
+    {/* Sourcils épais, l'un levé ; paupières lourdes. */}
+    <path fill="#505058" d="M10 11h5v1h-5zM17 10h2v-1h4v1h-2v1h-4z" />
+    <path fill="#fff" d="M10 13h4v1h-4zM18 13h4v1h-4z" />
+    <path fill="#000" d="M10 12h4v1h-4zM18 12h4v1h-4zM12 13h1v1h-1zM19 13h1v1h-1z" />
+    {/* Nez, puis la bouche de travers et sa dent en or. */}
+    <path fill="#c07850" d="M16 13h1v3h1v1h-4v-1h2z" />
+    <path fill="#701010" d="M11 18h4v1h3v1h4v1h-5v-1h-3v-1h-3z" />
+    <path fill="#fff" d="M15 20h2v1h-2z" />
+    <path fill="#ffe000" d="M18 20h1v1h-1z" />
   </svg>
 );
