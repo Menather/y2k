@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentFile, filePreview, type GameState, type Line, type Preview } from "../../game";
+import { currentFile, filePreview, type GameState, type Line, type Metadata as Sizes, type Preview } from "../../game";
 import { fill, inspectorText } from "../../text";
 import { Picture } from "./Picture";
 import "./preview.css";
@@ -48,12 +48,31 @@ function Content({ preview }: { preview: Preview }) {
     case "sheet":
       return <Sheet header={preview.header} rows={preview.rows} />;
     case "picture":
-      return <Picture name={preview.picture} label={preview.label} damaged={preview.damaged} />;
+      return (
+        <>
+          <Picture name={preview.picture} label={preview.label} damaged={preview.damaged} />
+          {preview.metadata && <Metadata {...preview.metadata} />}
+        </>
+      );
   }
 }
 
 const Text = ({ line }: { line: Line }) =>
-  line.map((piece, index) => (piece.bad ? <mark key={index}>{piece.text}</mark> : piece.text));
+  line.map((piece, index) => (piece.bad ? <mark key={index}>{piece.fonts ? <Fonts text={piece.text} /> : piece.text}</mark> : piece.text));
+
+/** Chaque mot dans la police suivante. */
+const Fonts = ({ text }: { text: string }) =>
+  text.split(" ").map((word, index) => <span key={index} className={`font-${index % 4}`}>{word} </span>);
+
+/** La taille écrite dans la photo, à côté de la vraie. */
+const Metadata = ({ written, real }: Sizes) => (
+  <dl className="preview-metadata">
+    <dt>{t.metadata}</dt>
+    <dd className={written === real ? undefined : "bad"}>{written}</dd>
+    <dt>{t.measured}</dt>
+    <dd>{real}</dd>
+  </dl>
+);
 
 /** Un tableur : lettres en haut, numéros à gauche, et la première ligne pour les titres. */
 function Sheet({ header, rows }: { header: string[]; rows: Line[][] }) {

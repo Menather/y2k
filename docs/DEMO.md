@@ -1,6 +1,12 @@
-# La démo : 50 fichiers
+# Le jeu : le tutoriel, puis des disques
 
-Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. La démo s'arrête au 50e, et les 50 sont traités à la main. Elle répond à une seule question : est-ce agréable d'examiner un fichier, de décider, d'être payé et d'améliorer son poste ?
+Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
+
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999) et le premier disque (D:, lundi 6 décembre, 1 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+
+# Le tutoriel : 50 fichiers
+
+Il répond à une seule question : est-ce agréable d'examiner un fichier, de décider, d'être payé et d'améliorer son poste ?
 
 Durée visée : 5 à 10 minutes. Navigateur sur ordinateur, à partir de 1280 × 720.
 
@@ -11,11 +17,11 @@ Les 50 fichiers sont rangés dans une arborescence, sur le disque C:, de 3 à 6 
 1. Le joueur commence dans le dossier le plus profond, avec les trois fichiers d'apprentissage. Il peut aller où il veut.
 2. Un double-clic ouvre un fichier dans File Inspector. Le suivant du même dossier s'ouvre ensuite depuis File Inspector.
 3. Un dossier fini est coché, et l'explorateur remonte jusqu'au premier dossier où il reste du travail.
-4. Chaque dossier affiche le nombre de fichiers à traiter, sous-dossiers compris. La démo est finie quand tout est coché.
+4. Chaque dossier affiche le nombre de fichiers à traiter, sous-dossiers compris. Le disque est fini quand tout est coché.
 
 Une copie est toujours dans le même dossier que son original, et cet original n'a pas de problème : l'ordre choisi ne piège jamais le joueur.
 
-Ce sera la boucle de chaque chapitre du jeu complet.
+C'est la boucle de chaque disque.
 
 ## Un fichier
 
@@ -53,31 +59,52 @@ Moments tirés d'une simulation simple (trois temps de décision, 75 à 97 % de 
 1. Écran de démarrage bref, « MillenniOS — Making the future compatible. », puis Mr Sylvester accueille le joueur dans MillenniOS Explorer. Il est à côté de lui et parle dans une bulle : ce n'est pas un message.
 2. Il guide les quatre premiers fichiers, en entourant ce qu'il faut regarder ou cliquer, montre les améliorations, puis laisse le joueur se débrouiller. « Skip training » passe le tutoriel. Le message de bienvenue reste à lire dans la messagerie.
 3. Vers le 40e, un message annonce un budget d'automatisation, « pending further approval ».
-4. Au 50e, la direction félicite sans augmenter. Bilan (temps, bonnes réponses, argent), « 999,950 files remaining », la mention d'une suite à venir, un lien pour donner son avis et un bouton pour recommencer.
+4. Au 50e, la direction félicite sans augmenter. Bilan (temps, bonnes réponses, argent), « 999,950 files remaining », un lien pour donner son avis, et « Come back on Monday » pour recevoir le premier disque.
 
 Mr Sylvester est un grand patron pour qui le profit passe avant tout, même avant l'indécent, avec un calme parfait. Il reste poli avec le joueur, et c'est de lui qu'on rit, jamais des victimes. Personnage original : ni portrait d'une personne réelle, ni reprise d'un personnage existant.
 
-## Au programme
+# Le premier disque : D:, 1 000 fichiers
+
+L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations de File Inspector restent. Les fichiers sont rangés dans 20 dossiers, par service. Deux problèmes nouveaux, à corriger : une mise en page abîmée (DOC) et une taille d'image fausse dans les métadonnées (JPG).
+
+## AutoExec 2000
+
+1. Mr Sylvester offre le premier script, TXT_CLEANUP_v1.0, et guide sa réparation. Les cinq autres s'achètent : DOC, XLS, JPG, copies inutiles, fichiers sains.
+2. Un script a un à trois blocs manquants. Le joueur choisit chaque bloc parmi trois, enregistre, choisit un dossier et lance.
+3. Un bloc faux n'est jamais puni : « Error: 0 files processed », puis le bloc est grisé et ne se choisit plus.
+4. Le script traite les fichiers un par un : mosaïque des tailles, journal, temps restant. Il paie comme le travail à la main, moins 8 % de frais.
+5. Le joueur peut continuer à la main pendant ce temps.
+6. Améliorations : deux processeurs, licence pour les sous-dossiers, licence pour un second script à la fois.
+
+Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.
+
+## Les plantages
+
+Au hasard, environ une fois par minute de script, un script plante sur un fichier. Il passe au suivant et rien n'est perdu. Le fichier rejoint la liste « Crashed files », et seul le joueur peut le traiter, payé sans frais. De l'un, on passe au suivant même s'il est dans un autre dossier. Le disque n'est fini que quand la liste est vide.
+
+Durée simulée : 17 à 24 minutes, dont environ 200 fichiers à la main. Prix, durées et fréquence des plantages vivent dans `data/balance.json`.
+
+# Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
-- Fenêtres qui se déplacent, se réduisent, s'agrandissent et se ferment.
-- MillenniOS Explorer et l'arborescence des 50 fichiers.
+- Fenêtres qui se déplacent, se réduisent, s'agrandissent et se ferment. Un programme s'ouvre à côté des autres quand il y a la place, sinon décalé, jamais parfaitement aligné.
+- MillenniOS Explorer et l'arborescence du disque.
 - File Inspector, boutique d'améliorations, messagerie qui garde seulement le dernier message de la direction, « Not installed » pour le reste, dont Task Manager.
 - MillenniAmp : trois thèmes originaux de deux à trois minutes, au choix du joueur. Le morceau choisi tourne en boucle, sans jamais passer tout seul au suivant. La musique est de fond : elle démarre avec le bureau, se coupe sans couper les sons, et continue quand la fenêtre est fermée.
 - Sauvegarde locale, remise à zéro avec confirmation.
 - Textes en anglais seulement.
 - Mention « prototype » visible, numéro de version, lien vers les issues GitHub.
 
-## Hors de la démo
+# Pas encore, ou jamais
 
-Toute automatisation jouable, même une seule règle : elle est seulement évoquée. Éditeur de règles, plusieurs ordinateurs, progression hors ligne, chapitres, comptes, serveur, statistiques envoyées, téléphone, ZIP et EXE. Les sons viennent en dernier, avec un bouton muet, et seulement si le reste est bon.
+Pas encore : les disques suivants, plusieurs ordinateurs, ZIP, EXE, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
 
-## Réussite
+# Réussite
 
 - Un nouveau joueur traite son premier fichier en moins de 30 secondes, sans aide.
 - Il remarque l'effet de chaque achat.
 - Il arrive au 50e et veut continuer.
 
-## À trancher par le directeur créatif
+# À trancher par le directeur créatif
 
 - La licence du code. Aucun fichier de licence tant que ce n'est pas choisi.

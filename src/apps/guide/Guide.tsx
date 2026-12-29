@@ -5,19 +5,20 @@ import { act, useGame } from "../session";
 import "./guide.css";
 import { Portrait } from "./Portrait";
 
-const VALUES = { company: messagesText.company, manager: messagesText.manager, total: count(balance.campaignFiles) };
+const VALUES = { company: messagesText.company, manager: messagesText.manager, total: count(balance.campaignFiles), fee: `${Math.round(balance.autoexec.fee * 100)}%` };
 
 /** L'application où se passe une étape, et l'élément à entourer, que cette application marque de `data-guide`. */
 interface Scene {
-  app: "explorer" | "inspector";
+  app: "explorer" | "inspector" | "autoexec";
   target: string;
   /** `false` : le responsable parle de la fenêtre en général, sans rien montrer. */
   ring: boolean;
-  /** Où se met la bulle : dans le vide sous les fichiers, à la place des améliorations, ou à leur gauche. */
-  room: "below" | "shop" | "beside";
+  /** Où se met la bulle : dans le vide sous les fichiers, à la place des améliorations, à leur gauche, ou sur le journal d'AutoExec 2000. */
+  room: "below" | "shop" | "beside" | "log";
 }
 
 function sceneOf(step: GuideStep): Scene {
+  const autoexec = { app: "autoexec", ring: true, room: "log" } as const;
   const inspector = { app: "inspector", ring: true, room: "shop" } as const;
   switch (step.id) {
     case "welcome": return { app: "explorer", target: "files", ring: false, room: "below" };
@@ -28,6 +29,17 @@ function sceneOf(step: GuideStep): Scene {
     case "wrong": return { ...inspector, target: "next" };
     case "upgrades": return { ...inspector, target: "upgrades", room: "beside" };
     case "goodbye": return { ...inspector, target: "next", ring: false };
+    case "monday": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "drive": return { app: "explorer", target: "tree", ring: true, room: "below" };
+    case "hole":
+    case "wrongBlock": return { ...autoexec, target: "blocks" };
+    case "save":
+    case "run": return { ...autoexec, target: step.id };
+    case "autoexec":
+    case "running":
+    case "works":
+    case "fee":
+    case "farewell": return { ...autoexec, target: "autoexec", ring: false };
   }
 }
 
@@ -35,7 +47,12 @@ function speech(step: GuideStep): string {
   switch (step.id) {
     case "decide": return t.decide[step.problem];
     case "open":
-    case "wrong": return t[step.id][0];
+    case "wrong":
+    case "hole":
+    case "wrongBlock":
+    case "save":
+    case "run":
+    case "running": return t[step.id][0];
     case "analysis": return t.analysis[Math.min(step.n, t.analysis.length - 1)];
     case "next": return t.next[Math.min(step.n, t.next.length) - 1];
     default: return t[step.id].text;
@@ -49,7 +66,7 @@ interface Placement {
   y: number;
   ring: Box | null;
   /** Pointe de la bulle : son bord, et sa distance depuis le début de ce bord. */
-  tail: { side: "left" | "right" | "top"; at: number } | null;
+  tail: { side: "left" | "right" | "top" | "bottom"; at: number } | null;
 }
 
 const find = (name: string): HTMLElement | null => document.querySelector(`[data-guide="${name}"]`);
@@ -72,26 +89,37 @@ function place({ target, ring, room }: Scene, bubble: HTMLElement): Placement | 
   const { offsetWidth: width, offsetHeight: height } = bubble;
   const inside = (value: number, size: number, screen: number) => Math.round(Math.max(GAP, Math.min(value, screen - size - GAP)));
   const middle = box.top + box.height / 2;
+  const shop = find("upgrades")?.getBoundingClientRect() ?? box;
   let x: number;
   let y: number;
   if (room === "below") {
     const list = find("files")!.getBoundingClientRect();
     x = list.right - width - GAP;
     y = list.bottom - height - GAP;
+  } else if (room === "log") {
+    // Le bas du journal et la barre d'état : les blocs et les boutons restent libres.
+    const frame = element.closest(".window")!.getBoundingClientRect();
+    x = frame.right - width - GAP;
+    y = frame.bottom - height - GAP;
   } else {
-    const shop = find("upgrades")!.getBoundingClientRect();
     x = room === "shop" ? shop.left + GAP : shop.left - width - 2 * GAP;
     // Jamais plus bas que les améliorations : l'argent gagné reste visible en dessous.
     y = Math.min(middle - height / 2, shop.bottom - height);
   }
   x = inside(x, width, window.innerWidth);
   y = inside(y, height, window.innerHeight);
-  const side = room === "below" ? "top" : room === "shop" ? "left" : "right";
+  let side: "left" | "right" | "top" | "bottom" = room === "below" ? "top" : room === "shop" ? "left" : "right";
+  if (room === "shop" && x < box.right) {
+    // Fenêtre au bord droit de l'écran : la bulle passe sous sa cible, ou au-dessus du bouton du bas pour laisser voir l'argent.
+    side = target === "next" ? "bottom" : "top";
+    y = inside(side === "top" ? box.bottom + GAP + RING : box.top - height - GAP - RING, height, window.innerHeight);
+    x = inside(Math.min(box.left + box.width / 2 - width / 2, shop.right - width), width, window.innerWidth);
+  }
   return {
     x,
     y,
     ring: ring ? { left: box.left, top: box.top, width: box.width, height: box.height } : null,
-    tail: ring ? { side, at: side === "top" ? width / 2 : Math.max(16, Math.min(middle - y, height - 16)) } : null,
+    tail: ring && room !== "log" && target !== "tree" ? { side, at: side === "top" && room === "below" ? width / 2 : side === "top" || side === "bottom" ? Math.max(16, Math.min(box.left + box.width / 2 - x, width - 16)) : Math.max(16, Math.min(middle - y, height - 16)) } : null,
   };
 }
 
@@ -124,7 +152,8 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
     return () => cancelAnimationFrame(frame);
   }, [scene.target, scene.room, scene.ring]);
 
-  const asks = lost || step.id === "welcome" || step.id === "upgrades" || step.id === "goodbye";
+  const answer = "button" in t[step.id] ? (t[step.id] as { button: string }).button : null;
+  const asks = lost || answer !== null;
   const visible = placement !== null;
   // Quand le responsable attend une réponse, le clavier va sur son bouton.
   useEffect(() => {
@@ -133,11 +162,13 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
 
   /** Le bouton cliqué va disparaître : le clavier revient au travail. */
   const reply = (rule: (state: GameState) => GameState) => {
+    const next = guideStep(rule(game));
     act(rule);
+    if (next && sceneOf(next).app !== scene.app) return open(sceneOf(next).app);
     document.querySelector<HTMLElement>(".window.active [data-autofocus]")?.focus();
   };
   const show = () => {
-    if (scene.app === "explorer") act((current) => openFolder(current, fileAt(game.seed, 1).path));
+    if (step.id === "welcome" || step.id === "open") act((current) => openFolder(current, fileAt(game.seed, 1).path));
     open(scene.app);
     // Le bouton part tout de suite, pour ne pas reprendre le clavier à la fenêtre qui revient.
     setPlacement(null);
@@ -154,7 +185,7 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
         aria-label={VALUES.manager}
         style={at ? { left: at.x, top: at.y } : lost ? undefined : { visibility: "hidden" }}
       >
-        {at?.tail && <i className={at.tail.side} style={at.tail.side === "top" ? { left: at.tail.at } : { top: at.tail.at }} />}
+        {at?.tail && <i className={at.tail.side} style={at.tail.side === "top" || at.tail.side === "bottom" ? { left: at.tail.at } : { top: at.tail.at }} />}
         <Portrait />
         <div>
           <b>{VALUES.manager}</b>
@@ -162,10 +193,10 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
         </div>
         {lost ? (
           <div className="guide-buttons"><button type="button" className="push" onClick={show}>{t.lost.button}</button></div>
-        ) : (step.id === "welcome" || step.id === "upgrades" || step.id === "goodbye") && (
+        ) : answer && (
           <div className="guide-buttons">
-            <button type="button" className="push" onClick={() => reply(answerGuide)}>{fill(t[step.id].button, VALUES)}</button>
-            {step.id === "welcome" && <button type="button" className="push" onClick={() => reply(skipGuide)}>{t.welcome.skip}</button>}
+            <button type="button" className="push" onClick={() => reply(answerGuide)}>{fill(answer, VALUES)}</button>
+            {(step.id === "welcome" || step.id === "monday") && <button type="button" className="push" onClick={() => reply(skipGuide)}>{t.welcome.skip}</button>}
           </div>
         )}
       </div>

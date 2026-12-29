@@ -1,24 +1,26 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
-import { fileAt, filesLeft, folders, heldByGuide, openFile, openFolder, type Folder } from "../../game";
+import { doneSet, fileAt, filesLeft, findFolder, foldersOf, heldByGuide, openFile, openFolder, type Folder } from "../../game";
 import { count, explorerText as t, fill, guideText, inspectorText, messagesText } from "../../text";
 import { FileIcon } from "../inspector/FileIcon";
 import { act, useGame, useGameClock } from "../session";
 import "./explorer.css";
 import { DoneIcon, DriveIcon, FolderIcon, UpIcon } from "./icons";
 
-const drive = folders[0].path;
-const address = (path: string): string => (path === drive ? `${path}\\` : path);
+const address = (path: string): string => (!path.includes("\\") ? `${path}\\` : path);
 
 /** L'arborescence des fichiers à traiter. Un double-clic ouvre un dossier ici, ou un fichier dans File Inspector. */
 export function Explorer({ open }: ContentProps) {
   const game = useGame();
   useGameClock();
   const { folder: path, done } = game;
+  const processedFiles = doneSet(done);
   const [notice, setNotice] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const folder = folders.find((candidate) => candidate.path === path)!;
+  const folders = foldersOf(game.disk);
+  const drive = folders[0].path;
+  const folder = findFolder(path)!;
   const subfolders = folders.filter((candidate) => candidate.parent === path);
 
   const show = (next: string) => {
@@ -28,8 +30,9 @@ export function Explorer({ open }: ContentProps) {
   const up = () => folder.parent !== null && show(folder.parent);
 
   const openRow = (id: number, name: string) => {
-    if (done.includes(id)) return setNotice(fill(t.alreadyProcessed, { name }));
+    if (processedFiles.has(id)) return setNotice(fill(t.alreadyProcessed, { name }));
     if (heldByGuide(game, id)) {
+      if (game.disk > 0) return setNotice(fill(guideText.heldScript, { manager: messagesText.manager }));
       const { path: first } = fileAt(game.seed, 1);
       return setNotice(fill(guideText.held, { manager: messagesText.manager, folder: first.slice(first.lastIndexOf("\\") + 1) }));
     }
@@ -43,13 +46,25 @@ export function Explorer({ open }: ContentProps) {
     if (document.activeElement === document.body) list.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
   }, [path]);
 
+  // Le dossier ouvert reste visible dans l'arborescence, plus longue que son cadre.
+  const tree = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const pane = tree.current!;
+    const row = pane.querySelector<HTMLElement>("[aria-current]");
+    if (!row) return;
+    const above = row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    const below = above + row.offsetHeight - pane.clientHeight;
+    if (above < 0) pane.scrollTop += above - row.offsetHeight;
+    else if (below > 0) pane.scrollTop += below + row.offsetHeight;
+  }, [path]);
+
   const onArrows = (event: KeyboardEvent<HTMLElement>) => {
     if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
   };
 
   // Le clavier commence sur le premier travail à faire.
   const firstFolder = subfolders.find((candidate) => filesLeft(done, candidate.path) > 0)?.path;
-  const firstFile = folder.files.find((id) => !done.includes(id));
+  const firstFile = folder.files.find((id) => !processedFiles.has(id));
   const nothingLeft = firstFolder === undefined && firstFile === undefined;
 
   return (
@@ -73,9 +88,9 @@ export function Explorer({ open }: ContentProps) {
         </p>
       </div>
       <div className="explorer-panes">
-        <nav className="explorer-tree sunken" aria-label={t.folders} onKeyDown={onArrows}>
+        <nav ref={tree} className="explorer-tree sunken" data-guide="tree" aria-label={t.folders} onKeyDown={onArrows}>
           {folders.map((candidate) => (
-            <TreeRow key={candidate.path} folder={candidate} left={filesLeft(done, candidate.path)} current={candidate.path === path} show={show} />
+            <TreeRow key={candidate.path} folder={candidate} folders={folders} left={filesLeft(done, candidate.path)} current={candidate.path === path} show={show} />
           ))}
         </nav>
         <div className="explorer-list sunken" data-guide="files">
@@ -101,7 +116,7 @@ export function Explorer({ open }: ContentProps) {
             })}
             {folder.files.map((id) => {
               const file = fileAt(game.seed, id);
-              const processed = done.includes(id);
+              const processed = processedFiles.has(id);
               return (
                 <Row
                   key={id}
@@ -109,7 +124,7 @@ export function Explorer({ open }: ContentProps) {
                   name={file.name}
                   size={fill(inspectorText.sizeValue, { size: count(file.sizeKb) })}
                   type={inspectorText.types[file.extension]}
-                  status={processed ? t.processed : id === game.fileId ? t.open : ""}
+                  status={processed ? t.processed : id === game.fileId ? t.open : game.crashed.includes(id) ? t.crashed : ""}
                   done={processed}
                   first={firstFolder === undefined && id === firstFile}
                   guide={id === 1 ? "file" : undefined}
@@ -128,20 +143,22 @@ export function Explorer({ open }: ContentProps) {
   );
 }
 
-const isLastChild = (folder: Folder): boolean => folders.filter(({ parent }) => parent === folder.parent).at(-1) === folder;
+const parentOf = (folder: Folder): Folder | undefined => (folder.parent === null ? undefined : findFolder(folder.parent));
+const isLastChild = (folder: Folder, folders: readonly Folder[]): boolean =>
+  folders.filter(({ parent }) => parent === folder.parent).at(-1) === folder;
 
 /** Les pointillés devant un dossier, de la racine vers lui : un trait passe s'il reste un voisin plus bas. */
-function branches(folder: Folder): string[] {
-  const shapes = [isLastChild(folder) ? "corner" : "tee"];
-  let above = folders.find(({ path }) => path === folder.parent);
+function branches(folder: Folder, folders: readonly Folder[]): string[] {
+  const shapes = [isLastChild(folder, folders) ? "corner" : "tee"];
+  let above = parentOf(folder);
   if (!above) return [];
-  for (; above.parent !== null; above = folders.find(({ path }) => path === above!.parent)!) {
-    shapes.unshift(isLastChild(above) ? "gap" : "line");
+  for (; above.parent !== null; above = parentOf(above)!) {
+    shapes.unshift(isLastChild(above, folders) ? "gap" : "line");
   }
   return shapes;
 }
 
-function TreeRow({ folder, left, current, show }: { folder: Folder; left: number; current: boolean; show: (path: string) => void }) {
+function TreeRow({ folder, folders, left, current, show }: { folder: Folder; folders: readonly Folder[]; left: number; current: boolean; show: (path: string) => void }) {
   return (
     <button
       type="button"
@@ -149,7 +166,7 @@ function TreeRow({ folder, left, current, show }: { folder: Folder; left: number
       aria-current={current || undefined}
       onClick={() => show(folder.path)}
     >
-      {branches(folder).map((shape, level) => <i key={level} className={shape} />)}
+      {branches(folder, folders).map((shape, level) => <i key={level} className={shape} />)}
       {folder.parent === null ? <DriveIcon /> : <FolderIcon open={current} />}
       <span>{folder.parent === null ? address(folder.path) : folder.name}</span>
       {left ? <b>({left})</b> : <><DoneIcon /><span className="spoken">{t.folderDone}</span></>}

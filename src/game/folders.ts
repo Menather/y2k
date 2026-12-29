@@ -1,5 +1,5 @@
 import text from "../../data/text.json";
-import { balance } from "./balance";
+import { balance, type Disk } from "./balance";
 
 export interface Folder {
   path: string;
@@ -14,17 +14,28 @@ export interface Folder {
 const parentOf = (path: string): string | null => (path.includes("\\") ? path.slice(0, path.lastIndexOf("\\")) : null);
 
 /**
- * L'arborescence, dans l'ordre d'affichage. data/text.json donne les dossiers du premier au dernier fichier,
- * data/balance.json leur nombre de fichiers. Les dossiers intermédiaires s'en déduisent.
+ * L'arborescence de chaque disque, dans l'ordre d'affichage. data/text.json donne les dossiers du premier au dernier
+ * fichier, data/balance.json leur nombre de fichiers. Les dossiers intermédiaires s'en déduisent.
  */
-export const folders: readonly Folder[] = buildFolders();
+export const foldersOf = (disk: Disk): readonly Folder[] => trees[disk];
+export const filesIn = (disk: Disk): number => (disk === 0 ? balance.demoFiles : balance.disks[disk - 1].files);
+/** Numéro du premier fichier d'un disque : les disques se suivent sans trou. */
+export const firstFileOf = (disk: Disk): number => (disk === 0 ? 1 : firstFileOf(disk - 1) + filesIn(disk - 1));
+export const hasDisk = (disk: Disk): boolean => disk <= balance.disks.length;
 
-function buildFolders(): Folder[] {
+const trees: readonly (readonly Folder[])[] = [
+  buildFolders(text.game.folders, balance.folderFiles, 1),
+  ...balance.disks.map(({ folders }, index) =>
+    buildFolders(text.game.disks[index], folders.map(({ files }) => files), firstFileOf(index + 1)),
+  ),
+];
+
+function buildFolders(paths: string[], sizes: number[], firstId: number): Folder[] {
   const files = new Map<string, number[]>();
-  let id = 1;
-  text.game.folders.forEach((path, index) => {
+  let id = firstId;
+  paths.forEach((path, index) => {
     for (let parent = parentOf(path); parent; parent = parentOf(parent)) if (!files.has(parent)) files.set(parent, []);
-    files.set(path, Array.from({ length: balance.folderFiles[index] }, () => id++));
+    files.set(path, Array.from({ length: sizes[index] }, () => id++));
   });
   return [...files.keys()].sort().map((path) => ({
     path,
@@ -35,19 +46,50 @@ function buildFolders(): Folder[] {
   }));
 }
 
-export const findFolder = (path: string): Folder | undefined => folders.find((folder) => folder.path === path);
+const all = trees.flat();
+const byPath = new Map(all.map((folder) => [folder.path, folder]));
+const byFile = new Map(all.flatMap(({ path, files }) => files.map((id) => [id, path])));
 
-/** Dossier d'un fichier. Au-delà de la démo, la même arborescence se répète. */
+export function diskOf(id: number): Disk {
+  let disk = balance.disks.length;
+  while (id < firstFileOf(disk)) disk--;
+  return disk;
+}
+
+export const findFolder = (path: string): Folder | undefined => byPath.get(path);
+
+/** Dossier d'un fichier. Au-delà du dernier disque, son arborescence se répète. */
 export function folderOf(id: number): string {
-  const place = ((id - 1) % balance.demoFiles) + 1;
-  return folders.find((folder) => folder.files.includes(place))!.path;
+  const disk = diskOf(id);
+  const first = firstFileOf(disk);
+  return byFile.get(((id - first) % filesIn(disk)) + first)!;
+}
+
+/** Numéros des fichiers d'un dossier et de tout ce qu'il contient, dans l'ordre. */
+export const filesUnder = (path: string): readonly number[] => under.get(path) ?? [];
+
+const under = new Map(
+  all.map(({ path }) => [
+    path,
+    all
+      .filter((folder) => folder.path === path || folder.path.startsWith(`${path}\\`))
+      .flatMap((folder) => folder.files)
+      .sort((a, b) => a - b),
+  ]),
+);
+
+// La liste des fichiers traités est relue à chaque image : son ensemble se calcule une fois par liste.
+const sets = new WeakMap<readonly number[], ReadonlySet<number>>();
+export function doneSet(done: readonly number[]): ReadonlySet<number> {
+  let set = sets.get(done);
+  if (!set) sets.set(done, (set = new Set(done)));
+  return set;
 }
 
 /** Nombre de fichiers à traiter dans un dossier et tout ce qu'il contient. */
 export function filesLeft(done: readonly number[], path: string): number {
-  return folders
-    .filter((folder) => folder.path === path || folder.path.startsWith(`${path}\\`))
-    .reduce((sum, folder) => sum + folder.files.filter((id) => !done.includes(id)).length, 0);
+  const set = doneSet(done);
+  return filesUnder(path).filter((id) => !set.has(id)).length;
 }
 
 /** Remonte depuis un dossier fini jusqu'au premier où il reste du travail, ou jusqu'à la racine. */

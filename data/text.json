@@ -18,6 +18,7 @@
     "close": "Close",
     "ok": "OK",
     "boot": "MillenniOS — Making the future compatible.",
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -28,7 +29,8 @@
       "about": "About MillenniOS 99",
       "shutDown": "Shut Down",
       "report": "Performance Report",
-      "startOver": "Start Over"
+      "startOver": "Start Over",
+      "autoexec": "AutoExec 2000"
     },
     "notInstalled": {
       "title": "Not installed",
@@ -122,7 +124,9 @@
       "text": "(first {count} lines)",
       "document": "(page 1)",
       "sheet": "(Sheet: {sheet})",
-      "picture": "(640 x 480)"
+      "picture": "(640 x 480)",
+      "metadata": "Size in metadata",
+      "measured": "Size of the picture"
     },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
@@ -131,13 +135,15 @@
     "tips": {
       "twoDigitYear": "Convert the dates to a four-digit year (e.g., 01/02/2000).",
       "damaged": "Repair the damaged part before the file is used again.",
-      "duplicate": "Keep the original. One is usually enough."
+      "duplicate": "Keep the original. One is usually enough.",
+      "formatting": "Put the text back in one font. Any font will do, except that one.",
+      "metadata": "Write the real size of the picture in its metadata."
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
     "folderDone": "This folder is finished.",
     "folderDoneDetail": "The remaining files are in MillenniOS Explorer.",
-    "finished": "All {count} files of this prototype are processed. More paperwork is on its way.",
+    "finished": "All {count} files of this delivery are processed. More paperwork is on its way.",
     "earned": "+${reward}",
     "processed": "Files processed: {count}",
     "remaining": "Files remaining: {count}",
@@ -148,6 +154,7 @@
       "buyLabel": "Buy {name} for ${cost}",
       "price": "${cost}",
       "installed": "Installed",
+      "autoexec": { "affordable": "Something there is within your budget.", "nothing": "Nothing there is within your budget yet.", "open": "Open" },
       "items": {
         "ram": { "name": "Memory module", "effect": "Analysis takes {after} s instead of {before} s." },
         "inspector": { "name": "File Inspector 1.1", "effect": "Highlights the recommended action." },
@@ -166,9 +173,161 @@
     "folderDone": "Finished",
     "open": "Open",
     "processed": "Processed",
+    "crashed": "Crashed",
     "alreadyProcessed": "{name} is already processed.",
     "leftHere": "Left in this folder: {count}",
     "leftTotal": "Left on drive {drive} {count}"
+  },
+  "autoexec": {
+    "save": "&Save",
+    "run": "&Run",
+    "stop": "S&top",
+    "folder": "&Folder: {folder}",
+    "pickFolder": "Choose a folder",
+    "crashedFiles": "&Crashed files: {count}",
+    "crashedTitle": "Crashed files",
+    "crashColumns": { "name": "Name", "folder": "Folder" },
+    "noCrash": "No crashed file. Please do not get used to it.",
+    "scriptsTitle": "Scripts",
+    "upgradesTitle": "Upgrades",
+    "log": "Log",
+    "map": "Files in {folder}",
+    "columns": {
+      "folder": "Folder",
+      "script": "For this script",
+      "left": "All files left"
+    },
+    "hints": {
+      "missing": "Fill in the missing blocks, then save the script.",
+      "wrong": "Some blocks were wrong. They are no longer available.",
+      "save": "Every block is in place. Save the script.",
+      "run": "Choose a folder, then run the script.",
+      "running": "You can keep working by hand while it runs.",
+      "busy": "Another script is running. Please wait for it to finish.",
+      "ready": "Files for this script in this folder: {count}",
+      "buy": "This script is for sale. It needs a small repair.",
+      "buyUpgrade": "This upgrade is for sale.",
+      "owned": "This upgrade is installed.",
+      "crashed": "A script crashed on these files. Choose one to process it by hand.",
+      "folder": "Which folder should the script work on?",
+      "finished": "Every file is processed. The scripts may rest. You may not."
+    },
+    "status": {
+      "missing": "{count} blocks missing",
+      "missingOne": "1 block missing",
+      "unsaved": "Not saved",
+      "saved": "Ready to run",
+      "ready": "Ready, {count} files processed",
+      "readyOne": "Ready, 1 file processed",
+      "running": "Running, {time} left",
+      "price": "${cost}",
+      "affordable": "${cost}, within your budget",
+      "installed": "Installed",
+      "needs": "Needs {name}"
+    },
+    "block": "Block {number}",
+    "hole": "Block {number}, empty",
+    "buy": "&Buy for ${cost}",
+    "processed": "Processed",
+    "crashed": "Crashed",
+    "nothingRunning": "Nothing is running.",
+    "progress": "{files} of {total} files processed",
+    "timeLeft": "Time left: {time}",
+    "noTime": "Time left: none",
+    "money": "Money: ${money}",
+    "fee": "Fee: {fee}",
+    "logLines": {
+      "ok": "[OK] {file} - {action} - +${reward}",
+      "skipped": "[--] {file} - Not processed",
+      "current": "[..] {file}",
+      "crashed": "[!!] {file} - Script crashed. Please process this file by hand.",
+      "finished": "---- Finished: {files} files processed. Earned ${earned}. Software usage fee: ${fee}. You're welcome.",
+      "finishedOne": "---- Finished: 1 file processed. Earned ${earned}. Software usage fee: ${fee}. You're welcome.",
+      "stopped": "---- Stopped: {files} files processed. Earned ${earned}. Software usage fee: ${fee}.",
+      "stoppedOne": "---- Stopped: 1 file processed. Earned ${earned}. Software usage fee: ${fee}.",
+      "error": "---- Error: 0 files processed.",
+      "nothing": "---- Nothing to do in this folder."
+    },
+    "actions": {
+      "validate": "Validated",
+      "correct": "Corrected",
+      "delete": "Deleted"
+    },
+    "upgrades": {
+      "cpu1": {
+        "name": "Faster processor",
+        "effect": "Scripts take {after} s per file instead of {before} s."
+      },
+      "cpu2": {
+        "name": "Even faster processor",
+        "effect": "Scripts take {after} s per file instead of {before} s. The old processor was barely used. It is now a paperweight."
+      },
+      "subfolders": {
+        "name": "Subfolder license",
+        "effect": "A script can run on a whole department, with every folder inside it."
+      },
+      "secondScript": {
+        "name": "Second script license",
+        "effect": "Two scripts can run at the same time. Neither will ask about the other's salary."
+      }
+    },
+    "scripts": {
+      "txt": {
+        "name": "TXT_CLEANUP_v1.0",
+        "effect": "Repairs text files with invalid characters.",
+        "lines": ["FOR EACH FILE *.TXT", "  READ TEXT", "  IF TEXT CONTAINS INVALID CHARACTERS", "    THEN [1] FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["CORRECT", "VALIDATE", "DELETE"]
+        ]
+      },
+      "doc": {
+        "name": "DOC_REPAIR_v1.2",
+        "effect": "Repairs the formatting and the fonts of documents.",
+        "lines": ["FOR EACH FILE *.DOC", "  OPEN DOCUMENT", "  CHECK FORMATTING", "  CHECK [1]", "  IF ANY CHECK FAILED", "    THEN [2] FILE", "    SAVE REPAIRED DOCUMENT", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["FONTS", "FORMULAS", "PIXELS"],
+          ["CORRECT", "VALIDATE", "DELETE"]
+        ]
+      },
+      "xls": {
+        "name": "XLS_Y2K_FIX_v1.0",
+        "effect": "Repairs two-digit years in worksheets.",
+        "lines": ["FOR EACH FILE *.XLS", "  OPEN WORKSHEET", "  FOR EACH CELL WITH A DATE", "    IF YEAR HAS [1]", "      THEN REWRITE YEAR WITH [2]", "    END IF", "  NEXT CELL", "  IF ANY YEAR WAS REWRITTEN", "    THEN CORRECT FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["2 DIGITS", "4 DIGITS", "NO DIGITS"],
+          ["4 DIGITS", "2 DIGITS", "ROMAN NUMERALS"]
+        ]
+      },
+      "jpg": {
+        "name": "IMG_META_FIX_v1.1",
+        "effect": "Repairs the picture size written in the metadata.",
+        "lines": ["FOR EACH FILE *.JPG", "  READ WIDTH AND HEIGHT IN METADATA", "  MEASURE PICTURE", "  IF METADATA [1] PICTURE", "    THEN WRITE REAL SIZE IN [2]", "    CORRECT FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["DOES NOT MATCH", "MATCHES", "IS PRETTIER THAN"],
+          ["METADATA", "PICTURE", "PENCIL"]
+        ]
+      },
+      "duplicates": {
+        "name": "DUPLICATE_FILE_CLEANUP_v1.0",
+        "effect": "Deletes unneeded copies, whatever their type.",
+        "lines": ["FOR EACH FILE *.*", "  FOR EACH OTHER FILE IN FOLDER", "    COMPARE CONTENTS", "    IF CONTENTS ARE [1]", "      THEN KEEP [2]", "      [3] COPY", "    END IF", "  NEXT OTHER FILE", "NEXT FILE"],
+        "blocks": [
+          ["IDENTICAL", "DIFFERENT", "BORING"],
+          ["ORIGINAL", "COPY", "NEITHER"],
+          ["DELETE", "VALIDATE", "CORRECT"]
+        ]
+      },
+      "approval": {
+        "name": "FILE_APPROVAL_v1_FINAL",
+        "effect": "Validates files without any problem, whatever their type.",
+        "lines": ["FOR EACH FILE *.*", "  RUN ALL CHECKS", "  COUNT PROBLEMS", "  SEARCH FOLDER FOR THE SAME CONTENT", "  IF PROBLEMS = [1]", "    AND FILE IS NOT A [2]", "    THEN [3] FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["0", "1", "TOO MANY"],
+          ["COPY", "FILE", "MONDAY"],
+          ["VALIDATE", "CORRECT", "DELETE"]
+        ]
+      }
+    }
   },
   "guide": {
     "welcome": {
@@ -202,6 +361,36 @@
       "button": "Thank you, {manager}"
     },
     "lost": { "text": "I cannot see your work, and I am paying for it. Allow me.", "button": "Show me" },
+    "monday": {
+      "text": "Welcome back. I closed the office for four days to save on heating. The pipes froze, but the shareholders are warm.",
+      "button": "Good morning, {manager}"
+    },
+    "drive": {
+      "text": "Here are 1,000 more files. You did 50 on Wednesday, so I have promised the client all of them.",
+      "button": "All of them?"
+    },
+    "autoexec": {
+      "text": "This is AutoExec 2000. It does your work without asking for lunch. We paid for it with the fire exits.",
+      "button": "How does it work?"
+    },
+    "hole": ["The script is almost finished. One block is missing, because the developer asked to be paid. Read its name, then choose the block."],
+    "wrongBlock": ["Zero files processed. Nothing was damaged and nothing was done. We call that a board meeting. Try another block."],
+    "save": ["Now save the script. I once lost a whole village to an unsaved document."],
+    "run": ["Now run it on this folder. If it works, it is my idea. If it fails, it is your handwriting."],
+    "running": ["Look at that. No coffee, no complaints, no children to collect at five. Every square that turns gray is a finished file."],
+    "works": {
+      "text": "It works. It has no family, no weekend and no opinion. Please do not take this personally.",
+      "button": "I will try"
+    },
+    "fee": {
+      "text": "There is a software usage fee of {fee}. The software is mine, and so is the fee. You're welcome.",
+      "button": "Thank you, {manager}"
+    },
+    "farewell": {
+      "text": "Other scripts are for sale, and they are broken too. Buy them, repair them, and I will take the credit.",
+      "button": "Back to work"
+    },
+    "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
   },
   "messages": {
@@ -238,6 +427,25 @@
           "We considered a bonus. It was a moving moment. We have prepared a report instead."
         ],
         "button": "Open my report"
+      },
+      "monday": {
+        "subject": "Your new files",
+        "headline": "Your assignment for this week: {count} files.",
+        "body": [
+          "They are on drive D:, sorted by department. The departments were not told.",
+          "AutoExec 2000 is now on your desktop. Process files by hand, buy a script with what you earn, repair it, and run it on a folder. You can keep working while it works. I insist.",
+          "Scripts crash from time to time. The file they drop is then yours, as is the blame."
+        ],
+        "button": "Back to work"
+      },
+      "delighted": {
+        "subject": "Congratulations again",
+        "headline": "You and your scripts have processed {count} files. Management is delighted with the scripts.",
+        "body": [
+          "The client asked how many people worked on this. I said two hundred, and I sent the invoice.",
+          "You may hear that machines will replace you. This is unfair. Machines are expensive."
+        ],
+        "button": "Open my report"
       }
     }
   },
@@ -249,7 +457,13 @@
     "earned": "Money earned",
     "earnedValue": "${money}",
     "remaining": "{count} files remaining",
-    "ending": "This is the end of the prototype. The rest of the files, and the automation budget, are planned for a future version.",
+    "byHand": "Files processed by hand",
+    "byScripts": "Files processed by scripts",
+    "fees": "Software usage fees",
+    "next": [
+      { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" }
+    ],
+    "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
     "startOver": "Start over"
   },
@@ -554,6 +768,32 @@
         "staff_birthdays": {"sheet": "Birthdays", "items": ["Chocolate", "Lemon", "Carrot", "None", "Chocolate", "Fruit", "Lemon", "Chocolate", "None"], "columns": [["ID", "{row}"], ["Name", "{person}"], ["Department", "{department}"], ["Next Party", "{date}"], ["Cake", "{item}"]]}
       }
     },
+    "disks": [
+      [
+        "D:\\IT\\LOGS",
+        "D:\\IT\\PASSWORDS",
+        "D:\\HR\\COMPLAINTS",
+        "D:\\ACCOUNTING\\INVOICES",
+        "D:\\SALES\\BROCHURES",
+        "D:\\HR\\CONTRACTS",
+        "D:\\ACCOUNTING\\EXPENSES",
+        "D:\\MANAGEMENT\\MEMOS",
+        "D:\\HR\\PARTIES",
+        "D:\\IT\\MANUALS",
+        "D:\\SALES\\CLIENTS",
+        "D:\\ACCOUNTING\\PAYROLL",
+        "D:\\MANAGEMENT\\YACHT",
+        "D:\\SALES\\FORECASTS",
+        "D:\\MANAGEMENT\\SPEECHES",
+        "D:\\HR\\HOLIDAYS",
+        "D:\\ACCOUNTING\\TAXES",
+        "D:\\SALES\\PROMISES",
+        "D:\\MANAGEMENT\\MEETINGS",
+        "D:\\IT\\BACKUP"
+      ]
+    ],
+    "pictureSize": "640 x 480",
+    "wrongPictureSizes": ["64 x 48", "480 x 640", "6400 x 4800", "1 x 1", "640 x 0", "19 x 99"],
     "extraPictures": {
       "thumb": "A very large thumb, in front of something.",
       "clock": "The office clock.",
@@ -581,7 +821,9 @@
           "JPG": "Part of the image data is damaged.",
           "DOC": "Part of the document is unreadable."
         }
-      }
+      },
+      "formatting": { "result": "Broken formatting.", "detail": "One paragraph of this document uses several fonts at once." },
+      "metadata": { "result": "Wrong picture size in metadata.", "detail": "The size written in the file is not the size of the picture." }
     },
     "feedback": {
       "right": {
@@ -593,7 +835,9 @@
         "none": "This file had no problem and could be validated. It still counts.",
         "twoDigitYear": "The two-digit years needed correcting. It still counts.",
         "damaged": "This file was damaged and needed correcting. It still counts.",
-        "duplicate": "This was an unneeded copy and could be deleted. It still counts."
+        "duplicate": "This was an unneeded copy and could be deleted. It still counts.",
+        "formatting": "The fonts of this document needed correcting. It still counts.",
+        "metadata": "The picture size in the metadata needed correcting. It still counts."
       }
     }
   }

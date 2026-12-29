@@ -11,6 +11,7 @@
 .guide-bubble .left { left: 0; rotate: -45deg; }
 .guide-bubble .right { left: 100%; rotate: 135deg; }
 .guide-bubble .top { top: 0; rotate: 45deg; }
+.guide-bubble .bottom { top: 100%; rotate: 225deg; }
 
 .guide-ring { position: absolute; border: 3px solid #ffe000; outline: 1px solid #000; box-shadow: inset 0 0 0 1px #000; animation: guide-ring 0.5s step-end 3; }
 @keyframes guide-ring { 0% { opacity: 0; } 50% { opacity: 1; } }

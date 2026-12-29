@@ -1,7 +1,7 @@
 // Captures du build, et échec si la console signale une erreur : npm run build && npm run shots
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
-import { preview } from "vite";
+import { createServer, preview } from "vite";
 
 const SIZES = [[1920, 1080], [1366, 768], [1280, 720]];
 const server = await preview({ preview: { port: 4173, strictPort: false } });
@@ -10,6 +10,10 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
   ignoreDefaultArgs: ["--hide-scrollbars"],
 });
+// Les règles du jeu, pour savoir quel fichier a quel problème.
+const rules = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "error" });
+const { fileAt } = await rules.ssrLoadModule("/src/game/index.ts");
+await rules.close();
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
 // Une page par taille, chacune avec son propre stockage, toutes en même temps.
@@ -22,6 +26,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
   const start = () => page.locator(".boot").click();
   const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  const play = async () => {
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
   if ((await page.locator("#root > *").count()) === 0) errors.push(`page vide en ${width} x ${height}`);
   await shot("boot");
@@ -186,6 +191,107 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".mail .push").click();
   await page.locator(".report").waitFor();
   await shot("report");
+  // Le lundi : l'ordinateur redémarre avec un disque D: et AutoExec 2000. Processeur rapide, pour ne pas attendre.
+  await press("Come back on Monday");
+  await page.locator(".boot").waitFor();
+  await shot("boot-monday");
+  const change = async (edit) => {
+    const { version, state } = await save();
+    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    await page.reload({ waitUntil: "networkidle" });
+    await start();
+  };
+  await change(() => ({ upgrades: ["ram", "inspector", "mouse", "cpu1", "cpu2"] }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".guide-buttons button").first().waitFor();
+  await page.waitForTimeout(100);
+  await shot("disk-monday");
+  await page.keyboard.press("Enter");
+  await guided("drive", "tree");
+  await page.locator(".explorer-list .explorer-row").nth(1).dblclick();
+  if (!(await page.locator(".explorer-status").innerText()).includes("AutoExec")) errors.push("le tutoriel laisse ouvrir un fichier avant le premier script");
+  await page.locator(".guide-buttons button").first().focus();
+  await page.keyboard.press("Enter");
+  await page.locator(".active .autoexec").waitFor();
+  await page.waitForTimeout(100);
+  await shot("autoexec-intro");
+  await checkFits("AutoExec 2000");
+  await page.locator(".guide-buttons button").first().focus();
+  await page.keyboard.press("Enter");
+  await guided("hole", "blocks");
+  const block = (name) => page.locator(".repair-blocks").getByRole("button", { name, exact: true });
+  await block("VALIDATE").click();
+  await guided("save", "save");
+  await page.keyboard.press("s");
+  await guided("run", "run");
+  await page.keyboard.press("r");
+  await page.waitForTimeout(1200);
+  await shot("autoexec-running-wrong");
+  await page.locator(".log", { hasText: "Error: 0 files" }).waitFor({ timeout: 20000 });
+  await guided("wrong-block", "blocks");
+  if ((await block("VALIDATE").getAttribute("aria-disabled")) !== "true") errors.push("le bloc faux n'est pas grisé");
+  await block("CORRECT").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("s");
+  await page.keyboard.press("r");
+  await page.waitForTimeout(1700);
+  await shot("autoexec-running");
+  await page.locator(".log", { hasText: "Finished:" }).waitFor({ timeout: 20000 });
+  for (const step of ["works", "fee", "farewell"]) {
+    await page.locator(".guide-buttons button").first().waitFor();
+    await page.waitForTimeout(100);
+    await shot(`autoexec-${step}`);
+    await page.keyboard.press("Enter");
+  }
+  if (await bubble.count()) errors.push("le responsable ne part pas d'AutoExec 2000");
+  // Un script s'achète, se répare à trois trous et se lance sur un autre dossier.
+  await change(() => ({ money: 5000 }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "DUPLICATE" }).click();
+  await shot("autoexec-offer");
+  await page.keyboard.press("b");
+  for (const name of ["DIFFERENT", "ORIGINAL", "DELETE"]) await block(name).click();
+  await shot("autoexec-three-blocks");
+  await page.keyboard.press("f");
+  await page.locator(".folders").waitFor();
+  await shot("autoexec-folders");
+  await page.locator(".folders button", { hasText: "YACHT" }).click();
+  await page.locator(".autoexec-list button", { hasText: "Subfolder" }).click();
+  await page.keyboard.press("b");
+  // Des fichiers plantés : leur liste mène à File Inspector.
+  const crashed = [60, 175, 400];
+  await change((state) => ({ crashed, done: state.done.filter((id) => !crashed.includes(id)), processed: state.processed - state.done.filter((id) => crashed.includes(id)).length, byScripts: state.byScripts - state.done.filter((id) => crashed.includes(id)).length }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec").press("c");
+  await shot("autoexec-crashed");
+  await page.locator(".crashed button").first().click();
+  await page.locator(".active .inspector-found").waitFor();
+  if ((await save()).state.fileId !== 60) errors.push("la liste des fichiers plantés n'ouvre pas le bon fichier");
+  await shot("disk-inspector");
+  await page.locator(".inspector-actions .suggested").click();
+  if ((await save()).state.fileId !== 175) errors.push("le fichier planté suivant ne s'ouvre pas");
+  // Les nouveaux problèmes de l'aperçu, sur un vrai fichier de chaque sorte.
+  for (const problem of ["formatting", "metadata"]) {
+    const { seed } = (await save()).state;
+    let id = 51;
+    while (fileAt(seed, id).problem !== problem) id++;
+    await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id, crashed: [] }));
+    await page.locator("#icon-inspector").dblclick();
+    await page.locator(".inspector-found").waitFor();
+    await shot(`problem-${problem}`);
+  }
+  // Le dernier fichier du disque.
+  await change((state) => {
+    const done = Array.from({ length: 999 }, (_, index) => index + 51);
+    return { folder: "D:", phase: "waiting", analysisLeftMs: 0, fileId: null, done, processed: 1049, byScripts: 800, fees: 230, earned: 3400, right: 190, runs: [], crashed: [], lastDecision: { ...state.lastDecision, fileId: 51 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("disk-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("disk-report");
+  if (!(await page.locator(".report").innerText()).includes("998,950")) errors.push("le bilan du disque ne dit pas 998,950 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");
@@ -194,6 +300,12 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await press("Skip training");
   if (await bubble.count()) errors.push("« Skip training » ne passe pas le tutoriel");
   if ((await save()).state.processed !== 0) errors.push("la partie n'est pas repartie de zéro");
+  };
+  // Une étape bloquée : la capture montre où, et les autres tailles continuent.
+  await play().catch(async (error) => {
+    errors.push(`${width} x ${height} : ${error.message}\n${error.stack.match(/shots\.mjs:\d+/)}`);
+    await shot("failure");
+  });
   await page.close();
 }));
 await browser.close();

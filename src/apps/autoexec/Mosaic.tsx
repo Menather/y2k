@@ -1,0 +1,53 @@
+import { memo, useMemo } from "react";
+import { doneSet, fileAt, filesUnder, type Extension } from "../../game";
+import { autoexecText as t, fill } from "../../text";
+import { treemap } from "./treemap";
+
+const TYPES: Extension[] = ["TXT", "XLS", "DOC", "JPG"];
+// Proportions de la zone ; la mosaïque s'étire ensuite avec la fenêtre.
+const WIDTH = 200;
+const HEIGHT = 100;
+
+interface Props {
+  seed: number;
+  folder: string;
+  done: readonly number[];
+  crashed: readonly number[];
+  /** Fichiers en cours, séparés par des espaces : un texte ne change que quand ils changent. */
+  current: string;
+}
+
+/** Les fichiers d'un dossier, une case chacun, colorée selon son type puis grise une fois traitée. */
+export const Mosaic = memo(function Mosaic({ seed, folder, done, crashed, current }: Props) {
+  const tiles = useMemo(() => {
+    const files = filesUnder(folder).map((id) => fileAt(seed, id));
+    // La racine carrée garde les gros fichiers plus gros, sans rendre les petits invisibles.
+    return treemap(files.map(({ id, sizeKb }) => ({ id, weight: Math.sqrt(sizeKb) })), WIDTH, HEIGHT);
+  }, [seed, folder]);
+  const processed = doneSet(done);
+  const running = current.split(" ").map(Number);
+  return (
+    <div className="mosaic">
+      <div className="mosaic-tiles sunken" role="img" aria-label={fill(t.map, { folder })}>
+        <div>
+          {tiles.map(({ id, x, y, width, height }) => {
+            const file = fileAt(seed, id);
+            return (
+              <i
+                key={id}
+                title={file.name}
+                className={`${processed.has(id) ? "gray" : crashed.includes(id) ? "crash" : file.extension}${running.includes(id) ? " current" : ""}`}
+                style={{ left: `${(x / WIDTH) * 100}%`, top: `${(y / HEIGHT) * 100}%`, width: `${(width / WIDTH) * 100}%`, height: `${(height / HEIGHT) * 100}%` }}
+              />
+            );
+          })}
+        </div>
+      </div>
+      <p className="mosaic-legend" aria-hidden="true">
+        {TYPES.map((type) => <span key={type}><i className={type} />{type}</span>)}
+        <span><i className="crash" />{t.crashed}</span>
+        <span><i className="gray" />{t.processed}</span>
+      </p>
+    </div>
+  );
+});

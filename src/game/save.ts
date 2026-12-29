@@ -1,9 +1,10 @@
-import { balance } from "./balance";
-import { climb, findFolder, folderOf } from "./folders";
-import { analysisMs, GUIDES, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
+import { holesOf, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { balance, type ScriptId } from "./balance";
+import { climb, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
+import { analysisMs, byHand, GUIDES, isFileOf, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -32,10 +33,19 @@ export function loadGame(): GameState {
 function upgrade(version: unknown, state: Record<string, unknown>): unknown {
   switch (version) {
     case SAVE_VERSION: return state;
-    case 2: return withGuide(state);
-    case 1: return withGuide(fromVersion1(state));
+    case 3: return withDisk(state);
+    case 2: return withDisk(withGuide(state));
+    case 1: return withDisk(withGuide(fromVersion1(state)));
     default: return null;
   }
+}
+
+/** Jusqu'à la 0.8.0, les 50 fichiers étaient tout le jeu : une démo finie peut continuer sur le premier disque. */
+function withDisk(state: Record<string, unknown> | null) {
+  if (!state || !Array.isArray(state.upgrades)) return null;
+  const { upgrades, money } = state;
+  const spent = balance.upgrades.reduce((sum, { id, cost }) => sum + (upgrades.includes(id) ? cost : 0), 0);
+  return { ...state, disk: 0, earned: (money as number) + spent, fees: 0, byScripts: 0, crashed: [], scripts: {}, runs: [], log: [] };
 }
 
 /** Jusqu'à la 0.6.0, pas de tutoriel : une partie déjà commencée s'en passe. */
@@ -82,40 +92,101 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, phase, processed, done, fileId, folder, right, money, upgrades, analysisLeftMs, playedMs, lastDecision, readMail, guide } = value;
+  const { seed, disk, phase, processed, done, fileId, folder, right, money, earned, fees, byScripts, crashed, upgrades, analysisLeftMs, playedMs, lastDecision, readMail, guide, scripts, runs, log } = value;
+  if (!isCount(disk) || !hasDisk(disk)) return false;
+  const isFileId = (id: unknown): id is number => typeof id === "number" && isFileOf(disk, id);
   return (
     isCount(seed, 2 ** 32 - 1) &&
     PHASES.includes(phase) &&
-    isCount(processed, balance.demoFiles) &&
-    (phase === "finished") === (processed === balance.demoFiles) &&
     Array.isArray(done) &&
-    done.length === processed &&
-    new Set(done).size === processed &&
+    processed === firstFileOf(disk) - 1 + done.length &&
+    (phase === "finished") === (done.length === filesIn(disk)) &&
+    new Set(done).size === done.length &&
     done.every(isFileId) &&
     (phase === "analyzing" || phase === "deciding" ? isFileId(fileId) && !done.includes(fileId) : fileId === null) &&
     typeof folder === "string" &&
-    findFolder(folder) !== undefined &&
-    isCount(right, processed) &&
+    foldersOf(disk).includes(findFolder(folder)!) &&
     isCount(money) &&
+    isCount(earned) &&
+    isCount(fees) &&
     Array.isArray(upgrades) &&
     new Set(upgrades).size === upgrades.length &&
-    upgrades.every((id) => balance.upgrades.some((upgrade) => upgrade.id === id)) &&
+    upgrades.every((id) => [...balance.upgrades, ...(disk > 0 ? balance.autoexec.upgrades : [])].some((upgrade) => upgrade.id === id)) &&
+    isRecord(scripts) &&
+    Object.entries(scripts).every(([id, script]) => disk > 0 && isScriptId(id) && isScript(id, script)) &&
+    isCount(byScripts, done.length) &&
+    Array.isArray(crashed) &&
+    crashed.every(isFileId) &&
+    isCount(right, byHand(value as unknown as GameState)) &&
+    Array.isArray(runs) &&
+    runs.every((run) => isRun(run, value as unknown as GameState) && isFileId(run.fileId)) &&
+    Array.isArray(log) &&
+    log.every((entry) => isLogEntry(entry) && (!("fileId" in entry) || isFileId(entry.fileId))) &&
     isDuration(playedMs) &&
     isDuration(analysisLeftMs) &&
     analysisLeftMs <= analysisMs(value as unknown as GameState) &&
     (phase === "analyzing") === (analysisLeftMs > 0) &&
-    (processed === 0 ? lastDecision === null : isDecision(lastDecision, done.at(-1))) &&
+    (byHand(value as unknown as GameState) === 0 ? lastDecision === null : isDecision(lastDecision, done)) &&
     (readMail === null || MAILS.some((mail) => mail === readMail)) &&
-    (guide === null || GUIDES.some((candidate) => candidate === guide))
+    (guide === null || (GUIDES[disk === 0 ? "tutorial" : "autoexec"] as readonly unknown[]).includes(guide))
   );
 }
 
-const isFileId = (value: unknown): value is number => isCount(value, balance.demoFiles) && value > 0;
+const isScriptId = (value: unknown): value is ScriptId => balance.autoexec.scripts.some(({ id }) => id === value);
 
-function isDecision(value: unknown, lastId: number | undefined): value is Decision {
+function isScript(id: ScriptId, value: unknown): value is ScriptState {
+  if (!isRecord(value)) return false;
+  const { blocks, refused, saved, files } = value;
+  const isBlock = (block: unknown) => isCount(block, 2);
+  return (
+    Array.isArray(blocks) &&
+    blocks.length === holesOf(id) &&
+    blocks.every((block) => block === null || isBlock(block)) &&
+    Array.isArray(refused) &&
+    refused.length === holesOf(id) &&
+    // Le bon bloc n'est jamais refusé : le script reste toujours réparable.
+    refused.every((list) => Array.isArray(list) && list.every((block) => isBlock(block) && block !== 0)) &&
+    typeof saved === "boolean" &&
+    (!saved || !blocks.includes(null)) &&
+    isCount(files) &&
+    (files === 0 || (saved && blocks.every((block) => block === 0)))
+  );
+}
+
+function isRun(value: unknown, state: GameState): value is Run {
+  if (!isRecord(value)) return false;
+  const { script, folder, leftMs, visited, files, earned } = value;
+  return (
+    isScriptId(script) &&
+    state.scripts[script]?.saved === true &&
+    typeof folder === "string" &&
+    findFolder(folder) !== undefined &&
+    isDuration(leftMs) &&
+    leftMs <= scriptMs(state) &&
+    isCount(visited, filesIn(state.disk)) &&
+    isCount(files, visited) &&
+    isCount(earned)
+  );
+}
+
+function isLogEntry(value: unknown): value is LogEntry {
+  if (!isRecord(value) || !isScriptId(value.script)) return false;
+  switch (value.kind) {
+    case "ok": return isCount(value.fileId) && isCount(value.reward);
+    case "crashed":
+    case "skipped": return isCount(value.fileId);
+    case "finished":
+    case "stopped": return isCount(value.files) && isCount(value.earned) && isCount(value.fee);
+    case "error":
+    case "nothing": return true;
+    default: return false;
+  }
+}
+
+function isDecision(value: unknown, done: readonly number[]): value is Decision {
   return (
     isRecord(value) &&
-    value.fileId === lastId &&
+    done.includes(value.fileId as number) &&
     balance.actionBlock.some((action) => action === value.action) &&
     typeof value.right === "boolean" &&
     isCount(value.reward)

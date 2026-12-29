@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import {
-  advance, answerGuide, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, folders, guideStep, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, skipGuide, suggestedAction, summary,
+  advance, answerGuide, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, foldersOf, guideStep, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, skipGuide, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../src/game";
 
 /** Ouvre le fichier suivant, ou le premier à traiter ailleurs si le dossier est fini, et finit l'analyse. */
 const ready = (state: GameState): GameState => {
-  const left = folders.flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
+  const left = foldersOf(0).flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
   const open = state.phase === "waiting" ? openFile(state, nextFile(state) ?? left) : state;
   return advance(open, balance.analysisMs);
 };

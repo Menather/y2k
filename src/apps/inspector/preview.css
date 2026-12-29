@@ -34,6 +34,16 @@
 
 .preview-picture { display: grid; place-items: center; background-color: var(--shadow); }
 .preview-picture svg { height: 164px; }
+.preview-picture:has(.preview-metadata) { grid-template-columns: 1fr auto; padding-right: 14px; }
+.preview-metadata { width: 164px; margin: 0; padding: 8px 10px; background: #ffffe1; border: 1px solid #000; }
+.preview-metadata dd { margin: 0 0 6px; padding: 0 4px; font-weight: bold; }
+.preview-metadata dd:last-child { margin: 0; }
+
+/* Un paragraphe dont chaque mot change de police. */
+.preview .font-0 { font: bold 19px "Courier New", "Liberation Mono", monospace; }
+.preview .font-1 { font: italic 14px Arial, "Liberation Sans", sans-serif; }
+.preview .font-2 { font: 21px "Times New Roman", "Liberation Serif", serif; }
+.preview .font-3 { font: bold 13px Arial, "Liberation Sans", sans-serif; text-decoration: underline; }
 
 /* Barre de défilement d'époque. Firefox garde la sienne, aux mêmes couleurs. */
 .preview-body::-webkit-scrollbar { width: 17px; }

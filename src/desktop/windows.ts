@@ -7,6 +7,12 @@ export interface WindowState {
   x: number;
   y: number;
   width: number;
+  /** Mesurée à l'écran quand la fenêtre se place. */
+  height: number;
+  /** `false` : elle vient de s'ouvrir et attend sa place. */
+  placed: boolean;
+  /** Une boîte de message se met au centre, par-dessus tout. */
+  dialog: boolean;
   z: number;
   minimized: boolean;
   maximized: boolean;
@@ -25,7 +31,9 @@ export interface DesktopState {
 }
 
 export type DesktopAction =
-  | { type: "open"; id: string; width: number }
+  | { type: "open"; id: string; width: number; dialog?: boolean }
+  /** Donne sa place à chaque fenêtre qui l'attend, une fois les hauteurs connues. */
+  | { type: "place"; heights: Record<string, number> }
   | { type: "focus"; id: string }
   | { type: "deactivate" }
   | { type: "close"; id: string }
@@ -39,7 +47,11 @@ const GRIP = 96; // largeur de barre de titre toujours attrapable
 const BUTTONS = 80; // à gauche, les boutons de la fenêtre occupent le bout visible
 const TITLE = 29;
 const CASCADE = 29;
-// Départ de la cascade. En 1280 x 720, File Inspector tient en entier même ouvert en deuxième.
+// Un programme s'ouvre à côté des autres, avec un petit écart et un décalage irrégulier, jamais bien aligné.
+const GAP = 6;
+const SHIFTS = [40, 33, 47, 36, 43];
+const ICONS = 134; // colonne des icônes, à laisser visible si possible
+const ICONS_WEIGHT = 1.5;
 const top = (area: Area): number => Math.max(24, area.height * 0.16 - 84);
 
 export function initialState(area: Area): DesktopState {
@@ -54,9 +66,51 @@ export function clamp(x: number, y: number, width: number, area: Area): { x: num
   };
 }
 
-/** Place numéro `step` de la cascade. */
+/** Place numéro `step` de la cascade, pour les boîtes de message. */
 function cascade(step: number, width: number, area: Area): { x: number; y: number } {
   return clamp((area.width - width) / 2 + step * CASCADE, top(area) + step * CASCADE, width, area);
+}
+
+interface Box { x: number; y: number; width: number; height: number }
+const overlap = (a: Box, b: Box): number =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+/** La place d'un programme : à côté d'une fenêtre visible, là où il en cache le moins. */
+function beside({ width, height }: WindowState, others: WindowState[], step: number, area: Area): { x: number; y: number } {
+  const inside = (x: number, y: number): Box => ({
+    x: Math.round(Math.max(0, Math.min(x, area.width - width))),
+    y: Math.round(Math.max(0, Math.min(y, area.height - height))),
+    width,
+    height,
+  });
+  // Le premier laisse à sa droite la place d'un voisin.
+  if (others.length === 0) return inside(Math.max(ICONS, (area.width - 2 * width - GAP) / 2), top(area));
+  const shift = SHIFTS[step % SHIFTS.length];
+  const spots = [...others].sort((a, b) => b.z - a.z).flatMap((w) => [
+    inside(w.x + w.width + GAP, w.y + shift),
+    inside(w.x + shift / 2, w.y + w.height + GAP),
+    inside(w.x - width - GAP, w.y + shift),
+    inside(w.x + shift / 2, w.y - height - GAP),
+    inside(ICONS + shift, area.height - height - shift),
+  ]);
+  const icons: Box = { x: 0, y: 0, width: ICONS, height: area.height };
+  const hidden = spots.map((spot) => others.reduce((sum, w) => sum + overlap(spot, w), ICONS_WEIGHT * overlap(spot, icons)));
+  const { x, y } = spots[hidden.indexOf(Math.min(...hidden))];
+  return { x, y };
+}
+
+function place(state: DesktopState, heights: Record<string, number>): DesktopState {
+  // Une fenêtre réduite n'a pas de hauteur à l'écran : elle garde la dernière connue.
+  let windows = state.windows.map((w) => ({ ...w, height: heights[w.id] || w.height }));
+  windows.forEach(({ id }, step) => {
+    const w = windows[step];
+    if (w.placed) return;
+    const others = windows.filter((other) => other.placed && !other.dialog && !other.minimized && !other.maximized);
+    const spot = w.dialog ? cascade(step, w.width, state.area) : beside(w, others, step, state.area);
+    windows = windows.map((other) => (other.id === id ? { ...other, ...spot, placed: true } : other));
+  });
+  return { ...state, windows };
 }
 
 function update(state: DesktopState, id: string, change: Partial<WindowState>): DesktopState {
@@ -87,17 +141,14 @@ export function reduce(state: DesktopState, action: DesktopAction): DesktopState
     return { ...state, area, windows: state.windows.map((w) => ({ ...w, ...clamp(w.x, w.y, w.width, area) })) };
   }
   if (action.type === "arrange") {
-    return { ...state, windows: state.windows.map((w, step) => ({ ...w, ...cascade(step, w.width, state.area), maximized: false })) };
+    return { ...state, windows: state.windows.map((w) => ({ ...w, maximized: false, placed: false })) };
   }
+  if (action.type === "place") return state.windows.every((w) => w.placed) ? state : place(state, action.heights);
   const current = state.windows.find((w) => w.id === action.id);
   if (action.type === "open") {
     if (current) return activate(state, action.id);
-    const { width } = action;
-    // Première place libre de la cascade, pour ne jamais recouvrir exactement une autre fenêtre.
-    let step = 0;
-    while (state.windows.some((w) => w.y === Math.round(top(state.area) + step * CASCADE))) step++;
-    const place = cascade(step, width, state.area);
-    const opened = { id: action.id, ...place, width, z: 0, minimized: false, maximized: false };
+    const { id, width, dialog = false } = action;
+    const opened = { id, x: 0, y: 0, width, height: 0, placed: false, dialog, z: 0, minimized: false, maximized: false };
     return activate({ ...state, windows: [...state.windows, opened] }, action.id);
   }
   if (!current) return state;

@@ -1,8 +1,14 @@
 import { expect, test } from "vitest";
-import { type DesktopAction, initialState, reduce } from "./windows";
+import { type Area, type DesktopAction, initialState, reduce } from "./windows";
 
 const area = { width: 1280, height: 690 };
-const run = (...actions: DesktopAction[]) => actions.reduce(reduce, initialState(area));
+// Comme à l'écran, chaque fenêtre se place dès qu'elle est mesurée. Ici, toutes font 300 de haut.
+const runIn = (space: Area, ...actions: DesktopAction[]) =>
+  actions.reduce((state, action) => {
+    const next = reduce(state, action);
+    return reduce(next, { type: "place", heights: Object.fromEntries(next.windows.map((w) => [w.id, 300])) });
+  }, initialState(space));
+const run = (...actions: DesktopAction[]) => runIn(area, ...actions);
 const open = (id: string): DesktopAction => ({ type: "open", id, width: 400 });
 
 test("ouvrir deux fois la même application ne crée qu'une fenêtre", () => {
@@ -49,4 +55,28 @@ test("remettre les fenêtres en place les ramène à leur départ, sans changer 
   expect(state.windows.map(({ x, y, maximized }) => ({ x, y, maximized }))).toEqual(
     start.windows.map(({ x, y, maximized }) => ({ x, y, maximized })),
   );
+});
+
+test("un programme s'ouvre à côté des autres, légèrement décalé, sans les cacher", () => {
+  const windows = runIn({ width: 2200, height: 1000 }, open("a"), open("b"), open("c"), open("d")).windows;
+  for (const [index, a] of windows.entries()) {
+    expect(a.x + a.width).toBeLessThanOrEqual(2200);
+    expect(a.y + a.height).toBeLessThanOrEqual(1000);
+    for (const b of windows.slice(index + 1)) {
+      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      expect(apart, `${a.id} et ${b.id}`).toBe(true);
+      expect(a.x === b.x || a.y === b.y, `${a.id} et ${b.id} alignées`).toBe(false);
+    }
+  }
+});
+
+test("sur un petit écran, une fenêtre reste entière à l'écran, et une boîte de message au centre", () => {
+  const wide = (id: string): DesktopAction => ({ type: "open", id, width: 900 });
+  for (const w of run(wide("a"), wide("b"), wide("c")).windows) {
+    expect(w.x).toBeGreaterThanOrEqual(0);
+    expect(w.x + w.width).toBeLessThanOrEqual(area.width);
+    expect(w.y + w.height).toBeLessThanOrEqual(area.height);
+  }
+  const box = run(wide("a"), { ...open("box"), dialog: true } as DesktopAction).windows[1]!;
+  expect(Math.abs(box.x + box.width / 2 - area.width / 2)).toBeLessThan(60);
 });
