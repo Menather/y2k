@@ -6,6 +6,7 @@ export const desktopText = text.desktop;
 export const explorerText = text.explorer;
 export const guideText = text.guide;
 export const inspectorText = text.inspector;
+export const loginText = text.login;
 export const messagesText = text.messages;
 export const reportText = text.report;
 export const settingsText = text.settings;

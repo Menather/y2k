@@ -743,6 +743,17 @@
     "feedback": "Tell us what you think",
     "startOver": "Start over"
   },
+  "login": {
+    "title": "Welcome to MillenniOS 99",
+    "message": "Please log in to start working.",
+    "user": "User name:",
+    "userValue": "Employee",
+    "password": "Password:",
+    "passwordValue": "********",
+    "detail": "Your password has been typed for you. Everyone has the same one.",
+    "login": "Login",
+    "settings": "Settings"
+  },
   "settings": {
     "windows": "Windows",
     "windowsDetail": "Bring every open window back to its original place.",

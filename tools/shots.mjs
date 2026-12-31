@@ -26,6 +26,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   const shot = (name) => page.screenshot({ path: `build/shots/${width}x${height}-${name}.png` });
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
   const start = () => page.locator(".boot").click();
+  const logIn = () => page.getByRole("button", { name: "Login", exact: true }).click();
   const press = (name) => page.getByRole("button", { name, exact: true }).click();
   const play = async () => {
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
@@ -58,6 +59,24 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     if (hidden) errors.push(`tutoriel, ${name} : la bulle cache ${target} en ${width} x ${height}`);
     await shot(`guide-${name}`);
   };
+  // La connexion, au clavier : les réglages, recommencer, annuler, puis entrer.
+  await page.keyboard.press("Enter");
+  await page.locator(".login-buttons").waitFor();
+  await shot("login");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.locator(".settings").waitFor();
+  await shot("login-settings");
+  await page.keyboard.press("Enter");
+  await page.locator(".message-box").waitFor();
+  await shot("login-start-over");
+  await page.keyboard.press("Enter");
+  await page.locator(".settings").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".login-buttons").waitFor();
+  if (!(await page.locator(".login-buttons button").nth(1).evaluate((button) => button === document.activeElement))) errors.push("connexion : le clavier ne revient pas sur Settings");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
   await page.locator(".guide-buttons button").first().waitFor();
   await page.waitForTimeout(100);
   await shot("guide-welcome");
@@ -97,6 +116,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   const status = await page.locator(".inspector-status").innerText();
   await page.reload({ waitUntil: "networkidle" });
   await start();
+  await logIn();
   await page.locator(".active .explorer").waitFor();
   if (await bubble.count()) errors.push("le tutoriel recommence après un rafraîchissement");
   await page.locator("#icon-inspector").dblclick();
@@ -153,6 +173,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await press("Mute sounds");
   await page.reload({ waitUntil: "networkidle" });
   await start();
+  await logIn();
   await press("Unmute sounds");
   // Pour voir les messages sans jouer 50 fichiers, on avance la partie sauvegardée.
   const jump = async (processed, changes = {}) => {
@@ -164,6 +185,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
+    await logIn();
   };
   const processOne = async () => {
     await openFromExplorer();
@@ -201,6 +223,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: { ...state, ...edit(state) } }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
+    await logIn();
   };
   await change(() => ({ upgrades: ["ram", "inspector", "mouse", ...balance.autoexec.upgrades.filter(({ faster }) => faster).map(({ id }) => id)] }));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -571,6 +594,18 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await press("Skip training");
   if (await bubble.count()) errors.push("« Skip training » ne passe pas le tutoriel");
   if ((await save()).state.processed !== 0) errors.push("la partie n'est pas repartie de zéro");
+  // Recommencer depuis l'écran de connexion : rien ne s'efface avant la confirmation, puis la connexion se redemande.
+  const saved = () => page.evaluate(() => localStorage.getItem("y2k.save"));
+  await page.reload({ waitUntil: "networkidle" });
+  await start();
+  await press("Settings");
+  await press("Start over...");
+  if (!(await saved())) errors.push("connexion : la partie s'efface avant la confirmation");
+  await press("Start over");
+  await start();
+  if (await saved()) errors.push("connexion : la partie n'est pas effacée");
+  await logIn();
+  await page.locator(".guide-buttons button").first().waitFor();
   };
   // Une étape bloquée : la capture montre où, et les autres tailles continuent.
   await play().catch(async (error) => {

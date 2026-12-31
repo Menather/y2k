@@ -5,8 +5,8 @@ export interface ContentProps {
   close: () => void;
   /** Ouvre une application, ou la ramène devant. */
   open: (id: string) => void;
-  /** Remet chaque fenêtre à sa place de départ. */
-  arrange: () => void;
+  /** Remet chaque fenêtre à sa place de départ. Absent avant le bureau, à l'écran de connexion. */
+  arrange?: () => void;
 }
 
 /** Ce qu'une application donne au bureau. Le bureau ne sait rien d'autre d'elle. */
