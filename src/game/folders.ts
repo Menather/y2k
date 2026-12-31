@@ -81,11 +81,25 @@ const under = new Map(
 );
 
 // La liste des fichiers traités est relue à chaque image : son ensemble se calcule une fois par liste.
-const sets = new WeakMap<readonly number[], ReadonlySet<number>>();
+const sets = new WeakMap<readonly number[], Set<number>>();
 export function doneSet(done: readonly number[]): ReadonlySet<number> {
   let set = sets.get(done);
   if (!set) sets.set(done, (set = new Set(done)));
   return set;
+}
+
+/**
+ * La liste avec un fichier de plus. L'ensemble de l'ancienne passe à la nouvelle : le refaire à chaque fichier
+ * coûterait des milliers d'ajouts. L'ancienne liste, si elle est relue, refait le sien.
+ */
+export function addDone(done: readonly number[], id: number): readonly number[] {
+  const next = [...done, id];
+  const set = sets.get(done);
+  if (set) {
+    sets.delete(done);
+    sets.set(next, set.add(id));
+  }
+  return next;
 }
 
 /** Nombre de fichiers à traiter dans un dossier et tout ce qu'il contient. */

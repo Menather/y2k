@@ -19,13 +19,17 @@ export type Preview =
   | { kind: "sheet"; sheet: string; header: string[]; rows: Line[][] }
   | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null }
   | { kind: "archive"; files: PackedFile[]; metadata: Metadata }
-  | { kind: "program"; rows: ByteRow[]; signer: Piece; until: Piece };
+  | { kind: "program"; rows: ByteRow[]; signer: Piece; until: Piece }
+  | { kind: "library"; files: NeededFile[]; missing: number };
 
 /** Ce qui est écrit dans une photo (sa taille) ou une archive (son nombre de fichiers), et la vraie valeur. */
 export interface Metadata { written: string; real: string }
 
 /** Une ligne du contenu d'une archive. */
 export interface PackedFile { name: string; sizeKb: number; date: string }
+
+/** Un fichier dont une bibliothèque a besoin, présent ou non sur le disque. */
+export interface NeededFile { name: string; version: string; found: boolean }
 
 /** Une ligne d'un programme : ses octets, et les mêmes en lettres quand ils en sont. */
 export interface ByteRow { bytes: string; letters: string }
@@ -39,6 +43,7 @@ const SHEET_ROWS = 9;
 const FIRST_ID = 1001;
 const PACKED_FILES: [number, number] = [4, 7];
 const PACKED_KB: [number, number] = [2, 900];
+const MISSING_FILES: [number, number] = [1, 2];
 const ROW_BYTES = 12;
 const CODE_BYTES: [number, number] = [3, 9];
 const EXPIRED_YEARS: [number, number] = [1994, 1998];
@@ -54,7 +59,7 @@ const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, u
 export function filePreview(seed: number, file: GameFile): Preview {
   const { subject, extension, problem } = file;
   const random = randomFrom(seed, DRAW_CONTENT, file.sourceId);
-  const damage = ["damaged", "formatting", "metadata", "header"].includes(problem) ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
+  const damage = ["damaged", "formatting", "metadata", "header", "dependency"].includes(problem) ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
   const write = writer(random, problem === "twoDigitYear");
 
   switch (extension) {
@@ -117,6 +122,12 @@ export function filePreview(seed: number, file: GameFile): Preview {
         signer: problem === "untrusted" ? { text: pick(random, unknownSigners), bad: true } : { text: text.messages.company, bad: false },
         until: { text: dateIn(random, years), bad: problem === "expired" },
       };
+    }
+    case "DLL": {
+      const names = shuffle(random, modelOf(files.DLL, subject)).slice(0, intBetween(random, PACKED_FILES));
+      const missing = damage ? shuffle(damage, names).slice(0, intBetween(damage, MISSING_FILES)) : [];
+      const needed = names.map((name) => ({ name, version: write("{1-9}.{10-99}").map((piece) => piece.text).join(""), found: !missing.includes(name) }));
+      return { kind: "library", files: needed, missing: missing.length };
     }
   }
 }

@@ -62,4 +62,12 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Dix-huit améliorations de scripts, durée simulée de 21 minutes
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 8 : le disque G:
+
+- [x] Passage de F: à G:, 10 000 fichiers dans 50 dossiers
+- [x] DLL : fichiers nécessaires dans l'aperçu, script à acheter et à réparer, qui valide ou corrige
+- [x] Dix-neuf améliorations de scripts, durée simulée de 25 minutes
+- [x] Sept améliorations de la paie à la main, pour acheter jusqu'à la fin du disque
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

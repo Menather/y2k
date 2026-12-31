@@ -4,6 +4,7 @@ import {
   guideStep, heldByGuide, loadGame, newGame, nextScript, nextManual, nextUpgrade, nextFile, openFile, openFolder, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript, stopSearch,
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
+import { holesOf } from "../src/game/autoexec";
 import { SAVE_KEY } from "../src/game/save";
 import { play, PLAYERS } from "./autoplayer";
 
@@ -329,6 +330,55 @@ test("après E:, le script des EXE valide, corrige ou supprime", () => {
   saveGame(end);
   expect(loadGame()).toEqual(end);
   balance.disks[2].crashShare = crashShares[2];
+});
+
+test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent ensemble", () => {
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 4);
+  const done = foldersOf(3).flatMap(({ files }) => files);
+  const repaired = { saved: true, files: 1 };
+  const finished: GameState = {
+    ...rich, disk: 3, phase: "finished", done, processed: 8550, byScripts: 5000, folder: "F:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(before(balance.autoexec.scripts).map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { ...repaired, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+  };
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: 4, processed: 8550, done: [], money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "handover", folder: "G:\\SYSTEM\\LIBRARIES" });
+  expect(currentMail(start)).toBe("libraries");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "dll" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  saveGame(start);
+  expect(loadGame()).toEqual(start);
+
+  // Dans File Inspector, une bonne décision paie de plus en plus. Une mauvaise, toujours 1 $.
+  const analyzed = advance(openFile({ ...skipGuide(start), money: 99_999 }), 99_999);
+  const file = currentFile(analyzed)!;
+  const [first, second] = [buy(analyzed, "overtime"), buy(buy(analyzed, "overtime"), "gloves")];
+  expect(decide(analyzed, file.correctAction).lastDecision!.reward).toBe(file.reward);
+  expect(decide(first, file.correctAction).lastDecision!.reward).toBe(file.reward * 2);
+  expect(decide(second, file.correctAction).money).toBe(second.money + file.reward * 4);
+  expect(decide(second, file.correctAction === "delete" ? "validate" : "delete").lastDecision!.reward).toBe(1);
+  expect(nextManual(second)).toBe("apron");
+  expect(nextManual(start)).toBe("overtime");
+
+  balance.disks[3].crashShare = 0;
+  expect(nextScript(start)).toBe("dll");
+  const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "dll"), "cpu5");
+  expect(nextUpgrade(bought)).toBeUndefined();
+  const end = finish(runScript(fill(bought, "dll", 0, 0, 0), "dll", "G:\\SYSTEM"));
+  const files = end.done.map((id) => fileAt(1999, id));
+  expect(files.length).toBeGreaterThan(100);
+  expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["DLL"]));
+  expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "dependency"]));
+  const folders = ["CLIENTS", "INSURANCE", "FACTORY", "PRINTING", "ENERGY", "MUSEUM"].map((name) => `G:\\${name}`);
+  const running = folders.reduce((state, folder) => runScript(state, "dll", folder), end);
+  expect(running.runs).toHaveLength(5);
+  saveGame(running);
+  expect(loadGame()).toEqual(running);
+  balance.disks[3].crashShare = crashShares[3];
 });
 
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {

@@ -1,12 +1,12 @@
 {
   "name": "y2k",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit && vitest run",
-    "simulate": "vitest run --reporter=verbose --silent=false tests/simulation.test.ts tests/disks.test.ts",
+    "simulate": "vitest run --reporter=verbose --silent=false tests/simulation.test.ts tests/disks-",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "shots": "node tools/shots.mjs"

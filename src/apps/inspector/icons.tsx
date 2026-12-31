@@ -125,4 +125,46 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#ffe860" d="M16 4h2v2h-2z" />
     </>
   ),
+  overtime: (
+    <>
+      <path fill="#000" d="M6 1h8v1h2v2h2v2h1v8h-1v2h-2v2h-2v1H6v-1H4v-2H2v-2H1V6h1V4h2V2h2z" />
+      <path fill="#fff" d="M6 3h8v1h2v2h1v8h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z" /><path fill="#000" d="M9 5h2v5h4v2H9z" /><path fill="#d00000" d="M9 3h2v1H9zM9 16h2v1H9z" />
+    </>
+  ),
+  gloves: (
+    <>
+      <path fill="#000" d="M5 1h3v1h1V1h3v2h3v5h1V7h3v4h-1v2h-2v2h-1v4H5v-4H4v-2H3V4h2z" />
+      <path fill="#fff" d="M6 2h1v6h2V2h2v6h1V4h2v6h2V8h2v2h-1v2h-2v2h-1v1H6v-2H5v-2H4V5h1v3h1z" /><path fill="#c0c0c0" d="M6 16h8v2H6z" />
+    </>
+  ),
+  apron: (
+    <>
+      <path fill="#000" d="M6 1h2v3h4V1h2v6h4v2h-1v10H3V9H2V7h4z" />
+      <path fill="#905010" d="M7 5h6v3h3v10H4V8h3z" /><path fill="#d89040" d="M7 5h6v1H7zM6 11h8v1H6z" /><path fill="#603008" d="M6 12h8v4H6z" />
+    </>
+  ),
+  ribbon: (
+    <>
+      <path fill="#000" d="M3 1h5v2h1v1h2V3h1V1h5v2h1v3h-1v1h2v12H1V7h2V6H2V3h1z" />
+      <path fill="#d02020" d="M4 2h3v2h2v2H4V5H3V4h1zM13 2h3v2h1v1h-1v1h-5V4h2z" /><path fill="#f0e8c0" d="M2 8h16v10H2z" /><path fill="#d02020" d="M9 7h2v11H9zM2 12h16v2H2z" />
+    </>
+  ),
+  certificate: (
+    <>
+      <path fill="#000" d="M1 2h18v13h-3v4h-2v-1h-2v1h-2v-4H1z" /><path fill="#fff8d8" d="M2 3h16v11H2z" />
+      <path fill="#806020" d="M5 5h10v1H5zM4 8h7v1H4zM4 10h5v1H4z" /><path fill="#ffc000" d="M11 9h4v4h-4z" /><path fill="#d02020" d="M12 10h2v2h-2zM11 14h1v3h-1zM14 14h1v3h-1z" />
+    </>
+  ),
+  violinist: (
+    <>
+      <path fill="#000" d="M9 0h3v7h2v1h1v3h-1v1h1v1h1v4h-1v1h-2v2H8v-2H6v-1H5v-4h1v-1h1v-1H6V8h1V7h2z" />
+      <path fill="#c06818" d="M8 8h5v3h-1v2h2v4h-2v1H9v-1H7v-4h2v-2H8z" /><path fill="#201000" d="M10 1h1v13h-1z" /><path fill="#f0c080" d="M8 14h1v2H8zM12 14h1v2h-1z" /><path fill="#603008" d="M2 3h1v14H2z" /><path fill="#fff" d="M3 4h1v12H3z" />
+    </>
+  ),
+  limited: (
+    <>
+      <path fill="#000" d="M2 5h12l5 5-5 6H2z" /><path fill="#ffd040" d="M3 6h10l4 4-4 5H3z" /><path fill="#fff" d="M13 9h2v2h-2z" />
+      <path fill="#a00000" d="M5 8h1v5H5zM7 8h1v5H7zM4 9h5v1H4zM4 11h5v1H4zM11 8h1v5h-1zM10 9h1v1h-1z" />
+    </>
+  ),
 };

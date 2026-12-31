@@ -1,16 +1,21 @@
-import { expect, test } from "vitest";
+// Les quatre fichiers disks-*.test.ts s'en servent : un par joueur, pour que les parties se jouent en même temps.
+import { expect } from "vitest";
 import { balance } from "../src/game";
-import { minutes, play, playDisk, PLAYERS, spread } from "./autoplayer";
+import { minutes, play, playDisk, PLAYERS, spread, type Player } from "./autoplayer";
 
 const GAMES = 6;
 const DISKS = [
   { name: "D:", processed: 1000, remaining: 998_950 },
   { name: "E:", processed: 2500, remaining: 996_450 },
   { name: "F:", processed: 5000, remaining: 991_450 },
+  { name: "G:", processed: 10_000, remaining: 981_450 },
 ];
 const shop = [...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
-test.each(PLAYERS)("joueur $name : chaque disque se finit, avec presque tous ses achats", (player) => {
+export const TIMEOUT_MS = 90_000;
+
+/** Chaque disque se finit, avec presque tous ses achats. */
+export function playEveryDisk(player: Player): void {
   let ends = Array.from({ length: GAMES }, (_, seed) => play(seed, player).end);
   for (const [index, { name, processed, remaining }] of DISKS.entries()) {
     // Une partie sur deux économise pour le script avant toute amélioration.
@@ -35,9 +40,10 @@ test.each(PLAYERS)("joueur $name : chaque disque se finit, avec presque tous ses
       expect(offers.filter(({ id }) => game.bought[id] === undefined).length).toBeLessThanOrEqual(1);
     }
   }
-}, 30_000);
+}
 
-test("les disques se finissent aussi sans aucune amélioration", () => {
+/** Les disques se finissent aussi sans aucune amélioration. */
+export function playWithoutUpgrades(): void {
   let { end } = play(3, PLAYERS[1]);
   for (const { name, processed } of DISKS) {
     const game = playDisk(end, PLAYERS[1], { withUpgrades: false });
@@ -45,4 +51,4 @@ test("les disques se finissent aussi sans aucune amélioration", () => {
     expect(game.processed).toBe(processed);
     end = game.end;
   }
-}, 30_000);
+}

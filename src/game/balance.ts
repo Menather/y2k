@@ -2,18 +2,21 @@ import data from "../../data/balance.json";
 
 export type FileAction = "validate" | "correct" | "delete";
 export type Extension = keyof typeof data.families;
-export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header" | "expired" | "untrusted";
+export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header" | "expired" | "untrusted" | "dependency";
 /** Les améliorations du travail à la main, dans File Inspector, puis celles des scripts, dans AutoExec 2000. */
 export type InspectorUpgradeId = "ram" | "inspector" | "mouse" | ManualUpgradeId;
-export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter";
+export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter"
+  | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
   | "vacuum" | "generator" | "cpu3"
   | "stripes" | "reading" | "cables" | "sky" | "fourthScript" | "stamp" | "poster" | "rounding" | "summary" | "dust" | "shoehorn" | "pen"
-  | "tailwind" | "spaces" | "bouncer" | "motor" | "staples" | "cpu4";
+  | "tailwind" | "spaces" | "bouncer" | "motor" | "staples" | "cpu4"
+  | "wax" | "telegram" | "downhill" | "thumbnails" | "libraryCard" | "flash" | "decimals" | "window" | "shredder" | "strap" | "elastic"
+  | "librarian" | "wristband" | "signer" | "fifthScript" | "smallFont" | "glue" | "carpool" | "cpu5";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
-export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe";
+export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
 export type Disk = number;
 
@@ -41,6 +44,8 @@ export interface Upgrade<Id extends UpgradeId = UpgradeId> {
   extension?: Extension;
   /** Gain de vitesse de même sorte, pour l'analyse d'un fichier ouvert à la main. */
   analysisFaster?: number;
+  /** Part de paie en plus pour une bonne décision à la main, qui se multiplie avec les autres. */
+  handPay?: number;
   /** Un lancement couvre aussi les sous-dossiers. */
   subfolders?: boolean;
   /** Nombre de scripts en même temps. */

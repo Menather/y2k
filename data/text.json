@@ -18,7 +18,7 @@
     "close": "Close",
     "ok": "OK",
     "boot": "MillenniOS — Making the future compatible.",
-    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999"],
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -115,7 +115,7 @@
     "explorer": "Open &Explorer",
     "report": "Open &report",
     "type": "Type",
-    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive", "EXE": "EXE program" },
+    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive", "EXE": "EXE program", "DLL": "DLL library" },
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
@@ -133,7 +133,13 @@
       "counted": "Files in the archive",
       "program": "(contents)",
       "signer": "Signed by",
-      "until": "Valid until"
+      "until": "Valid until",
+      "library": "(needed files)",
+      "needed": { "name": "Needed file", "version": "Version", "status": "Status" },
+      "found": "Found",
+      "notFound": "Not found",
+      "neededCount": "Files needed",
+      "missingCount": "Files missing"
     },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
@@ -148,7 +154,8 @@
       "metadata": "Write the real size of the picture in its metadata.",
       "header": "Write the real number of files in the header.",
       "expired": "Renew the signature. The program will not notice.",
-      "untrusted": "Delete it. Do not run it first, even if it promises a game."
+      "untrusted": "Delete it. Do not run it first, even if it promises a game.",
+      "dependency": "Restore the missing files. A library alone is only a shelf."
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
@@ -177,7 +184,14 @@
         "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
         "coffee": { "name": "Stronger coffee", "effect": "Files opened by hand are analyzed {percent}% faster. Sleep is sold separately." },
         "monitor": { "name": "Larger monitor", "effect": "Files opened by hand are analyzed {percent}% faster. The problems are larger too." },
-        "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." }
+        "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." },
+        "overtime": { "name": "Overtime pay", "effect": "Files processed by hand pay {percent}% more. You were already doing it for free." },
+        "gloves": { "name": "White gloves", "effect": "Files processed by hand pay {percent}% more. The client believes this is craftsmanship." },
+        "apron": { "name": "Leather apron", "effect": "Files processed by hand pay {percent}% more. You now look like someone who repairs things." },
+        "ribbon": { "name": "Gift ribbon", "effect": "Files processed by hand pay {percent}% more. Each file now leaves with a small bow." },
+        "certificate": { "name": "Certificate", "effect": "Files processed by hand pay {percent}% more. It proves that a human was involved. We did not say how." },
+        "violinist": { "name": "Violinist", "effect": "Files processed by hand pay {percent}% more. He plays while you work. The client pays for him twice." },
+        "limited": { "name": "Limited edition", "effect": "Files processed by hand pay {percent}% more. Each file is numbered. There are only a million of them." }
       }
     }
   },
@@ -313,7 +327,26 @@
       "bouncer": { "name": "Bouncer", "effect": "Scripts process EXE files {percent}% faster. Unknown programs no longer get to explain themselves." },
       "motor": { "name": "Elevator motor", "effect": "Scripts run {percent}% faster. It was not doing much since we took its generator." },
       "staples": { "name": "Staple remover", "effect": "Scripts process DOC files {percent}% faster. Some documents had been closed since 1987." },
-      "cpu4": { "name": "Next Friday's processor", "effect": "Scripts run {percent}% faster. The previous one became obsolete, as promised." }
+      "cpu4": { "name": "Next Friday's processor", "effect": "Scripts run {percent}% faster. The previous one became obsolete, as promised." },
+      "wax": { "name": "Floor wax", "effect": "Scripts run {percent}% faster. The files slide to their folders. Please hold the handrail." },
+      "telegram": { "name": "Telegram style", "effect": "Scripts process TXT files {percent}% faster. Every sentence is shorter STOP." },
+      "downhill": { "name": "Downhill desk", "effect": "Scripts run {percent}% faster. We raised one side of your desk. The files now roll by themselves." },
+      "thumbnails": { "name": "Thumbnails", "effect": "Scripts process JPG files {percent}% faster. They look at a small picture of the picture." },
+      "libraryCard": { "name": "Library card", "effect": "Scripts process DLL files {percent}% faster. Late fees will be taken from your salary." },
+      "flash": { "name": "Flash bulb", "effect": "Scripts process JPG files {percent}% faster. The pictures are startled, and they hurry." },
+      "decimals": { "name": "Decimal remover", "effect": "Scripts process XLS files {percent}% faster. Everything after the point went to the shareholders." },
+      "window": { "name": "Open window", "effect": "Scripts run {percent}% faster. The computer is no longer too hot. You may be a little cold." },
+      "shredder": { "name": "Shredder", "effect": "Scripts process DOC files {percent}% faster. There is a little less to read every day." },
+      "strap": { "name": "Suitcase strap", "effect": "Scripts process ZIP files {percent}% faster. The files have stopped trying to get out." },
+      "elastic": { "name": "Elastic band", "effect": "Scripts process ZIP files {percent}% faster. We no longer waste time on knots." },
+      "librarian": { "name": "Silent librarian", "effect": "Scripts process DLL files {percent}% faster. She raises one finger, and the files hurry." },
+      "wristband": { "name": "VIP wristband", "effect": "Scripts process EXE files {percent}% faster. Programs we know no longer stand in line." },
+      "signer": { "name": "Signature machine", "effect": "Scripts process EXE files {percent}% faster. It signs anything. Management has ordered three." },
+      "fifthScript": { "name": "Fifth script license", "effect": "Five scripts can run at the same time. They have elected a leader. It is not you." },
+      "smallFont": { "name": "Smaller font", "effect": "Scripts process TXT files {percent}% faster. The words are the same, but there is less of them." },
+      "glue": { "name": "Stronger glue", "effect": "Scripts process DLL files {percent}% faster. Libraries now stay where we put them. So does the librarian." },
+      "carpool": { "name": "Carpool lane", "effect": "Scripts run {percent}% faster. There are five of them now. They are entitled to it." },
+      "cpu5": { "name": "Processor from the future", "effect": "Scripts run {percent}% faster. It was made in January 2000. We did not ask how." }
     },
     "scripts": {
       "txt": {
@@ -389,6 +422,16 @@
           ["TRUSTED LIST", "PHONE LIST", "GUEST LIST"],
           ["EXPIRED", "VALID", "HANDWRITTEN"],
           ["DELETE", "VALIDATE", "CORRECT"]
+        ]
+      },
+      "dll": {
+        "name": "DLL_DEP_CHECK_v1.0",
+        "effect": "Checks the files that libraries need. Validates the complete ones and restores what is missing.",
+        "lines": ["FOR EACH FILE *.DLL", "  SET MISSING TO 0", "  READ LIST OF NEEDED FILES", "  FOR EACH NEEDED FILE", "    SEARCH DRIVE", "    IF NEEDED FILE IS [1]", "      THEN ADD 1 TO MISSING", "    END IF", "  NEXT NEEDED FILE", "  IF MISSING = [2]", "    THEN VALIDATE FILE", "  ELSE", "    RESTORE NEEDED FILES", "    [3] FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["NOT FOUND", "FOUND", "ON HOLIDAY"],
+          ["0", "1", "1999"],
+          ["CORRECT", "VALIDATE", "DELETE"]
         ]
       }
     }
@@ -473,6 +516,14 @@
     "exe": {
       "text": "Programs. EXE files, all signed. If the signature has expired, correct it. If you do not know who signed, delete it. I never sign anything myself. My lawyers call it my best quality.",
       "button": "Where do I sign?"
+    },
+    "handover": {
+      "text": "Drive G: has 10,000 files. The client wanted to send half of them first. I explained that hope is not a delivery method.",
+      "button": "All at once, then"
+    },
+    "dll": {
+      "text": "Many are DLL files. Each one needs other files to work. If one is missing, correct it. If they are all there, validate. I am the same: I need other people to work, and I never learned their names.",
+      "button": "I will count them"
     },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
@@ -568,6 +619,25 @@
           "I have told the board that you are irreplaceable. They asked for a quote to replace you. It was only a question."
         ],
         "button": "Open my report"
+      },
+      "libraries": {
+        "subject": "Drive G:",
+        "headline": "Your next assignment: {count} files.",
+        "body": [
+          "Many of them are DLL files. A DLL does nothing alone. It is a library that helps other programs, and it needs other files to do so.",
+          "File Inspector checks that every needed file is on the drive. If one is missing, press Correct and it will be restored. If they are all there, validate, and enjoy the moment.",
+          "I have never understood what these files do. This is also true of most departments, and it has never stopped me from selling them."
+        ],
+        "button": "Back to work"
+      },
+      "speechless": {
+        "subject": "Congratulations, by habit",
+        "headline": "Drive G: is clean: {count} files. Management is speechless, which saves time.",
+        "body": [
+          "The client has not found a single mistake. They have hired a consultant to find one. I own the consultant.",
+          "You now do the work of forty people. I have therefore let go of forty people. They asked me to thank you, in their own words, which I will not repeat."
+        ],
+        "button": "Open my report"
       }
     }
   },
@@ -585,7 +655,8 @@
     "next": [
       { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" },
       { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" },
-      { "text": "Drive E: has left the building, and so has the elevator. The next drive arrives on Monday, December 13. Enjoy your weekend. It has been deducted.", "button": "Come back on Monday" }
+      { "text": "Drive E: has left the building, and so has the elevator. The next drive arrives on Monday, December 13. Enjoy your weekend. It has been deducted.", "button": "Come back on Monday" },
+      { "text": "Drive F: has been returned to the client, with an invoice for the box. The next drive arrives on Thursday, December 16. Please rest. You are cheaper when you rest.", "button": "Come back on Thursday" }
     ],
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
@@ -926,6 +997,24 @@
         "meeting_simulator": ["Let us go around the table.", "Minutes lost: {60-240}", "Decision postponed.", "Next meeting: about this meeting"],
         "y2k_test": ["Setting year to 2000...", "Nothing happened.", "Nothing happened, twice.", "Test passed. Tester has left."],
         "singing_reindeer": ["Now playing: carol {2-24}", "Volume cannot be changed.", "Volume cannot be changed.", "Uninstall in January."]
+      },
+      "DLL": {
+        "shared_excuses": ["traffic.dll", "sick_cat.dll", "sick_cat_again.dll", "broken_alarm.dll", "fog.dll", "grandmother_4.dll", "dentist.dll", "daylight_saving.dll", "no_excuse.dll"],
+        "beep_library": ["beep.dll", "long_beep.dll", "sad_beep.dll", "boop.dll", "silence.dll", "apology_beep.dll", "beep_in_french.dll", "volume_max.dll", "neighbors.dll"],
+        "window_frames": ["glass.dll", "more_glass.dll", "curtains.dll", "fresh_air.dll", "view_of_wall.dll", "handle_left.dll", "handle_right.dll", "fly.dll", "putty.dll"],
+        "button_shadows": ["light.dll", "dark.dll", "very_dark.dll", "sun_position.dll", "moon_position.dll", "lamp.dll", "gray.dll", "other_gray.dll", "dramatic_gray.dll"],
+        "progress_bars": ["ten_percent.dll", "almost_done.dll", "still_almost_done.dll", "going_back.dll", "patience.dll", "blue_blocks.dll", "last_block.dll", "false_hope.dll", "done_maybe.dll"],
+        "date_and_time": ["monday.dll", "second_monday.dll", "lunch.dll", "long_lunch.dll", "nineteen.dll", "ninety_nine.dll", "what_comes_next.dll", "leap_year.dll", "clock_hands.dll"],
+        "print_later": ["paper.dll", "paper_a4.dll", "paper_other.dll", "ink.dll", "ink_invoice.dll", "hope.dll", "tray_2.dll", "there_is_no_tray_2.dll", "queue.dll"],
+        "error_messages": ["error.dll", "error_error.dll", "unknown_error.dll", "known_error.dll", "your_fault.dll", "ok_button.dll", "blame.dll", "number_generator.dll", "sorry.dll"],
+        "mouse_support": ["cheese.dll", "left_paw.dll", "right_paw.dll", "tail.dll", "wheel.dll", "cat_detector.dll", "mat.dll", "crumbs.dll", "tiny_ladder.dll"],
+        "spell_checker": ["alphabet.dll", "alfabet.dll", "commas.dll", "too_many_commas.dll", "silent_letters.dll", "dictionary_a_to_f.dll", "rest_of_dictionary.dll", "red_pencil.dll", "shame.dll"],
+        "salary_functions": ["zero.dll", "minus.dll", "minus_again.dll", "coffee_deduction.dll", "chair_rental.dll", "air_fee.dll", "round_down.dll", "thank_you_note.dll", "yacht_fund.dll"],
+        "network_cables": ["cable.dll", "longer_cable.dll", "knot.dll", "second_knot.dll", "adapter.dll", "adapter_for_adapter.dll", "tape.dll", "someone_tripped.dll", "dial_tone.dll"],
+        "random_numbers": ["seven.dll", "seven_again.dll", "dice.dll", "lucky_dice.dll", "coin.dll", "edge_of_coin.dll", "guess.dll", "better_guess.dll", "forty_two_ish.dll"],
+        "memory_manager": ["remember.dll", "forget.dll", "knot_in_tissue.dll", "where_are_my_keys.dll", "sticky_note.dll", "second_sticky_note.dll", "what_was_it.dll", "nostalgia.dll", "elephant.dll"],
+        "legal_notices": ["small_print.dll", "smaller_print.dll", "magnifier.dll", "not_our_fault.dll", "i_agree.dll", "i_agree_too.dll", "page_2_of_900.dll", "signature_here.dll", "and_here.dll"],
+        "do_not_remove": ["nobody_knows.dll", "we_tried_once.dll", "smoke.dll", "fire_brigade.dll", "held_by_this.dll", "holds_that.dll", "old_gum.dll", "important_maybe.dll", "author_retired.dll"]
       }
     },
     "disks": [
@@ -1024,6 +1113,58 @@
         "F:\\RESEARCH\\ACCIDENTS",
         "F:\\TRAVEL\\LOST_LUGGAGE",
         "F:\\TRAINING\\TEAM_BUILDING"
+      ],
+      [
+        "G:\\SYSTEM\\LIBRARIES",
+        "G:\\CLIENTS\\NAMES",
+        "G:\\INSURANCE\\CLAIMS",
+        "G:\\FACTORY\\MACHINES",
+        "G:\\PRINTING\\FLYERS",
+        "G:\\SYSTEM\\SHARED",
+        "G:\\ENERGY\\METERS",
+        "G:\\INTERNET\\HOMEPAGE",
+        "G:\\MUSEUM\\CATALOG",
+        "G:\\INVENTIONS\\PATENTS",
+        "G:\\CLIENTS\\DEBTS",
+        "G:\\SYSTEM\\DRIVERS",
+        "G:\\INSURANCE\\FIRES",
+        "G:\\FACTORY\\ROBOTS",
+        "G:\\PRINTING\\INK_LEVELS",
+        "G:\\INTERNET\\GUESTBOOK",
+        "G:\\ENERGY\\CANDLES",
+        "G:\\MUSEUM\\GIFT_SHOP",
+        "G:\\SYSTEM\\BORROWED",
+        "G:\\INVENTIONS\\FAILED",
+        "G:\\GARAGE\\COMPANY_CARS",
+        "G:\\INSURANCE\\SMALLER_PRINT",
+        "G:\\FACTORY\\SPARE_PARTS",
+        "G:\\INTERNET\\BANNERS",
+        "G:\\PRINTING\\PAPER_JAMS",
+        "G:\\ENERGY\\POWER_CUTS",
+        "G:\\MUSEUM\\STORAGE",
+        "G:\\INVENTIONS\\BLUEPRINTS",
+        "G:\\TELEVISION\\REPEATS",
+        "G:\\CLIENTS\\FAREWELLS",
+        "G:\\INSURANCE\\FLOODS",
+        "G:\\FACTORY\\SAFETY",
+        "G:\\INTERNET\\PLUGINS",
+        "G:\\PRINTING\\FONTS",
+        "G:\\ENERGY\\BILLS",
+        "G:\\MUSEUM\\FORGERIES",
+        "G:\\INVENTIONS\\THE_WHEEL_2",
+        "G:\\GARAGE\\ENGINES",
+        "G:\\CLIENTS\\FORMER",
+        "G:\\GARAGE\\PARKING_TICKETS",
+        "G:\\TELEVISION\\LATE_SHOW",
+        "G:\\TELEVISION\\CHANNELS",
+        "G:\\ENERGY\\HAMSTERS",
+        "G:\\MUSEUM\\GUARDS_ASLEEP",
+        "G:\\INVENTIONS\\EXPLOSIONS",
+        "G:\\INTERNET\\UNDER_CONSTRUCTION",
+        "G:\\TELEVISION\\REMOTE_CONTROLS",
+        "G:\\INSURANCE\\UNINSURED",
+        "G:\\FACTORY\\CLOSED",
+        "G:\\GARAGE\\SPARE_WHEELS"
       ]
     ],
     "pictureSize": "640 x 480",
@@ -1062,7 +1203,8 @@
       "metadata": { "result": "Wrong picture size in metadata.", "detail": "The size written in the file is not the size of the picture." },
       "header": { "result": "Wrong file count in header.", "detail": "The header does not give the real number of files in the archive." },
       "expired": { "result": "Signature expired.", "detail": "This program comes from us, but its signature is no longer valid." },
-      "untrusted": { "result": "Unknown signature.", "detail": "Whoever signed this program is not on the trusted list." }
+      "untrusted": { "result": "Unknown signature.", "detail": "Whoever signed this program is not on the trusted list." },
+      "dependency": { "result": "Needed file not found.", "detail": "This library needs other files, and at least one of them is not on the drive." }
     },
     "feedback": {
       "right": {
@@ -1080,7 +1222,8 @@
         "metadata": "The picture size in the metadata needed correcting. It still counts.",
         "header": "The header of this archive needed correcting. It still counts.",
         "expired": "The signature of this program needed correcting. It still counts.",
-        "untrusted": "This program came from a stranger and could be deleted. It still counts."
+        "untrusted": "This program came from a stranger and could be deleted. It still counts.",
+        "dependency": "This library had missing files and needed correcting. It still counts."
       }
     }
   }
