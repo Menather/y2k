@@ -18,7 +18,7 @@
     "close": "Close",
     "ok": "OK",
     "boot": "MillenniOS — Making the future compatible.",
-    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999"],
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -115,7 +115,7 @@
     "explorer": "Open &Explorer",
     "report": "Open &report",
     "type": "Type",
-    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive" },
+    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive", "EXE": "EXE program" },
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
@@ -130,10 +130,14 @@
       "archive": "(contents)",
       "packed": { "name": "Name", "size": "Size", "date": "Date" },
       "header": "Count in the header",
-      "counted": "Files in the archive"
+      "counted": "Files in the archive",
+      "program": "(contents)",
+      "signer": "Signed by",
+      "until": "Valid until"
     },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
+    "searching": "Folder finished. Searching for another one...",
     "recommended": "Recommended action: {action}.",
     "tip": "Tip:",
     "tips": {
@@ -142,7 +146,9 @@
       "duplicate": "Keep the original. One is usually enough.",
       "formatting": "Put the text back in one font. Any font will do, except that one.",
       "metadata": "Write the real size of the picture in its metadata.",
-      "header": "Write the real number of files in the header."
+      "header": "Write the real number of files in the header.",
+      "expired": "Renew the signature. The program will not notice.",
+      "untrusted": "Delete it. Do not run it first, even if it promises a game."
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
@@ -163,7 +169,15 @@
       "items": {
         "ram": { "name": "Memory module", "effect": "Analysis takes {after} s instead of {before} s." },
         "inspector": { "name": "File Inspector 1.1", "effect": "Highlights the recommended action." },
-        "mouse": { "name": "Wheel mouse", "effect": "Opens the next file in the same folder." }
+        "mouse": { "name": "Wheel mouse", "effect": "Opens the next file in the same folder." },
+        "retriever": { "name": "File retriever", "effect": "Finds a file in another folder when yours is finished. Takes {after} s. Good boy." },
+        "biscuits": { "name": "Dog biscuits", "effect": "The file retriever takes {after} s instead of {before} s. Do not eat them. He counts." },
+        "scooter": { "name": "Company scooter", "effect": "The file retriever takes {after} s instead of {before} s. He has no license." },
+        "glasses": { "name": "Reading glasses", "effect": "Files opened by hand are analyzed {percent}% faster. Useful when a script crashes." },
+        "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
+        "coffee": { "name": "Stronger coffee", "effect": "Files opened by hand are analyzed {percent}% faster. Sleep is sold separately." },
+        "monitor": { "name": "Larger monitor", "effect": "Files opened by hand are analyzed {percent}% faster. The problems are larger too." },
+        "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." }
       }
     }
   },
@@ -261,32 +275,45 @@
     "upgrades": {
       "turbo": { "name": "Turbo button", "effect": "Scripts run {percent}% faster. It was on the front of the computer all along." },
       "fastTxt": { "name": "Text accelerator", "effect": "Scripts process TXT files {percent}% faster. They skip the vowels." },
-      "glasses": { "name": "Reading glasses", "effect": "Files opened by hand are analyzed {percent}% faster. Useful when a script crashes." },
       "cpu1": { "name": "Faster processor", "effect": "Scripts run {percent}% faster. The old processor is now a paperweight." },
       "fastJpg": { "name": "Color reducer", "effect": "Scripts process JPG files {percent}% faster. Sixteen colors were enough." },
       "subfolders": { "name": "Subfolder license", "effect": "A script can run on a whole department, with every folder inside it." },
       "fastXls": { "name": "Pocket calculator", "effect": "Scripts process XLS files {percent}% faster. It is solar. Please leave the light on." },
       "fan": { "name": "Bigger fan", "effect": "Scripts run {percent}% faster. Conversations near the computer are no longer possible." },
       "fastDoc": { "name": "Font diet", "effect": "Scripts process DOC files {percent}% faster. There is only one font now." },
-      "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
       "secondScript": { "name": "Second script license", "effect": "Two scripts can run at the same time. Neither will ask about the other's salary." },
       "cpu2": { "name": "Even faster processor", "effect": "Scripts run {percent}% faster. The previous processor feels nothing about this." },
       "cord": { "name": "Extension cord", "effect": "Scripts run {percent}% faster. The good socket was in another department." },
       "alphabet": { "name": "Shorter alphabet", "effect": "Scripts process TXT files {percent}% faster. We removed the Q. Nobody has asked." },
-      "coffee": { "name": "Stronger coffee", "effect": "Files opened by hand are analyzed {percent}% faster. Sleep is sold separately." },
       "fastZip": { "name": "Zipper grease", "effect": "Scripts process ZIP files {percent}% faster. Please do not use it on your trousers." },
       "defrag": { "name": "Disk tidy-up", "effect": "Scripts run {percent}% faster. The files now stand in a straight line." },
       "blackWhite": { "name": "Black and white license", "effect": "Scripts process JPG files {percent}% faster. Sixteen colors were too many after all." },
       "cooling": { "name": "Water cooling", "effect": "Scripts run {percent}% faster. The office fountain is closed until further notice." },
       "abacus": { "name": "Abacus", "effect": "Scripts process XLS files {percent}% faster. It is the only machine here that is ready for the year 2000." },
-      "monitor": { "name": "Larger monitor", "effect": "Files opened by hand are analyzed {percent}% faster. The problems are larger too." },
       "thirdScript": { "name": "Third script license", "effect": "Three scripts can run at the same time. They asked for a meeting room. They will not get one." },
       "margins": { "name": "Margin remover", "effect": "Scripts process DOC files {percent}% faster. We were paying for a lot of empty paper." },
       "overclock": { "name": "Overclocking", "effect": "Scripts run {percent}% faster. The computer now heats the floor. Management has turned off the radiators." },
       "vacuum": { "name": "Vacuum packer", "effect": "Scripts process ZIP files {percent}% faster. There was still some air in them." },
       "generator": { "name": "Backup generator", "effect": "Scripts run {percent}% faster. It was meant for the elevator. Please take the stairs." },
       "cpu3": { "name": "Fastest processor ever", "effect": "Scripts run {percent}% faster. It will be obsolete by Friday." },
-      "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." }
+      "stripes": { "name": "Racing stripes", "effect": "Scripts run {percent}% faster. Stickers were cheaper than a processor." },
+      "reading": { "name": "Speed reading course", "effect": "Scripts process TXT files {percent}% faster. They only remember the last word." },
+      "cables": { "name": "Shorter cables", "effect": "Scripts run {percent}% faster. The files have less far to walk." },
+      "sky": { "name": "Smaller sky", "effect": "Scripts process JPG files {percent}% faster. Most of these pictures were sky." },
+      "fourthScript": { "name": "Fourth script license", "effect": "Four scripts can run at the same time. They have formed a quartet. Management has asked for silence." },
+      "stamp": { "name": "Rubber stamp", "effect": "Scripts process EXE files {percent}% faster. It says TRUSTED. The ink was free." },
+      "poster": { "name": "Motivational poster", "effect": "Scripts run {percent}% faster. It shows a mountain. They have never seen one." },
+      "rounding": { "name": "Round numbers", "effect": "Scripts process XLS files {percent}% faster. Seven is now ten. The accountants are relieved." },
+      "summary": { "name": "Executive summary", "effect": "Scripts process DOC files {percent}% faster. They read the first page only, like the executives." },
+      "dust": { "name": "Dust removal", "effect": "Scripts run {percent}% faster. We found a second keyboard in the first one." },
+      "shoehorn": { "name": "Shoehorn", "effect": "Scripts process ZIP files {percent}% faster. The files go back in without a word." },
+      "pen": { "name": "Fountain pen", "effect": "Scripts process EXE files {percent}% faster. Signatures now dry before they expire." },
+      "tailwind": { "name": "Tailwind", "effect": "Scripts run {percent}% faster. We turned the fan around. It used to blow against the files." },
+      "spaces": { "name": "Space remover", "effect": "Scripts process TXT files {percent}% faster. There was nothing between the words. We checked." },
+      "bouncer": { "name": "Bouncer", "effect": "Scripts process EXE files {percent}% faster. Unknown programs no longer get to explain themselves." },
+      "motor": { "name": "Elevator motor", "effect": "Scripts run {percent}% faster. It was not doing much since we took its generator." },
+      "staples": { "name": "Staple remover", "effect": "Scripts process DOC files {percent}% faster. Some documents had been closed since 1987." },
+      "cpu4": { "name": "Next Friday's processor", "effect": "Scripts run {percent}% faster. The previous one became obsolete, as promised." }
     },
     "scripts": {
       "txt": {
@@ -352,6 +379,16 @@
           ["HEADER", "FOOTNOTE", "PASSWORD"],
           ["VALIDATE", "CORRECT", "DELETE"],
           ["CORRECT", "VALIDATE", "DELETE"]
+        ]
+      },
+      "exe": {
+        "name": "EXE_SIG_SCAN_v1.0",
+        "effect": "Checks the signatures of programs. Validates, renews or deletes.",
+        "lines": ["LOAD TRUSTED LIST", "FOR EACH FILE *.EXE", "  READ SIGNATURE", "  IF SIGNATURE IS IN [1]", "    IF SIGNATURE IS [2]", "      THEN RENEW SIGNATURE", "      CORRECT FILE", "    ELSE", "      VALIDATE FILE", "    END IF", "  ELSE", "    WARN IT DEPARTMENT", "    [3] FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["TRUSTED LIST", "PHONE LIST", "GUEST LIST"],
+          ["EXPIRED", "VALID", "HANDWRITTEN"],
+          ["DELETE", "VALIDATE", "CORRECT"]
         ]
       }
     }
@@ -429,6 +466,14 @@
       "text": "Some of them are ZIP files: many files squeezed into one, like our staff since I rented out two floors. Your scripts cannot repair the broken ones. Use your hands until you can buy the script that does.",
       "button": "I will squeeze in"
     },
+    "shipment": {
+      "text": "Here is drive F:, with 5,000 files. The client asked if we could handle it. I said yes before they told me what it was.",
+      "button": "What is it?"
+    },
+    "exe": {
+      "text": "Programs. EXE files, all signed. If the signature has expired, correct it. If you do not know who signed, delete it. I never sign anything myself. My lawyers call it my best quality.",
+      "button": "Where do I sign?"
+    },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
   },
@@ -504,6 +549,25 @@
           "You will be pleased to hear that you are now our best department. You are also our cheapest. I see no reason to change either."
         ],
         "button": "Open my report"
+      },
+      "programs": {
+        "subject": "Drive F:",
+        "headline": "Your next assignment: {count} files.",
+        "body": [
+          "Many of them are EXE files. These are programs, and programs are signed. Ours are signed by {company}.",
+          "A signature can expire. Correct it, and the program is good for a few more years. A program signed by a stranger must be deleted, even if the stranger seems nice.",
+          "Please do not run any of them. The last person who did is still watching the reindeer."
+        ],
+        "button": "Back to work"
+      },
+      "ecstatic": {
+        "subject": "Congratulations, as usual",
+        "headline": "Drive F: is clean: {count} files. Management would smile, if it were in the budget.",
+        "body": [
+          "The client is amazed. They thought these programs were gone forever. So did we, and we had already invoiced for the funeral.",
+          "I have told the board that you are irreplaceable. They asked for a quote to replace you. It was only a question."
+        ],
+        "button": "Open my report"
       }
     }
   },
@@ -520,7 +584,8 @@
     "fees": "Software usage fees",
     "next": [
       { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" },
-      { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" }
+      { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" },
+      { "text": "Drive E: has left the building, and so has the elevator. The next drive arrives on Monday, December 13. Enjoy your weekend. It has been deducted.", "button": "Come back on Monday" }
     ],
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
@@ -843,6 +908,24 @@
         "office_move": ["boxes.xls", "boxes_of_boxes.xls", "new_address.txt", "old_address_again.txt", "floor_plan.jpg", "floor_plan_without_toilets.jpg", "who_took_the_door.doc", "plant_transport.doc", "elevator_limits.txt"],
         "emergency_plan": ["plan_a.doc", "plan_b.doc", "plan_b_is_plan_a.txt", "phone_tree.xls", "candles_needed.xls", "candles_available.xls", "exit_photo.jpg", "exit_photo_with_wall.jpg", "who_to_blame.xls"],
         "misc_misc": ["misc.txt", "misc_new.txt", "misc_important.doc", "other.xls", "other_misc.xls", "thing.jpg", "same_thing.jpg", "unnamed.txt", "sort_this_later.txt"]
+      },
+      "EXE": {
+        "coffee_timer": ["Coffee is ready.", "Coffee is not ready.", "Who drank the coffee?", "Refill in {2-59} minutes."],
+        "free_screensaver": ["Move the mouse to stop working.", "{100-999} flying staplers", "Your screen is now safe.", "The rest is up to you."],
+        "solitaire_for_managers": ["You win.", "You win again.", "Cheat = always", "Hide window when staff walks in."],
+        "printer_driver": ["Printer not found.", "Printer found, but it is sulking.", "Paper jam on page {2-99}", "Please apologize to the printer."],
+        "calculator_pro": ["2 + 2 = {3-5}", "Divide by zero? Yes / Later", "Pro version: more digits", "Result is a trade secret."],
+        "dial_up_helper": ["Dialing...", "Someone is on the phone.", "Connected at {9-56} kbps", "Please do not breathe near the cable."],
+        "virus_checker": ["No virus found.", "No virus looked for, either.", "Last scan: {date}", "Everything is fine. Probably."],
+        "clock_fixer": ["The time is now correct.", "It was correct before, too.", "Next century: not supported", "Please wait {10-99} years."],
+        "mouse_trainer": ["Lesson {2-40}: the left button", "Well done. Now the other one.", "Do not feed the mouse.", "Diploma sent to printer."],
+        "install_everything": ["Installing everything...", "Installing the rest...", "{100-999} icons added to desktop", "Please buy a larger desktop."],
+        "uninstall_nothing": ["Nothing was removed.", "It took {2-90} minutes.", "Restart to feel a difference.", "Thank you for your trust."],
+        "payroll_tool": ["Raise requested by {department}", "Raise = 0", "Rounding down...", "Bonus module not installed"],
+        "button_maker": ["OK", "Cancel", "Maybe", "{10-99} new buttons, none connected", "Press any button. Not that one."],
+        "meeting_simulator": ["Let us go around the table.", "Minutes lost: {60-240}", "Decision postponed.", "Next meeting: about this meeting"],
+        "y2k_test": ["Setting year to 2000...", "Nothing happened.", "Nothing happened, twice.", "Test passed. Tester has left."],
+        "singing_reindeer": ["Now playing: carol {2-24}", "Volume cannot be changed.", "Volume cannot be changed.", "Uninstall in January."]
       }
     },
     "disks": [
@@ -899,11 +982,54 @@
         "E:\\WAREHOUSE\\RETURNS",
         "E:\\LEGAL\\SECRETS",
         "E:\\SECURITY\\BACKUP"
+      ],
+      [
+        "F:\\SOFTWARE\\INSTALLERS",
+        "F:\\FINANCE\\BUDGETS",
+        "F:\\DOWNLOADS\\FREE",
+        "F:\\SUPPORT\\TICKETS",
+        "F:\\CANTEEN\\MENUS",
+        "F:\\SOFTWARE\\SCREENSAVERS",
+        "F:\\TRAVEL\\POSTCARDS",
+        "F:\\RESEARCH\\PROTOTYPES",
+        "F:\\TRAINING\\EXAMS",
+        "F:\\FINANCE\\BONUSES",
+        "F:\\DOWNLOADS\\VERY_FREE",
+        "F:\\SUPPORT\\CLOSED_TICKETS",
+        "F:\\CANTEEN\\RECIPES",
+        "F:\\SOFTWARE\\UPDATES",
+        "F:\\TRAVEL\\HOTELS",
+        "F:\\RESEARCH\\RESULTS",
+        "F:\\TRAINING\\SLIDES",
+        "F:\\FINANCE\\SAVINGS",
+        "F:\\DOWNLOADS\\FROM_A_FRIEND",
+        "F:\\SUPPORT\\HOLD_MUSIC",
+        "F:\\CANTEEN\\LEFTOVERS",
+        "F:\\SOFTWARE\\TRIALS",
+        "F:\\TRAVEL\\EXPENSES",
+        "F:\\RESEARCH\\LAB_PHOTOS",
+        "F:\\TRAINING\\CERTIFICATES",
+        "F:\\FINANCE\\LOANS",
+        "F:\\DOWNLOADS\\UNFINISHED",
+        "F:\\SUPPORT\\MANUALS",
+        "F:\\CANTEEN\\ALLERGIES",
+        "F:\\SOFTWARE\\GAMES",
+        "F:\\TRAVEL\\FLIGHTS",
+        "F:\\RESEARCH\\BETTER_RESULTS",
+        "F:\\TRAINING\\VIDEOS",
+        "F:\\FINANCE\\OFFSHORE",
+        "F:\\DOWNLOADS\\DO_NOT_RUN",
+        "F:\\SUPPORT\\UNPLUGGED",
+        "F:\\CANTEEN\\COMPLAINTS",
+        "F:\\RESEARCH\\ACCIDENTS",
+        "F:\\TRAVEL\\LOST_LUGGAGE",
+        "F:\\TRAINING\\TEAM_BUILDING"
       ]
     ],
     "pictureSize": "640 x 480",
     "wrongPictureSizes": ["64 x 48", "480 x 640", "6400 x 4800", "1 x 1", "640 x 0", "19 x 99"],
     "wrongFileCounts": ["0", "1", "99", "1900", "2000"],
+    "unknownSigners": ["Nobody", "A friend", "Your nephew", "Unknown", "Not a virus", "Trust me", "Santa Claus", "An admirer"],
     "extraPictures": {
       "thumb": "A very large thumb, in front of something.",
       "clock": "The office clock.",
@@ -934,13 +1060,16 @@
       },
       "formatting": { "result": "Broken formatting.", "detail": "One paragraph of this document uses several fonts at once." },
       "metadata": { "result": "Wrong picture size in metadata.", "detail": "The size written in the file is not the size of the picture." },
-      "header": { "result": "Wrong file count in header.", "detail": "The header does not give the real number of files in the archive." }
+      "header": { "result": "Wrong file count in header.", "detail": "The header does not give the real number of files in the archive." },
+      "expired": { "result": "Signature expired.", "detail": "This program comes from us, but its signature is no longer valid." },
+      "untrusted": { "result": "Unknown signature.", "detail": "Whoever signed this program is not on the trusted list." }
     },
     "feedback": {
       "right": {
         "validate": "File approved. It was fine, and now it is officially fine.",
         "correct": "File repaired. Nobody will notice, which is the goal.",
-        "delete": "Copy deleted. The original has been informed."
+        "delete": "Copy deleted. The original has been informed.",
+        "untrusted": "Program deleted. It will not be missed, and neither will its author."
       },
       "wrong": {
         "none": "This file had no problem and could be validated. It still counts.",
@@ -949,7 +1078,9 @@
         "duplicate": "This was an unneeded copy and could be deleted. It still counts.",
         "formatting": "The fonts of this document needed correcting. It still counts.",
         "metadata": "The picture size in the metadata needed correcting. It still counts.",
-        "header": "The header of this archive needed correcting. It still counts."
+        "header": "The header of this archive needed correcting. It still counts.",
+        "expired": "The signature of this program needed correcting. It still counts.",
+        "untrusted": "This program came from a stranger and could be deleted. It still counts."
       }
     }
   }

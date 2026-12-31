@@ -18,12 +18,23 @@
     "JPG": { "weight": 20, "reward": [3, 5], "sizeKb": [40, 900], "problems": ["damaged"] },
     "DOC": { "weight": 25, "reward": [3, 5], "sizeKb": [20, 400], "problems": ["twoDigitYear", "damaged"] },
     "XLS": { "weight": 20, "reward": [4, 6], "sizeKb": [15, 600], "problems": ["twoDigitYear"] },
-    "ZIP": { "weight": 0, "reward": [5, 8], "sizeKb": [80, 1400], "problems": ["header"] }
+    "ZIP": { "weight": 0, "reward": [5, 8], "sizeKb": [80, 1400], "problems": ["header"] },
+    "EXE": { "weight": 0, "reward": [6, 10], "sizeKb": [60, 1400], "problems": ["expired"], "unwanted": "untrusted" }
   },
   "upgrades": [
     { "id": "ram", "cost": 18, "analysisMs": 1000 },
     { "id": "inspector", "cost": 45, "highlightAction": true },
     { "id": "mouse", "cost": 60, "autoOpenNext": true }
+  ],
+  "manualUpgrades": [
+    { "id": "glasses", "cost": 70, "analysisFaster": 0.5, "disk": 1 },
+    { "id": "lamp", "cost": 220, "analysisFaster": 0.5, "disk": 1 },
+    { "id": "retriever", "cost": 80, "searchMs": 4000, "disk": 2 },
+    { "id": "coffee", "cost": 200, "analysisFaster": 0.5, "disk": 2 },
+    { "id": "biscuits", "cost": 100, "searchMs": 2000, "disk": 2 },
+    { "id": "monitor", "cost": 180, "analysisFaster": 0.5, "disk": 2 },
+    { "id": "chair", "cost": 200, "analysisFaster": 0.5, "disk": 2 },
+    { "id": "scooter", "cost": 900, "searchMs": 800, "disk": 3 }
   ],
   "disks": [
     {
@@ -54,10 +65,27 @@
       "weights": { "TXT": 23, "JPG": 14, "DOC": 18, "XLS": 14, "ZIP": 31 },
       "problems": { "TXT": ["damaged"], "JPG": ["metadata"], "DOC": ["twoDigitYear", "formatting"], "XLS": ["twoDigitYear"], "ZIP": ["header"] },
       "crashShare": 0.01
+    },
+    {
+      "files": 5000,
+      "folders": [
+        { "files": 114, "mostly": "EXE" }, { "files": 132, "mostly": "XLS" }, { "files": 120, "mostly": "EXE" }, { "files": 126, "mostly": "TXT" }, { "files": 138, "mostly": "DOC" },
+        { "files": 120, "mostly": "EXE" }, { "files": 126, "mostly": "JPG" }, { "files": 114, "mostly": "EXE" }, { "files": 132, "mostly": "DOC" }, { "files": 120, "mostly": "XLS" },
+        { "files": 126, "mostly": "EXE" }, { "files": 138, "mostly": "TXT" }, { "files": 120, "mostly": "TXT" }, { "files": 126, "mostly": "EXE" }, { "files": 114, "mostly": "DOC" },
+        { "files": 132, "mostly": "XLS" }, { "files": 120, "mostly": "JPG" }, { "files": 126, "mostly": "ZIP" }, { "files": 138, "mostly": "EXE" }, { "files": 120, "mostly": "ZIP" },
+        { "files": 126, "mostly": "JPG" }, { "files": 114, "mostly": "EXE" }, { "files": 132, "mostly": "XLS" }, { "files": 120, "mostly": "JPG" }, { "files": 126, "mostly": "DOC" },
+        { "files": 138, "mostly": "DOC" }, { "files": 120, "mostly": "EXE" }, { "files": 126, "mostly": "DOC" }, { "files": 114, "mostly": "XLS" }, { "files": 132, "mostly": "EXE" },
+        { "files": 120, "mostly": "TXT" }, { "files": 126, "mostly": "XLS" }, { "files": 138, "mostly": "ZIP" }, { "files": 120, "mostly": "ZIP" }, { "files": 126, "mostly": "EXE" },
+        { "files": 114, "mostly": "EXE" }, { "files": 132, "mostly": "TXT" }, { "files": 120, "mostly": "JPG" }, { "files": 126, "mostly": "TXT" }, { "files": 128, "mostly": "EXE" }
+      ],
+      "mostlyShare": 0.4,
+      "weights": { "TXT": 20, "JPG": 12, "DOC": 16, "XLS": 13, "ZIP": 13, "EXE": 26 },
+      "problems": { "TXT": ["damaged"], "JPG": ["metadata"], "DOC": ["formatting", "formatting", "formatting", "twoDigitYear"], "XLS": ["twoDigitYear"], "ZIP": ["header"], "EXE": ["expired"] },
+      "crashShare": 0.005
     }
   ],
   "autoexec": {
-    "fileMs": { "TXT": 2000, "XLS": 3000, "DOC": 3500, "JPG": 2500, "ZIP": 4000 },
+    "fileMs": { "TXT": 2000, "XLS": 3000, "DOC": 3500, "JPG": 2500, "ZIP": 4000, "EXE": 4500 },
     "fee": 0.08,
     "runs": 1,
     "logLines": 60,
@@ -68,24 +96,22 @@
       { "id": "jpg", "cost": 80, "extension": "JPG", "problems": ["metadata"] },
       { "id": "duplicates", "cost": 120, "problems": ["duplicate"] },
       { "id": "approval", "cost": 250, "problems": ["none"] },
-      { "id": "zip", "cost": 1400, "extension": "ZIP", "problems": ["header", "none"], "disk": 2 }
+      { "id": "zip", "cost": 1400, "extension": "ZIP", "problems": ["header", "none"], "disk": 2 },
+      { "id": "exe", "cost": 2800, "extension": "EXE", "problems": ["none", "expired", "untrusted"], "disk": 3 }
     ],
     "upgrades": [
       { "id": "turbo", "cost": 30, "faster": 0.25 },
       { "id": "fastTxt", "cost": 50, "faster": 0.5, "extension": "TXT" },
-      { "id": "glasses", "cost": 70, "analysisFaster": 0.5 },
       { "id": "cpu1", "cost": 90, "faster": 0.25 },
       { "id": "fastJpg", "cost": 110, "faster": 0.5, "extension": "JPG" },
       { "id": "subfolders", "cost": 130, "subfolders": true },
       { "id": "fastXls", "cost": 150, "faster": 0.5, "extension": "XLS" },
       { "id": "fan", "cost": 170, "faster": 0.25 },
       { "id": "fastDoc", "cost": 190, "faster": 0.5, "extension": "DOC" },
-      { "id": "lamp", "cost": 220, "analysisFaster": 0.5 },
       { "id": "secondScript", "cost": 300, "runs": 2 },
       { "id": "cpu2", "cost": 400, "faster": 0.25 },
-      { "id": "cord", "cost": 400, "faster": 0.1, "disk": 2 },
-      { "id": "alphabet", "cost": 450, "faster": 0.25, "extension": "TXT", "disk": 2 },
-      { "id": "coffee", "cost": 500, "analysisFaster": 0.5, "disk": 2 },
+      { "id": "cord", "cost": 350, "faster": 0.1, "disk": 2 },
+      { "id": "alphabet", "cost": 400, "faster": 0.25, "extension": "TXT", "disk": 2 },
       { "id": "defrag", "cost": 550, "faster": 0.1, "disk": 2 },
       { "id": "thirdScript", "cost": 1500, "runs": 3, "disk": 2 },
       { "id": "fastZip", "cost": 580, "faster": 0.25, "extension": "ZIP", "disk": 2 },
@@ -94,11 +120,27 @@
       { "id": "abacus", "cost": 640, "faster": 0.25, "extension": "XLS", "disk": 2 },
       { "id": "margins", "cost": 660, "faster": 0.25, "extension": "DOC", "disk": 2 },
       { "id": "overclock", "cost": 680, "faster": 0.1, "disk": 2 },
-      { "id": "vacuum", "cost": 700, "faster": 0.25, "extension": "ZIP", "disk": 2 },
-      { "id": "generator", "cost": 720, "faster": 0.1, "disk": 2 },
-      { "id": "cpu3", "cost": 740, "faster": 0.1, "disk": 2 },
-      { "id": "monitor", "cost": 180, "analysisFaster": 0.5, "disk": 2 },
-      { "id": "chair", "cost": 200, "analysisFaster": 0.5, "disk": 2 }
+      { "id": "vacuum", "cost": 720, "faster": 0.25, "extension": "ZIP", "disk": 2 },
+      { "id": "generator", "cost": 900, "faster": 0.1, "disk": 2 },
+      { "id": "cpu3", "cost": 760, "faster": 0.1, "disk": 2 },
+      { "id": "stripes", "cost": 800, "faster": 0.1, "disk": 3 },
+      { "id": "reading", "cost": 850, "faster": 0.25, "extension": "TXT", "disk": 3 },
+      { "id": "cables", "cost": 900, "faster": 0.1, "disk": 3 },
+      { "id": "sky", "cost": 950, "faster": 0.25, "extension": "JPG", "disk": 3 },
+      { "id": "stamp", "cost": 3000, "faster": 0.5, "extension": "EXE", "disk": 3 },
+      { "id": "poster", "cost": 1050, "faster": 0.1, "disk": 3 },
+      { "id": "rounding", "cost": 1100, "faster": 0.25, "extension": "XLS", "disk": 3 },
+      { "id": "dust", "cost": 1150, "faster": 0.1, "disk": 3 },
+      { "id": "summary", "cost": 1200, "faster": 0.25, "extension": "DOC", "disk": 3 },
+      { "id": "shoehorn", "cost": 1250, "faster": 0.25, "extension": "ZIP", "disk": 3 },
+      { "id": "tailwind", "cost": 1200, "faster": 0.1, "disk": 3 },
+      { "id": "pen", "cost": 1200, "faster": 0.25, "extension": "EXE", "disk": 3 },
+      { "id": "spaces", "cost": 1250, "faster": 0.25, "extension": "TXT", "disk": 3 },
+      { "id": "motor", "cost": 1200, "faster": 0.1, "disk": 3 },
+      { "id": "fourthScript", "cost": 2000, "runs": 4, "disk": 3 },
+      { "id": "bouncer", "cost": 900, "faster": 0.25, "extension": "EXE", "disk": 3 },
+      { "id": "staples", "cost": 600, "faster": 0.25, "extension": "DOC", "disk": 3 },
+      { "id": "cpu4", "cost": 650, "faster": 0.1, "disk": 3 }
     ]
   }
 }

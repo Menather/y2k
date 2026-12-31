@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { blockOrder, canEdit, placeBlock, type GameState, type ScriptId } from "../../game";
 import { moveFocus } from "../../desktop/Menu";
 import { autoexecText as t, fill } from "../../text";
@@ -9,9 +10,17 @@ export function Repair({ game, id }: { game: GameState; id: ScriptId }) {
   const { lines, blocks } = t.scripts[id];
   const script = game.scripts[id]!;
   const editable = canEdit(game, id);
+  // Un script plus long que son cadre défile jusqu'au trou qu'on vient de remplir.
+  const code = useRef<HTMLPreElement>(null);
+  const shown = useRef(script.blocks);
+  useEffect(() => {
+    const changed = script.blocks.findIndex((block, hole) => block !== null && block !== shown.current[hole]);
+    shown.current = script.blocks;
+    if (changed >= 0) code.current?.querySelectorAll(".hole")[changed]?.scrollIntoView({ block: "nearest" });
+  }, [script.blocks]);
   return (
     <div className="repair">
-      <pre className="repair-code sunken" tabIndex={0}>
+      <pre ref={code} className="repair-code sunken" tabIndex={0}>
         {lines.map((line, index) => (
           <div key={index}>
             {line.split(/(\[\d\])/).map((part, at) => {

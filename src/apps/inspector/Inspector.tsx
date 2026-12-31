@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
-  analysisMessage, analysisMs, currentFile, decide, feedbackMessage, filesIn, nextFile, openFile, suggestedAction, summary,
+  analysisMessage, analysisMs, currentFile, decide, feedbackMessage, filesIn, nextFile, openFile, searchMs, stopSearch, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../../game";
 import type { ContentProps } from "../../desktop/types";
@@ -20,12 +20,12 @@ export function Inspector({ open }: ContentProps) {
   useGameClock();
   const finished = game.phase === "finished";
   // Après le dernier fichier, le même bouton mène au bilan.
-  // Un dossier fini ramène à l'explorateur, pour choisir la suite.
+  // Un dossier fini ramène à l'explorateur, pour choisir la suite, même pendant une recherche.
   const folderDone = game.phase === "waiting" && nextFile(game) === null;
   const next = finished
     ? { label: t.report, run: () => open("report") }
     : folderDone
-      ? { label: t.explorer, run: () => open("explorer") }
+      ? { label: t.explorer, run: () => { act(stopSearch); open("explorer"); } }
       : { label: t.next, run: () => act((current) => openFile(current)) };
   const latestNext = useRef(next);
   latestNext.current = next;
@@ -110,12 +110,13 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
   const file = currentFile(game);
   const message = file && analysisMessage(file, game.done);
   const analyzing = game.phase === "analyzing";
-  const done = analyzing ? 1 - game.analysisLeftMs / analysisMs(game) : 0;
+  const searching = game.searchLeftMs > 0;
+  const done = analyzing ? 1 - game.analysisLeftMs / analysisMs(game) : searching ? 1 - game.searchLeftMs / searchMs(game) : 0;
   return (
     <section className="inspector-analysis sunken" data-guide="analysis" aria-label={t.analysis} aria-live="polite">
-      {analyzing && (
+      {(analyzing || searching) && (
         <>
-          <p>{t.analyzing}</p>
+          <p>{searching ? t.searching : t.analyzing}</p>
           <div className="inspector-progress sunken" aria-hidden="true">
             <div style={{ clipPath: `inset(0 ${100 - done * 100}% 0 0)` }} />
           </div>
@@ -132,7 +133,7 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
         </div>
       )}
       {game.phase === "waiting" && nextFile(game) !== null && <p>{t.ready}</p>}
-      {game.phase === "waiting" && nextFile(game) === null && (
+      {game.phase === "waiting" && !searching && nextFile(game) === null && (
         <div>
           <p className="inspector-result">{t.folderDone}</p>
           <p>{t.folderDoneDetail}</p>

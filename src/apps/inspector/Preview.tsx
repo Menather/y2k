@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentFile, filePreview, type GameState, type Line, type Metadata as Sizes, type PackedFile, type Preview } from "../../game";
+import { currentFile, filePreview, type ByteRow, type GameState, type Line, type Metadata as Sizes, type PackedFile, type Preview } from "../../game";
 import { fill, inspectorText } from "../../text";
 import { Picture } from "./Picture";
 import "./preview.css";
@@ -61,6 +61,18 @@ function Content({ preview }: { preview: Preview }) {
           <Metadata {...preview.metadata} labels={[t.header, t.counted]} />
         </>
       );
+    case "program":
+      return (
+        <>
+          <Program rows={preview.rows} />
+          <dl className="preview-metadata">
+            <dt>{t.signer}</dt>
+            <dd className={preview.signer.bad ? "bad" : undefined}>{preview.signer.text}</dd>
+            <dt>{t.until}</dt>
+            <dd className={preview.until.bad ? "bad" : undefined}>{preview.until.text}</dd>
+          </dl>
+        </>
+      );
   }
 }
 
@@ -95,6 +107,15 @@ const Archive = ({ files }: { files: PackedFile[] }) => (
       ))}
     </tbody>
   </table>
+);
+
+/** Un programme ouvert sans le lancer : ses octets, puis les lettres qu'on y lit. */
+const Program = ({ rows }: { rows: ByteRow[] }) => (
+  <pre>
+    {rows.map(({ bytes, letters }, index) => (
+      <span key={index}><span aria-hidden="true">{bytes}</span><b>{letters}</b></span>
+    ))}
+  </pre>
 );
 
 /** Un tableur : lettres en haut, numéros à gauche, et la première ligne pour les titres. */

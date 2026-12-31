@@ -31,18 +31,24 @@ const DRAW_EXTENSION = 4;
 
 const extensions = Object.keys(balance.families) as Extension[];
 
-// Les écrans relisent les mêmes fichiers à chaque image : ceux de la partie en cours sont gardés, jamais plus.
-const MAX_KEPT = 5000;
+// Les écrans relisent les mêmes fichiers à chaque image : ceux du disque en cours sont gardés, jamais plus.
+const MAX_KEPT = Math.max(...balance.disks.map(({ files }) => files));
 const kept = new Map<number, GameFile>();
 let keptSeed = -1;
+// Un nom compte tous ses usages précédents : le type de chaque fichier, un octet, est gardé aussi. 0 : pas encore tiré.
+const keptTypes = new Uint8Array(balance.demoFiles + balance.disks.reduce((sum, { files }) => sum + files, 0) + 1);
 
 export function fileAt(seed: number, id: number): GameFile {
-  if (seed !== keptSeed || kept.size >= MAX_KEPT) {
+  if (seed !== keptSeed) {
     kept.clear();
+    keptTypes.fill(0);
     keptSeed = seed;
   }
   let file = kept.get(id);
-  if (!file) kept.set(id, (file = drawFile(seed, id)));
+  if (!file) {
+    if (kept.size >= MAX_KEPT) kept.clear();
+    kept.set(id, (file = drawFile(seed, id)));
+  }
   return file;
 }
 
@@ -69,6 +75,8 @@ function drawFile(seed: number, id: number): GameFile {
   if (actions[position] !== "delete") {
     return originalFile(seed, id, actions[position]);
   }
+  // Certains types ont leurs propres fichiers à supprimer. Les autres places sont pour des copies.
+  if (balance.families[extensionAt(seed, id)].unwanted) return originalFile(seed, id, "delete");
   // La énième copie du bloc reprend le énième fichier sain : deux copies n'ont jamais le même modèle.
   const rank = actions.slice(0, position).filter((action) => action === "delete").length;
   const healthy = actions.flatMap((action, index) => (action === "validate" ? [index] : []));
@@ -106,6 +114,7 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
   const random = randomFrom(seed, DRAW_FILE, id);
   const extension = extensionAt(seed, id);
   const family = balance.families[extension];
+  const problems = balance.disks[diskOf(id) - 1]?.problems[extension] ?? family.problems;
   return {
     id,
     ...fileName(seed, id, extension),
@@ -113,7 +122,7 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
     extension,
     sizeKb: intBetween(random, family.sizeKb),
     path: folderOf(id),
-    problem: action === "validate" ? "none" : pick(random, balance.disks[diskOf(id) - 1]?.problems[extension] ?? family.problems),
+    problem: action === "validate" ? "none" : action === "delete" ? family.unwanted! : pick(random, problems),
     copyOf: null,
     correctAction: action,
     reward: intBetween(random, family.reward),
@@ -123,6 +132,16 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
 const mostlyIn = new Map(balance.disks.flatMap(({ folders }, disk) => folders.map(({ mostly }, index) => [text.game.disks[disk][index], mostly])));
 
 function extensionAt(seed: number, id: number): Extension {
+  if (!keptTypes[id]) {
+    const extension = drawExtension(seed, id);
+    // Un numéro au-delà du dernier disque n'a pas de place : il se tire à chaque fois.
+    if (id >= keptTypes.length) return extension;
+    keptTypes[id] = extensions.indexOf(extension) + 1;
+  }
+  return extensions[keptTypes[id] - 1];
+}
+
+function drawExtension(seed: number, id: number): Extension {
   if (id <= balance.opening.length) return balance.opening[id - 1].extension;
   const random = randomFrom(seed, DRAW_EXTENSION, id);
   const disk = balance.disks[diskOf(id) - 1];

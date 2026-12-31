@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 // Les règles du jeu, pour savoir quel fichier a quel problème.
 const rules = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "error" });
-const { balance, fileAt } = await rules.ssrLoadModule("/src/game/index.ts");
+const { balance, fileAt, filesUnder } = await rules.ssrLoadModule("/src/game/index.ts");
 await rules.close();
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
@@ -328,7 +328,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await shot(`zip-${problem}`);
   }
   // Son script s'achète, se répare et traite tout un service.
-  await change((state) => ({ phase: "waiting", fileId: null, money: 9999, scripts: Object.fromEntries(balance.autoexec.scripts.filter(({ id }) => id !== "zip").map(({ id }) => [id, state.scripts[id] ?? { ...state.scripts.duplicates, files: 1, saved: true, blocks: [0, 0, 0] }])), upgrades: ["ram", "inspector", "mouse", ...balance.autoexec.upgrades.filter(({ disk }) => !disk).map(({ id }) => id)] }));
+  await change((state) => ({ phase: "waiting", fileId: null, money: 9999, scripts: Object.fromEntries(balance.autoexec.scripts.filter(({ disk = 1 }) => disk < 2).map(({ id }) => [id, state.scripts[id] ?? { ...state.scripts.duplicates, files: 1, saved: true, blocks: [0, 0, 0] }])), upgrades: ["ram", "inspector", "mouse", ...balance.autoexec.upgrades.filter(({ disk }) => !disk).map(({ id }) => id)] }));
   await page.locator("#icon-autoexec").dblclick();
   await page.locator(".autoexec-list button", { hasText: "ZIP_HEADER" }).click();
   await shot("zip-script-offer");
@@ -358,6 +358,78 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("zip-report");
   if (!(await page.locator(".report").innerText()).includes("996,450")) errors.push("le bilan du disque E: ne dit pas 996,450 fichiers restants");
+  // Le lundi suivant : le disque F: et ses EXE.
+  await press("Come back on Monday");
+  await start();
+  await guided("shipment", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-exe");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque F:");
+  const { state: monday } = await save();
+  if (monday.disk !== 3) errors.push("le disque F: ne suit pas le disque E:");
+  // Un EXE sain, un dont la signature a expiré, un signé par un inconnu.
+  for (const problem of ["none", "expired", "untrusted"]) {
+    let id = 3551;
+    while (fileAt(monday.seed, id).extension !== "EXE" || fileAt(monday.seed, id).problem !== problem) id++;
+    await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id }));
+    await page.locator("#icon-inspector").dblclick();
+    await page.locator(".inspector-found").waitFor();
+    await shot(`exe-${problem}`);
+  }
+  const before = (list) => list.filter(({ disk = 1 }) => disk < 3).map(({ id }) => id);
+  await change((state) => ({
+    phase: "waiting", fileId: null, money: 9999,
+    scripts: Object.fromEntries(before(balance.autoexec.scripts).map((id) => [id, state.scripts[id]])),
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades), ...before(balance.autoexec.upgrades)],
+  }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "EXE_SIG" }).click();
+  await shot("exe-script-offer");
+  await page.keyboard.press("b");
+  for (const name of ["TRUSTED LIST", "EXPIRED", "DELETE"]) await block(name).click();
+  await shot("exe-script-repaired");
+  const visible = await page.locator(".repair-code .hole").nth(2).evaluate((hole) => hole.getBoundingClientRect().bottom <= hole.closest("pre").getBoundingClientRect().bottom);
+  if (!visible) errors.push("le dernier bloc posé reste hors du cadre");
+  await page.keyboard.press("s");
+  await page.keyboard.press("f");
+  await page.locator(".folders button", { hasText: /^F:\\DOWNLOADS\d/ }).click();
+  await page.keyboard.press("r");
+  await page.locator(".log", { hasText: ".exe - Deleted" }).waitFor({ timeout: 30000 });
+  await shot("exe-running");
+  await page.keyboard.press("t");
+  await page.locator(".autoexec-list button", { hasText: "Racing stripes" }).click();
+  await page.keyboard.press("b");
+  await shot("exe-upgrade");
+  // Le dernier fichier d'un dossier : la recherche en ouvre un dans le suivant.
+  const folderFiles = filesUnder("F:\\DOWNLOADS\\FREE");
+  const last = folderFiles.at(-1);
+  await change((state) => {
+    const done = folderFiles.slice(0, -1);
+    return { folder: "F:\\DOWNLOADS\\FREE", phase: "deciding", analysisLeftMs: 0, fileId: last, done, processed: 3550 + done.length, byScripts: done.length, right: 0, runs: [], crashed: [], log: [], lastDecision: null, upgrades: state.upgrades.filter((id) => id !== "biscuits") };
+  });
+  await page.locator("#icon-inspector").dblclick();
+  await page.locator(".inspector-actions .suggested").click();
+  await page.getByText("Searching for another one").waitFor();
+  await page.waitForTimeout(1200);
+  await shot("search");
+  await page.locator(".inspector-found").waitFor();
+  const found = (await save()).state;
+  if (fileAt(found.seed, found.fileId).path === "F:\\DOWNLOADS\\FREE") errors.push("la recherche ne change pas de dossier");
+  await shot("search-found");
+  // Le dernier fichier du disque F:.
+  await change((state) => {
+    const done = Array.from({ length: 4999 }, (_, index) => index + 3551);
+    return { folder: "F:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 8549, byScripts: 4790, fees: 2090, earned: 27160, right: 200, runs: [], crashed: [], log: [], lastDecision: { fileId: 3551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("exe-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("exe-report");
+  if (!(await page.locator(".report").innerText()).includes("991,450")) errors.push("le bilan du disque F: ne dit pas 991,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

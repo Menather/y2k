@@ -39,6 +39,12 @@
 .preview-metadata dd { margin: 0 0 6px; padding: 0 4px; font-weight: bold; }
 .preview-metadata dd:last-child { margin: 0; }
 
+.preview-program { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
+.preview-program pre { margin: 0; padding: 4px 0 4px 8px; font: 13px/17px "Courier New", "Liberation Mono", monospace; }
+.preview-program pre > span { display: grid; grid-template-columns: 36ch 12ch; }
+.preview-program pre > span > span { color: var(--dark); }
+.preview-program .preview-metadata { margin-top: 10px; }
+
 .preview-archive { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
 .preview-archive table { width: 100%; border-collapse: collapse; }
 .preview-archive :is(th, td) { height: 21px; padding: 0 8px; font-size: 14px; line-height: 1; text-align: left; white-space: nowrap; }

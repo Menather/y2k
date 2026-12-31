@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   analysisMs, advance, advanceAway, answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, crashedLeft, currentFile, currentMail, decide, feeOn, fileAt, foldersOf,
-  guideStep, heldByGuide, loadGame, newGame, nextScript, nextUpgrade, nextFile, openFile, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript,
+  guideStep, heldByGuide, loadGame, newGame, nextScript, nextManual, nextUpgrade, nextFile, openFile, openFolder, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript, stopSearch,
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
 import { SAVE_KEY } from "../src/game/save";
@@ -128,7 +128,10 @@ test("les achats d'AutoExec 2000 changent la vitesse, la portée et le nombre de
   expect(buy(advance(doc, 1750), "turbo").runs[0].leftMs).toBe(1400);
   expect(upgradeUpTo(doc, "fastTxt").runs[0].leftMs).toBe(2800);
   // À la main aussi, l'analyse accélère.
-  expect(analysisMs(upgradeUpTo(state, "glasses"))).toBe(Math.round(analysisMs(state) / 1.5));
+  expect(analysisMs(buy(state, "glasses"))).toBe(Math.round(analysisMs(state) / 1.5));
+  // Ces achats sont dans File Inspector, un par un aussi, et n'attendent pas ceux des scripts.
+  expect(nextManual(state)).toBe("glasses");
+  expect(canBuy(state, "lamp")).toBe(false);
   state = upgradeUpTo(state, "subfolders");
   expect(canChoose(state, "D:\\IT")).toBe(true);
   expect(canChoose(state, "D:")).toBe(false);
@@ -215,7 +218,7 @@ test("la partie reprend au milieu d'un lancement, et une démo finie en 0.8.0 co
     { scripts: {} }, { runs: [{ ...running.runs[0], folder: "Z:" }] }, { runs: [{ ...running.runs[0], fileId: 3 }] }, { processed: 50 },
     { scripts: { txt: { ...running.scripts.txt, refused: [[0]] } } }, { scripts: { spam: running.scripts.txt } }, { guide: "welcome" }, { folder: "C:" },
   ]) {
-    stored.set(SAVE_KEY, JSON.stringify({ version: 4, state: { ...running, ...change } }));
+    stored.set(SAVE_KEY, JSON.stringify({ version: 5, state: { ...running, ...change } }));
     expect(loadGame(), JSON.stringify(change)).toMatchObject({ disk: 0, processed: 0 });
   }
   const { disk: _, earned: _1, fees: _2, byScripts: _6, crashed: _7, scripts: _3, runs: _4, log: _5, ...old } = firstDay;
@@ -282,7 +285,7 @@ test("après D:, le joueur garde tout, et le script des ZIP les valide ou les co
 
   balance.disks[1].crashShare = 0;
   expect(nextScript(start)).toBe("zip");
-  const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "zip"), "chair");
+  const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "zip"), "cpu3");
   expect(nextUpgrade(bought)).toBeUndefined();
   const running = runScript(fill(bought, "zip", 0, 0, 0), "zip", "E:\\ARCHIVES");
   const end = finish(running);
@@ -293,4 +296,77 @@ test("après D:, le joueur garde tout, et le script des ZIP les valide ou les co
   saveGame(end);
   expect(loadGame()).toEqual(end);
   balance.disks[1].crashShare = crashShares[1];
+});
+
+test("après E:, le script des EXE valide, corrige ou supprime", () => {
+  const before = balance.autoexec.scripts.filter(({ disk = 1 }) => disk < 3);
+  const start = startNextDisk(startNextDisk({ ...rich, phase: "finished" }));
+  expect(start.disk).toBe(2);
+  const owned = upgradeUpTo({ ...before.reduce((state, { id }) => buyUpTo(state, id), skipGuide(start)), money: 99_999 }, "cpu3");
+  // Sur E:, rien de ce qui attend le disque F: n'est en vente.
+  expect(nextScript(owned)).toBeUndefined();
+  expect(nextUpgrade(owned)).toBeUndefined();
+  const done = foldersOf(2).flatMap(({ files }) => files);
+  const finished: GameState = { ...owned, phase: "finished", done, processed: 3550, byScripts: 2500, folder: "E:", crashed: [], money: 300 };
+  saveGame(finished);
+  const monday = startNextDisk(loadGame());
+  expect(monday).toMatchObject({ disk: 3, processed: 3550, done: [], money: 300, scripts: owned.scripts, upgrades: owned.upgrades, guide: "shipment", folder: "F:\\SOFTWARE\\INSTALLERS" });
+  expect(currentMail(monday)).toBe("programs");
+  expect(guideStep(answerGuide(monday))).toEqual({ id: "exe" });
+  expect(answerGuide(answerGuide(monday)).guide).toBeNull();
+  saveGame(monday);
+  expect(loadGame()).toEqual(monday);
+
+  balance.disks[2].crashShare = 0;
+  expect(nextScript(monday)).toBe("exe");
+  const bought = upgradeUpTo(buyScript({ ...skipGuide(monday), money: 99_999 }, "exe"), "cpu4");
+  expect(nextUpgrade(bought)).toBeUndefined();
+  const end = finish(runScript(fill(bought, "exe", 0, 0, 0), "exe", "F:\\DOWNLOADS"));
+  const files = end.done.map((id) => fileAt(1999, id));
+  expect(files.length).toBeGreaterThan(100);
+  expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["EXE"]));
+  expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "expired", "untrusted"]));
+  saveGame(end);
+  expect(loadGame()).toEqual(end);
+  balance.disks[2].crashShare = crashShares[2];
+});
+
+test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {
+  const start: GameState = { ...skipGuide(startNextDisk({ ...rich, phase: "finished", processed: 1050, upgrades: ["ram", "inspector", "mouse", "glasses", "lamp"] })), money: 9999 };
+  expect(canBuy(rich, "retriever")).toBe(false);
+  expect(canBuy(start, "biscuits")).toBe(false);
+  const folders = foldersOf(2);
+  const here = folders.find(({ files }) => files.includes(1051))!;
+  const lastOf = (state: GameState): GameState => {
+    const done = here.files.slice(1);
+    return decide(advance(openFile({ ...state, done, processed: state.processed + done.length, byScripts: done.length }, 1051), 99_999), "validate");
+  };
+  // Sans l'amélioration, rien ne change. L'acheter à ce moment lance la recherche.
+  const stuck = lastOf(start);
+  expect(stuck).toMatchObject({ phase: "waiting", searchLeftMs: 0 });
+  expect(buy(stuck, "retriever").searchLeftMs).toBe(4000);
+
+  const owner = buy(start, "retriever");
+  expect(owner.searchLeftMs).toBe(0);
+  const searching = lastOf(owner);
+  expect(searching).toMatchObject({ phase: "waiting", fileId: null, searchLeftMs: 4000 });
+  const half = advance(searching, 1000);
+  saveGame(half);
+  expect(loadGame()).toEqual(half);
+  expect(buy(buy(half, "coffee"), "biscuits").searchLeftMs).toBe(2000);
+  const next = folders.slice(folders.indexOf(here) + 1).find(({ files }) => files.length > 0)!;
+  const found = advance(half, 3000);
+  expect(found).toMatchObject({ phase: "analyzing", fileId: next.files[0], folder: next.path, searchLeftMs: 0 });
+  // Le joueur qui choisit lui-même arrête la recherche.
+  expect(advance(openFolder(half, next.path), 9999).fileId).toBeNull();
+  expect(advance(stopSearch(half), 9999).fileId).toBeNull();
+  expect(openFile(half, next.files[3])).toMatchObject({ fileId: next.files[3], searchLeftMs: 0 });
+  // Le troisième niveau attend F:, où une partie passée par E: sans rien acheter trouve encore le premier.
+  expect(nextManual({ ...owner, upgrades: [...owner.upgrades, "coffee", "biscuits", "monitor", "chair"] })).toBeUndefined();
+  expect(nextManual({ ...owner, disk: 3, upgrades: [...owner.upgrades, "coffee", "biscuits", "monitor", "chair"] })).toBe("scooter");
+  expect(nextManual({ ...start, disk: 3 })).toBe("retriever");
+  // Une partie de la 0.10.0 reprend, sans recherche en cours.
+  const { searchLeftMs: _, ...old } = stuck;
+  stored.set(SAVE_KEY, JSON.stringify({ version: 4, state: old }));
+  expect(loadGame()).toEqual(stuck);
 });

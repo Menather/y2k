@@ -1,5 +1,5 @@
 import text from "../../data/text.json";
-import { balance, type AutoUpgradeId, type Script, type ScriptId } from "./balance";
+import { balance, type AutoUpgradeId, type Extension, type Script, type ScriptId } from "./balance";
 import { fileAt } from "./files";
 import { diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
@@ -66,14 +66,16 @@ const ownedUpgrades = (state: GameState) =>
 /** Durée d'un fichier dans un script, selon son type et les améliorations possédées. */
 export const scriptMs = (state: GameState, fileId: number): number => {
   const type = fileAt(state.seed, fileId).extension;
-  const speed = ownedUpgrades(state)
+  // Le temps restant additionne des milliers de fichiers : chaque type ne se calcule qu'une fois par liste d'achats.
+  let times = durations.get(state.upgrades);
+  if (!times) durations.set(state.upgrades, (times = {}));
+  return (times[type] ??= Math.round(balance.autoexec.fileMs[type] / speedOf(state, type)));
+};
+const durations = new WeakMap<GameState["upgrades"], Partial<Record<Extension, number>>>();
+const speedOf = (state: GameState, type: Extension): number =>
+  ownedUpgrades(state)
     .filter(({ extension }) => extension === undefined || extension === type)
     .reduce((total, { faster = 0 }) => total * (1 + faster), 1);
-  return Math.round(balance.autoexec.fileMs[type] / speed);
-};
-/** Gain des achats d'AutoExec 2000 sur l'analyse d'un fichier ouvert à la main. */
-export const analysisSpeed = (state: GameState): number =>
-  ownedUpgrades(state).reduce((total, { analysisFaster = 0 }) => total * (1 + analysisFaster), 1);
 /** Nombre de scripts qui peuvent tourner ensemble. */
 export const maxRuns = (state: GameState): number =>
   Math.max(balance.autoexec.runs, ...ownedUpgrades(state).map((upgrade) => upgrade.runs ?? 0));
@@ -261,7 +263,7 @@ function closeRun(state: GameState, run: Run): GameState {
 export function endDisk(state: GameState): GameState {
   if (state.done.length < filesIn(state.disk)) return state;
   const closed = state.runs.reduce(closeRun, { ...state, runs: [] });
-  return { ...closed, phase: "finished", fileId: null, analysisLeftMs: 0, guide: null };
+  return { ...closed, phase: "finished", fileId: null, analysisLeftMs: 0, searchLeftMs: 0, guide: null };
 }
 
 /** Le premier script marche : le responsable peut continuer son discours. */

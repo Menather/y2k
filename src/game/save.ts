@@ -1,10 +1,10 @@
 import { holesOf, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type ScriptId } from "./balance";
 import { climb, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
-import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
+import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -33,12 +33,16 @@ export function loadGame(): GameState {
 function upgrade(version: unknown, state: Record<string, unknown>): unknown {
   switch (version) {
     case SAVE_VERSION: return state;
-    case 3: return withDisk(state);
-    case 2: return withDisk(withGuide(state));
-    case 1: return withDisk(withGuide(fromVersion1(state)));
+    case 4: return withSearch(state);
+    case 3: return withSearch(withDisk(state));
+    case 2: return withSearch(withDisk(withGuide(state)));
+    case 1: return withSearch(withDisk(withGuide(fromVersion1(state))));
     default: return null;
   }
 }
+
+/** Jusqu'à la 0.10.0, File Inspector ne cherchait pas d'autre dossier. */
+const withSearch = (state: Record<string, unknown> | null) => state && { ...state, searchLeftMs: 0 };
 
 /** Jusqu'à la 0.8.0, les 50 fichiers étaient tout le jeu : une démo finie peut continuer sur le premier disque. */
 function withDisk(state: Record<string, unknown> | null) {
@@ -92,7 +96,7 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, disk, phase, processed, done, fileId, folder, right, money, earned, fees, byScripts, crashed, upgrades, analysisLeftMs, playedMs, lastDecision, readMail, guide, scripts, runs, log } = value;
+  const { seed, disk, phase, processed, done, fileId, folder, right, money, earned, fees, byScripts, crashed, upgrades, analysisLeftMs, searchLeftMs, playedMs, lastDecision, readMail, guide, scripts, runs, log } = value;
   if (!isCount(disk) || !hasDisk(disk)) return false;
   const isFileId = (id: unknown): id is number => typeof id === "number" && isFileOf(disk, id);
   return (
@@ -111,7 +115,7 @@ function isGameState(value: unknown): value is GameState {
     isCount(fees) &&
     Array.isArray(upgrades) &&
     new Set(upgrades).size === upgrades.length &&
-    upgrades.every((id) => [...balance.upgrades, ...(disk > 0 ? balance.autoexec.upgrades : [])].some((upgrade) => upgrade.id === id)) &&
+    upgrades.every((id) => [...balance.upgrades, ...(disk > 0 ? [...balance.manualUpgrades, ...balance.autoexec.upgrades] : [])].some((upgrade) => upgrade.id === id)) &&
     isRecord(scripts) &&
     Object.entries(scripts).every(([id, script]) => disk > 0 && isScriptId(id) && isScript(id, script)) &&
     isCount(byScripts, done.length) &&
@@ -126,6 +130,8 @@ function isGameState(value: unknown): value is GameState {
     isDuration(analysisLeftMs) &&
     analysisLeftMs <= analysisMs(value as unknown as GameState) &&
     (phase === "analyzing") === (analysisLeftMs > 0) &&
+    isDuration(searchLeftMs) &&
+    searchLeftMs <= (phase === "waiting" ? searchMs(value as unknown as GameState) : 0) &&
     (byHand(value as unknown as GameState) === 0 ? lastDecision === null : isDecision(lastDecision, done)) &&
     (readMail === null || MAILS.some((mail) => mail === readMail)) &&
     (guide === null || (guidesOn(disk) as readonly unknown[]).includes(guide))

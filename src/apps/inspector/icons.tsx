@@ -70,4 +70,59 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#a0a098" d="M5 10h10v1H5zM13 11h2v4h-1v2h-1z" /><path fill="#808080" d="M9 5h2v5H9z" /><path fill="#202020" d="M9 6h2v3H9z" />
     </>
   ),
+  retriever: (
+    <>
+      <path fill="#000" d="M4 1h9v1h2v3h4v5h-2v2h-4v2h1v5H3v-4H2v-4H1V4h1V2h2z" />
+      <path fill="#d89838" d="M5 2h8v1h1v3h4v3h-2v2h-5v3h2v4H4v-6h2V4H5z" />
+      <path fill="#905810" d="M3 3h2v1h1v7H4v1H3v-1H2V4h1z" />
+      <path fill="#000" d="M10 5h2v2h-2zM17 5h2v2h-2z" /><path fill="#d00000" d="M5 13h7v2H5z" /><path fill="#ffd000" d="M8 14h2v2H8z" />
+    </>
+  ),
+  glasses: (
+    <>
+      <path fill="#000" d="M1 7h7v1h4V7h7v6h-1v1h-5v-1h-1v-3H8v3H7v1H2v-1H1zM0 5h2v3H0zM18 5h2v3h-2z" />
+      <path fill="#c0e8ff" d="M2 8h5v5H2zM13 8h5v5h-5z" /><path fill="#fff" d="M3 9h2v1H3zM14 9h2v1h-2z" />
+    </>
+  ),
+  lamp: (
+    <>
+      <path fill="#000" d="M8 1h6v1h2v2h2v4H7V6H5v5h2v5h6v3H1v-3h3v-4H3V5h2V3h3z" />
+      <path fill="#208040" d="M9 2h4v1h2v2h2v2H8V3h1zM2 17h10v1H2z" /><path fill="#c0c0c0" d="M4 6h1v5H4zM5 12h1v4H5z" />
+      <path fill="#ffe860" d="M9 8h7v2h1v3H8v-3h1z" />
+    </>
+  ),
+  coffee: (
+    <>
+      <path fill="#808080" d="M6 1h1v2H6zM7 3h1v2H7zM10 1h1v2h-1zM11 3h1v2h-1z" />
+      <path fill="#000" d="M2 6h13v2h3v1h1v5h-1v1h-3v2h-1v1H3v-1H2zM15 10v3h2v-3z" />
+      <path fill="#fff" d="M3 8h11v8h-1v1H4v-1H3z" /><path fill="#603010" d="M3 7h11v2H3z" /><path fill="#d00000" d="M6 11h5v3H6z" />
+    </>
+  ),
+  monitor: (
+    <>
+      <path fill="#000" d="M0 1h20v14h-7v2h3v2H4v-2h3v-2H0z" /><path fill="#e0e0d8" d="M1 2h18v12H1zM8 15h4v2H8z" />
+      <path fill="#000" d="M3 4h14v8H3z" /><path fill="#1070c0" d="M4 5h12v6H4z" /><path fill="#fff" d="M5 6h6v1H5zM5 8h8v1H5z" /><path fill="#00a020" d="M16 13h2v1h-2z" />
+    </>
+  ),
+  chair: (
+    <>
+      <path fill="#000" d="M4 0h9v10h3v4h-5v2h4v1h2v3h-3v-2h-3v2H8v-2H5v2H2v-3h2v-1h4v-2H4z" />
+      <path fill="#2050a0" d="M5 1h7v8H5zM5 11h10v2H5z" /><path fill="#6090e0" d="M6 2h2v6H6z" /><path fill="#808080" d="M5 9h1v2H5zM9 14h1v2H9z" />
+    </>
+  ),
+  biscuits: (
+    <>
+      <path fill="#000" d="M3 3h4v2h6V3h4v2h2v4h-3v2h3v4h-2v2h-4v-2H7v2H3v-2H1v-4h3V9H1V5h2z" />
+      <path fill="#d89838" d="M4 4h2v2h8V4h2v2h2v2h-3v4h3v2h-2v2h-2v-2H6v2H4v-2H2v-2h3V8H2V6h2z" />
+      <path fill="#f0c878" d="M6 7h8v1H6z" /><path fill="#905810" d="M7 10h1v1H7zM10 9h1v1h-1zM12 11h1v1h-1z" />
+    </>
+  ),
+  scooter: (
+    <>
+      <path fill="#000" d="M12 1h5v2h-2l2 10h-2L13 3h-1zM2 6h8v2H9v4h5v3H1V9h1z" />
+      <path fill="#d02020" d="M3 9h5v4h7v1H2v-4h1z" /><path fill="#606060" d="M3 7h6v1H3z" />
+      <path fill="#000" d="M2 13h5v5H2zM13 13h5v5h-5z" /><path fill="#c0c0c0" d="M4 15h1v1H4zM15 15h1v1h-1z" />
+      <path fill="#ffe860" d="M16 4h2v2h-2z" />
+    </>
+  ),
 };
