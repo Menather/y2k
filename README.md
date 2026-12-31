@@ -2,13 +2,15 @@
 
 A tiny Y2K-era office job simulator. Process files, upgrade your beige PC, and automate the world's least urgent emergency.
 
-**Early prototype.** The demo covers the first 50 files out of 1,000,000 and takes about 5 to 10 minutes.
+**Early prototype.** Learn the job on 50 files, then clean your first 1,000-file disk with scripts that almost work. It takes about 30 minutes. 998,950 files will remain.
 
 **[Play in your browser](https://menather.github.io/y2k/)** on a computer, in Chrome, Edge or Firefox. Nothing to install, no account.
 
 ![The first day at work: Mr Sylvester greets you in MillenniOS Explorer](docs/screenshots/first-day.png)
 
 ![File Inspector, with a file to validate, correct or delete, and the upgrades](docs/screenshots/file-inspector.png)
+
+![AutoExec 2000 running a script on a folder, with the map of its files, the log and the next upgrade for sale](docs/screenshots/autoexec.png)
 
 ## Feedback
 
