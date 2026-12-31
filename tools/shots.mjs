@@ -472,6 +472,16 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".autoexec-list button", { hasText: "Floor wax" }).click();
   await page.keyboard.press("b");
   await shot("dll-upgrade");
+  // Le travail à la main paie mieux.
+  await change((state) => ({ money: 9999, upgrades: [...state.upgrades, "scooter"].filter((id, index, all) => all.indexOf(id) === index) }));
+  await page.locator("#icon-inspector").dblclick();
+  await page.getByRole("button", { name: /^Buy Overtime pay/ }).waitFor();
+  await shot("dll-overtime");
+  for (const [bought, following] of [["Overtime pay", "White gloves"], ["White gloves", "Leather apron"]]) {
+    await page.getByRole("button", { name: new RegExp(`^Buy ${bought}`) }).click();
+    await page.getByText(following, { exact: true }).waitFor();
+  }
+  await shot("dll-gloves");
   // Le dernier fichier du disque G:.
   await change(() => {
     const done = Array.from({ length: 9999 }, (_, index) => index + 8551);

@@ -353,6 +353,17 @@ test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent e
   saveGame(start);
   expect(loadGame()).toEqual(start);
 
+  // Dans File Inspector, une bonne décision paie de plus en plus. Une mauvaise, toujours 1 $.
+  const analyzed = advance(openFile({ ...skipGuide(start), money: 99_999 }), 99_999);
+  const file = currentFile(analyzed)!;
+  const [first, second] = [buy(analyzed, "overtime"), buy(buy(analyzed, "overtime"), "gloves")];
+  expect(decide(analyzed, file.correctAction).lastDecision!.reward).toBe(file.reward);
+  expect(decide(first, file.correctAction).lastDecision!.reward).toBe(file.reward * 2);
+  expect(decide(second, file.correctAction).money).toBe(second.money + file.reward * 4);
+  expect(decide(second, file.correctAction === "delete" ? "validate" : "delete").lastDecision!.reward).toBe(1);
+  expect(nextManual(second)).toBe("apron");
+  expect(nextManual(start)).toBe("overtime");
+
   balance.disks[3].crashShare = 0;
   expect(nextScript(start)).toBe("dll");
   const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "dll"), "cpu5");

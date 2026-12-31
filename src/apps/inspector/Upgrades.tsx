@@ -36,10 +36,10 @@ export function Upgrades({ game, open }: { game: GameState; open: (id: string) =
 }
 
 /** Ce que fait une amélioration, avec ses chiffres. Une recherche se compare au niveau précédent. */
-function effectOf({ id, analysisMs, searchMs, analysisFaster = 0 }: Upgrade<InspectorUpgradeId>): string {
+function effectOf({ id, analysisMs, searchMs, analysisFaster = 0, handPay = 0 }: Upgrade<InspectorUpgradeId>): string {
   const slower = all.slice(0, all.findIndex((upgrade) => upgrade.id === id)).filter((upgrade) => upgrade.searchMs).at(-1)?.searchMs;
   const [before, after] = searchMs ? [slower ?? 0, searchMs] : [balance.analysisMs, analysisMs ?? 0];
-  return fill(t.items[id].effect, { before: seconds(before), after: seconds(after), percent: String(Math.round(analysisFaster * 100)) });
+  return fill(t.items[id].effect, { before: seconds(before), after: seconds(after), percent: String(Math.round((analysisFaster || handPay) * 100)) });
 }
 
 function Card({ game, upgrade }: { game: GameState; upgrade: Upgrade<InspectorUpgradeId> }) {

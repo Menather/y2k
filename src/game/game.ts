@@ -233,7 +233,7 @@ export function decide(state: GameState, action: FileAction): GameState {
   const file = currentFile(state);
   if (state.phase !== "deciding" || !file) return state;
   const right = action === file.correctAction;
-  const reward = right ? file.reward : balance.wrongReward;
+  const reward = right ? Math.round(file.reward * owned(state).reduce((pay, { handPay = 0 }) => pay * (1 + handPay), 1)) : balance.wrongReward;
   const done = addDone(state.done, file.id);
   const next = endDisk({
     ...state,

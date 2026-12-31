@@ -119,10 +119,11 @@ Le joueur garde tout. Les fichiers sont rangés dans 50 dossiers, par service. N
 1. Mr Sylvester présente le disque, puis les DLL, en deux bulles.
 2. L'aperçu d'une DLL montre les fichiers dont elle a besoin, trouvés ou non sur le disque. Tous là : valider. Un ou deux manquent : corriger, ce qui les restaure.
 3. DLL_DEP_CHECK_v1.0, trois blocs à poser, compte les fichiers manquants, puis valide ou corrige.
-4. Dix-neuf améliorations de scripts, dont un cinquième script à la fois. Rien de nouveau dans File Inspector : l'analyse et la recherche y sont déjà presque immédiates.
-5. Un script plante encore moins souvent par fichier, pour rester vers un plantage par minute.
+4. Dix-neuf améliorations de scripts, dont un cinquième script à la fois.
+5. Sept améliorations dans File Inspector : un fichier bien traité à la main y paie 100 % de plus, trois fois, puis 25 % de plus, quatre fois. Une mauvaise réponse paie toujours 1 $. Elles gardent un achat à attendre quand les scripts ont fini.
+6. Un script plante encore moins souvent par fichier, pour rester vers un plantage par minute.
 
-Durée simulée : 20 à 32 minutes, 25 pour un joueur moyen, dont environ 240 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
+Durée simulée : 21 à 31 minutes, 25 pour un joueur moyen, dont environ 220 fichiers à la main. Un achat toutes les 30 secondes environ jusqu'à la 13e minute, puis toutes les 2 à 3 minutes, le dernier 2 à 3 minutes avant la fin.
 
 # Au programme
 

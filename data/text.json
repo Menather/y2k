@@ -184,7 +184,14 @@
         "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
         "coffee": { "name": "Stronger coffee", "effect": "Files opened by hand are analyzed {percent}% faster. Sleep is sold separately." },
         "monitor": { "name": "Larger monitor", "effect": "Files opened by hand are analyzed {percent}% faster. The problems are larger too." },
-        "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." }
+        "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." },
+        "overtime": { "name": "Overtime pay", "effect": "Files processed by hand pay {percent}% more. You were already doing it for free." },
+        "gloves": { "name": "White gloves", "effect": "Files processed by hand pay {percent}% more. The client believes this is craftsmanship." },
+        "apron": { "name": "Leather apron", "effect": "Files processed by hand pay {percent}% more. You now look like someone who repairs things." },
+        "ribbon": { "name": "Gift ribbon", "effect": "Files processed by hand pay {percent}% more. Each file now leaves with a small bow." },
+        "certificate": { "name": "Certificate", "effect": "Files processed by hand pay {percent}% more. It proves that a human was involved. We did not say how." },
+        "violinist": { "name": "Violinist", "effect": "Files processed by hand pay {percent}% more. He plays while you work. The client pays for him twice." },
+        "limited": { "name": "Limited edition", "effect": "Files processed by hand pay {percent}% more. Each file is numbered. There are only a million of them." }
       }
     }
   },
