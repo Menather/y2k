@@ -74,6 +74,21 @@ test("la liste, le volume et l'arrêt sont retenus, à part de la partie", async
   expect(again.getPlayer()).toMatchObject({ list: [0, 2], current: 2, status: "stopped", volume: 100, shuffle: true });
 });
 
+test("seul Stop vaut pour la prochaine fois : après une pause, la musique repart", async () => {
+  for (const [press, next] of [["pause", "playing"], ["stop", "stopped"]] as const) {
+    stored.clear();
+    vi.resetModules();
+    const music = await import("../src/music");
+    music[press]();
+    vi.resetModules();
+    expect((await import("../src/music")).getPlayer().status, press).toBe(next);
+  }
+  // Une pause enregistrée par une version plus ancienne.
+  stored.set("y2k.music", '{"list":[0,1,2],"current":1,"status":"paused"}');
+  vi.resetModules();
+  expect((await import("../src/music")).getPlayer()).toMatchObject({ current: 1, status: "playing" });
+});
+
 test("retirer le morceau en cours arrête la musique, et le dernier reste", async () => {
   const music = await import("../src/music");
   music.remove(0);

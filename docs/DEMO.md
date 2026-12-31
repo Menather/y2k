@@ -92,7 +92,7 @@ Durée simulée : 19 à 27 minutes, dont environ 220 fichiers à la main. Prix, 
 - Fenêtres qui se déplacent, se réduisent, s'agrandissent et se ferment. Un programme s'ouvre à côté des autres quand il y a la place, sinon décalé, jamais parfaitement aligné.
 - MillenniOS Explorer et l'arborescence du disque.
 - File Inspector, boutique d'améliorations, messagerie qui garde seulement le dernier message de la direction, « Not installed » pour le reste, dont Task Manager.
-- MillenniAmp : trois thèmes originaux de deux à trois minutes, au choix du joueur. Le morceau choisi tourne en boucle, sans jamais passer tout seul au suivant. La musique est de fond : elle démarre avec le bureau, se coupe sans couper les sons, et continue quand la fenêtre est fermée.
+- MillenniAmp : trois thèmes originaux de deux à trois minutes, au choix du joueur. Le morceau choisi tourne en boucle, sans jamais passer tout seul au suivant. La musique est de fond : elle démarre avec le bureau, au premier clic ou à la première touche, sauf si le joueur l'avait arrêtée avec Stop. Elle se coupe sans couper les sons, et continue quand la fenêtre est fermée.
 - Sauvegarde locale, remise à zéro avec confirmation.
 - Textes en anglais seulement.
 - Mention « prototype » visible, numéro de version, lien vers les issues GitHub.
