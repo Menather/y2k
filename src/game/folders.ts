@@ -1,5 +1,5 @@
 import text from "../../data/text.json";
-import { balance, type Disk } from "./balance";
+import { balance, type Disk, type Extension } from "./balance";
 
 export interface Folder {
   path: string;
@@ -21,6 +21,8 @@ export const foldersOf = (disk: Disk): readonly Folder[] => trees[disk];
 export const filesIn = (disk: Disk): number => (disk === 0 ? balance.demoFiles : balance.disks[disk - 1].files);
 /** Numéro du premier fichier d'un disque : les disques se suivent sans trou. */
 export const firstFileOf = (disk: Disk): number => (disk === 0 ? 1 : firstFileOf(disk - 1) + filesIn(disk - 1));
+/** Les types de fichiers d'un disque. */
+export const extensionsOn = (disk: Disk): Extension[] => Object.keys(disk === 0 ? balance.families : balance.disks[disk - 1].weights) as Extension[];
 export const hasDisk = (disk: Disk): boolean => disk <= balance.disks.length;
 
 const trees: readonly (readonly Folder[])[] = [

@@ -46,4 +46,11 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Fenêtres qui s'ouvrent côte à côte
 - [ ] Partie du directeur créatif : rythme, prix, fréquence des plantages
 
+## Jalon 6 : le disque E:
+
+- [x] Passage de D: à E:, 2 500 fichiers dans 30 dossiers, argent et achats gardés
+- [x] ZIP : contenu dans l'aperçu, en-tête à vérifier, script à acheter et à réparer
+- [x] Seize améliorations, durée simulée de 19 minutes
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

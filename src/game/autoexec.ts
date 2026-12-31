@@ -1,7 +1,7 @@
 import text from "../../data/text.json";
 import { balance, type AutoUpgradeId, type Script, type ScriptId } from "./balance";
 import { fileAt } from "./files";
-import { doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
+import { diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
 import { randomFrom, shuffle } from "./random";
 
@@ -94,11 +94,11 @@ export const blockOrder = (seed: number, id: ScriptId, hole: number): number[] =
 const DRAW_BLOCKS = 7;
 const DRAW_CRASH = 8;
 
-/** Les scripts et les améliorations se vendent un par un, dans l'ordre de data/balance.json. */
+/** Les scripts et les améliorations se vendent un par un, dans l'ordre de data/balance.json. Certains attendent un autre disque. */
 export const nextScript = (state: GameState): ScriptId | undefined =>
-  balance.autoexec.scripts.find(({ id }) => !state.scripts[id])?.id;
+  balance.autoexec.scripts.find(({ id, disk = 1 }) => disk <= state.disk && !state.scripts[id])?.id;
 export const nextUpgrade = (state: GameState): AutoUpgradeId | undefined =>
-  balance.autoexec.upgrades.find(({ id }) => !state.upgrades.includes(id))?.id;
+  balance.autoexec.upgrades.find(({ id, disk = 1 }) => disk <= state.disk && !state.upgrades.includes(id))?.id;
 
 export const canBuyScript = (state: GameState, id: ScriptId): boolean =>
   state.disk > 0 && state.phase !== "finished" && nextScript(state) === id && state.money >= findScript(id).cost;
@@ -180,7 +180,7 @@ function isFree({ done, crashed, fileId }: GameState): (id: number) => boolean {
 export const crashedLeft = ({ crashed, done }: GameState): number[] => crashed.filter((id) => !doneSet(done).has(id));
 
 /** Tiré de la graine : la même partie plante aux mêmes endroits. */
-const crashesOn = (seed: number, fileId: number): boolean => randomFrom(seed, DRAW_CRASH, fileId)() < balance.autoexec.crashShare;
+const crashesOn = (seed: number, fileId: number): boolean => randomFrom(seed, DRAW_CRASH, fileId)() < balance.disks[diskOf(fileId) - 1].crashShare;
 
 /** Fait avancer chaque lancement de la durée écoulée. */
 export function advanceRuns(state: GameState, ms: number): GameState {
@@ -301,10 +301,10 @@ function targets(seed: number, id: ScriptId, folder: string): number[] {
   const key = `${id} ${folder}`;
   let list = known.get(key);
   if (!list) {
-    const { extension, problem } = findScript(id);
+    const { extension, problems } = findScript(id);
     list = filesUnder(folder).filter((file) => {
       const candidate = fileAt(seed, file);
-      return candidate.problem === problem && (extension === undefined || candidate.extension === extension);
+      return problems.includes(candidate.problem) && (extension === undefined || candidate.extension === extension);
     });
     known.set(key, list);
   }

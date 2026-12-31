@@ -32,7 +32,7 @@ const DRAW_EXTENSION = 4;
 const extensions = Object.keys(balance.families) as Extension[];
 
 // Les écrans relisent les mêmes fichiers à chaque image : ceux de la partie en cours sont gardés, jamais plus.
-const MAX_KEPT = 2000;
+const MAX_KEPT = 5000;
 const kept = new Map<number, GameFile>();
 let keptSeed = -1;
 
@@ -124,12 +124,12 @@ const mostlyIn = new Map(balance.disks.flatMap(({ folders }, disk) => folders.ma
 
 function extensionAt(seed: number, id: number): Extension {
   if (id <= balance.opening.length) return balance.opening[id - 1].extension;
-  const total = extensions.reduce((sum, extension) => sum + balance.families[extension].weight, 0);
   const random = randomFrom(seed, DRAW_EXTENSION, id);
   const disk = balance.disks[diskOf(id) - 1];
   if (disk && random() < disk.mostlyShare) return mostlyIn.get(folderOf(id))!;
-  let left = random() * total;
-  return extensions.find((extension) => (left -= balance.families[extension].weight) < 0) ?? extensions[0];
+  const weightOf = (extension: Extension) => (disk ? disk.weights[extension] ?? 0 : balance.families[extension].weight);
+  let left = random() * extensions.reduce((sum, extension) => sum + weightOf(extension), 0);
+  return extensions.find((extension) => (left -= weightOf(extension)) < 0) ?? extensions[0];
 }
 
 // Chaque numéro a sa place dans la liste de noms mélangée. Un nom qui revient prend un numéro.

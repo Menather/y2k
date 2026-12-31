@@ -1,15 +1,8 @@
 import { expect, test } from "vitest";
 import { balance } from "../src/game";
-import { play, playDisk1, PLAYERS } from "./autoplayer";
+import { minutes, play, PLAYERS, spread } from "./autoplayer";
 
 const RUNS = 1000;
-
-const quantile = (values: number[], q: number): number =>
-  [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(q * values.length))];
-const minutes = (ms: number): string => (ms / 60_000).toFixed(1);
-/** Médiane, puis l'étendue qui couvre 8 parties sur 10. */
-const spread = (values: number[], show: (value: number) => string = String): string =>
-  `${show(quantile(values, 0.5))} (${show(quantile(values, 0.1))} à ${show(quantile(values, 0.9))})`;
 
 const results = PLAYERS.map((player) => ({
   player,
@@ -38,33 +31,4 @@ test("le joueur automatique finit les 50 fichiers et peut presque toujours tout 
 
 test("rejouer la même graine donne exactement la même partie", () => {
   expect(play(1999, PLAYERS[1])).toEqual(play(1999, PLAYERS[1]));
-});
-
-test("le premier disque se finit, avec tous ses achats et sans longue attente", () => {
-  for (const player of PLAYERS) {
-    const games = Array.from({ length: 10 }, (_, seed) => playDisk1(play(seed, player).end, player));
-    const bought = [...balance.autoexec.scripts, ...balance.autoexec.upgrades]
-      .filter(({ cost }) => cost > 0)
-      .sort((a, b) => a.cost - b.cost)
-      .map(({ id, cost }) => {
-        const moments = games.flatMap((game) => game.bought[id] ?? []);
-        return `  ${id} (${cost} $) : ${moments.length ? spread(moments, minutes) : "jamais"} min, ${moments.length} parties sur ${games.length}`;
-      });
-    console.log(
-      [
-        `Premier disque, joueur ${player.name} : ${spread(games.map((game) => game.playedMs), minutes)} min,`,
-        `  ${spread(games.map((game) => game.byHand))} fichiers à la main, ${spread(games.map((game) => game.launches))} lancements,`,
-        `  ${spread(games.map((game) => game.fees))} $ de taxe, ${spread(games.map((game) => game.moneyLeft))} $ restants,`,
-        `  plus longue attente ${spread(games.map((game) => game.longestWaitMs / 1000))} s`,
-        ...bought,
-      ].join("\n"),
-    );
-    for (const game of games) expect(game).toMatchObject({ processed: 1000, remaining: 998_950 });
-  }
-});
-
-test("le premier disque se finit aussi sans aucune amélioration", () => {
-  const game = playDisk1(play(3, PLAYERS[1]).end, PLAYERS[1], { withUpgrades: false });
-  console.log(`Premier disque sans amélioration : ${minutes(game.playedMs)} min`);
-  expect(game.processed).toBe(1000);
 });

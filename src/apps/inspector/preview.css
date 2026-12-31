@@ -39,6 +39,13 @@
 .preview-metadata dd { margin: 0 0 6px; padding: 0 4px; font-weight: bold; }
 .preview-metadata dd:last-child { margin: 0; }
 
+.preview-archive { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
+.preview-archive table { width: 100%; border-collapse: collapse; }
+.preview-archive :is(th, td) { height: 21px; padding: 0 8px; font-size: 14px; line-height: 1; text-align: left; white-space: nowrap; }
+.preview-archive th { background: var(--face); box-shadow: var(--raised); font-weight: normal; }
+.preview-archive .number { text-align: right; }
+.preview-archive .preview-metadata { margin-top: 10px; }
+
 /* Un paragraphe dont chaque mot change de police. */
 .preview .font-0 { font: bold 19px "Courier New", "Liberation Mono", monospace; }
 .preview .font-1 { font: italic 14px Arial, "Liberation Sans", sans-serif; }

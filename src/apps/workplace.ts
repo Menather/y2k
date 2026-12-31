@@ -3,7 +3,7 @@ import { nextFile, type GameState } from "../game";
 /** L'application où la partie continue : le bilan, le dossier en cours, ou l'explorateur pour en choisir un autre. */
 export function workplace(game: GameState): string {
   if (game.phase === "finished") return "report";
-  if (game.guide === "monday" || game.guide === "drive") return "explorer";
+  if (game.guide !== null && ["monday", "drive", "delivery", "zip"].includes(game.guide)) return "explorer";
   if (game.disk > 0 && game.guide !== null) return "autoexec";
   // À la fin du tutoriel, le responsable montre encore File Inspector.
   if (game.guide === "upgrades" || game.guide === "goodbye") return "inspector";

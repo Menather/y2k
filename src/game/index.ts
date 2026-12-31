@@ -6,7 +6,7 @@ export {
 } from "./autoexec";
 export type { LogEntry, Progress, Run, ScriptState } from "./autoexec";
 export type { GameFile } from "./files";
-export { doneSet, filesIn, filesLeft, filesUnder, findFolder, firstFileOf, foldersOf } from "./folders";
+export { doneSet, extensionsOn, filesIn, filesLeft, filesUnder, findFolder, firstFileOf, foldersOf } from "./folders";
 export type { Folder } from "./folders";
 export { fileAt } from "./files";
 export {
@@ -17,5 +17,5 @@ export { answerGuide, guideStep, skipGuide } from "./guide";
 export type { GuideStep } from "./guide";
 export { analysisMessage, feedbackMessage } from "./messages";
 export { filePreview } from "./preview";
-export type { Line, Metadata, Preview } from "./preview";
+export type { Line, Metadata, PackedFile, Preview } from "./preview";
 export { loadGame, resetGame, saveGame } from "./save";

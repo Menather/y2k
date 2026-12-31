@@ -1,6 +1,6 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, currentFile, decide, fileAt, foldersOf, isRepaired, newGame,
+  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, currentFile, decide, doneSet, fileAt, foldersOf, isRepaired, newGame, nextScript, nextUpgrade,
   nextFile, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, summary, targetsLeft,
   type FileAction, type GameState, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
@@ -73,7 +73,10 @@ const LAUNCH_MS = 5000;
 const BLOCK_MS = 5000;
 const BLOCK_ACCURACY = 0.8;
 
-export interface FirstDisk extends Summary {
+const isScriptId = (id: string): boolean => balance.autoexec.scripts.some((script) => script.id === id);
+
+export interface DiskPlay extends Summary {
+  end: GameState;
   /** Moment de chaque achat sur ce disque. */
   bought: Partial<Record<ScriptId | UpgradeId, number>>;
   launches: number;
@@ -82,11 +85,11 @@ export interface FirstDisk extends Summary {
   moneyLeft: number;
 }
 
-/** Joue le premier disque : achète dans l'ordre des prix, lance dès que possible, et travaille à la main pendant ce temps. */
-export function playDisk1(end: GameState, player: Player, { withUpgrades = true } = {}): FirstDisk {
+/** Joue le disque suivant (`scriptsFirst` : économise pour le script avant toute amélioration) : achète dans l'ordre des prix, lance dès que possible, et travaille à la main pendant ce temps. */
+export function playDisk(end: GameState, player: Player, { withUpgrades = true, scriptsFirst = false } = {}): DiskPlay {
   const random = randomFrom(end.seed, 98);
   let state = skipGuide(startNextDisk(end));
-  const bought: FirstDisk["bought"] = {};
+  const bought: DiskPlay["bought"] = {};
   let launches = 0;
   let wait = 0;
   let longestWaitMs = 0;
@@ -94,11 +97,13 @@ export function playDisk1(end: GameState, player: Player, { withUpgrades = true 
   const shop = [
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
     ...(withUpgrades ? upgrades : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
-  ].sort((a, b) => a.cost - b.cost);
-  const paths = foldersOf(1).map(({ path }) => path);
+  ].filter(({ id }) => !state.scripts[id as ScriptId] && !state.upgrades.includes(id as UpgradeId)).sort((a, b) => (scriptsFirst ? Number(isScriptId(b.id)) - Number(isScriptId(a.id)) : 0) || a.cost - b.cost);
+  const paths = foldersOf(state.disk).map(({ path }) => path);
+  const files = foldersOf(state.disk).flatMap((folder) => folder.files);
 
   while (state.phase !== "finished") {
-    const wanted = shop.find(({ id }) => id !== "txt" && bought[id] === undefined);
+    // Ce qui attend un autre disque ne bloque pas la suite.
+    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id));
     if (wanted?.can()) {
       state = advance(state, SHOP_MS);
       if (state.phase === "finished") break;
@@ -133,10 +138,11 @@ export function playDisk1(end: GameState, player: Player, { withUpgrades = true 
     const covered = (id: number) => {
       if (state.crashed.includes(id)) return false;
       const file = fileAt(state.seed, id);
-      return scripts.some((s) => state.scripts[s.id] && s.problem === file.problem && (!s.extension || s.extension === file.extension));
+      return scripts.some((s) => state.scripts[s.id] && s.problems.includes(file.problem) && (!s.extension || s.extension === file.extension));
     };
     if (state.phase === "waiting") {
-      const next = foldersOf(1).flatMap(({ files }) => files).find((id) => !state.done.includes(id) && !covered(id));
+      const done = doneSet(state.done);
+      const next = files.find((id) => !done.has(id) && !covered(id));
       if (next === undefined) {
         state = advance(state, 1000);
         wait += 1000;
@@ -152,5 +158,13 @@ export function playDisk1(end: GameState, player: Player, { withUpgrades = true 
     const good = currentFile(state)?.correctAction;
     if (good) state = decide(state, random() < HELPED_ACCURACY ? good : good === "delete" ? "validate" : "delete");
   }
-  return { ...summary(state), bought, launches, longestWaitMs, moneyLeft: state.money };
+  return { ...summary(state), end: state, bought, launches, longestWaitMs, moneyLeft: state.money };
 }
+
+// Pour les résumés de parties simulées.
+const quantile = (values: number[], q: number): number =>
+  [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(q * values.length))];
+export const minutes = (ms: number): string => (ms / 60_000).toFixed(1);
+/** Médiane, puis l'étendue qui couvre 8 parties sur 10. */
+export const spread = (values: number[], show: (value: number) => string = String): string =>
+  `${show(quantile(values, 0.5))} (${show(quantile(values, 0.1))} à ${show(quantile(values, 0.9))})`;

@@ -1,0 +1,47 @@
+import { expect, test } from "vitest";
+import { balance } from "../src/game";
+import { minutes, play, playDisk, PLAYERS, spread } from "./autoplayer";
+
+const GAMES = 6;
+const DISKS = [
+  { name: "D:", processed: 1000, remaining: 998_950 },
+  { name: "E:", processed: 2500, remaining: 996_450 },
+];
+const shop = [...balance.autoexec.scripts, ...balance.autoexec.upgrades];
+
+test.each(PLAYERS)("joueur $name : chaque disque se finit, avec presque tous ses achats", (player) => {
+  let ends = Array.from({ length: GAMES }, (_, seed) => play(seed, player).end);
+  for (const [index, { name, processed, remaining }] of DISKS.entries()) {
+    // Une partie sur deux économise pour le script avant toute amélioration.
+    const games = ends.map((end, seed) => playDisk(end, player, { scriptsFirst: seed % 2 === 1 }));
+    ends = games.map(({ end }) => end);
+    const offers = shop.filter(({ cost, disk = 1 }) => cost > 0 && disk === index + 1);
+    const bought = offers.map(({ id, cost }) => {
+      const moments = games.flatMap((game) => game.bought[id] ?? []);
+      return `  ${id} (${cost} $) : ${moments.length ? spread(moments, minutes) : "jamais"} min, ${moments.length} parties sur ${GAMES}`;
+    });
+    console.log(
+      [
+        `Disque ${name}, joueur ${player.name} : ${spread(games.map((game) => game.playedMs), minutes)} min,`,
+        `  ${spread(games.map((game) => game.byHand))} fichiers à la main, ${spread(games.map((game) => game.launches))} lancements,`,
+        `  ${spread(games.map((game) => game.earned))} $ gagnés, ${spread(games.map((game) => game.fees))} $ de taxe, ${spread(games.map((game) => game.moneyLeft))} $ restants,`,
+        `  plus longue attente ${spread(games.map((game) => game.longestWaitMs / 1000))} s`,
+        ...bought,
+      ].join("\n"),
+    );
+    for (const game of games) {
+      expect(game).toMatchObject({ processed, remaining });
+      expect(offers.filter(({ id }) => game.bought[id] === undefined).length).toBeLessThanOrEqual(1);
+    }
+  }
+}, 30_000);
+
+test("les disques se finissent aussi sans aucune amélioration", () => {
+  let { end } = play(3, PLAYERS[1]);
+  for (const { name, processed } of DISKS) {
+    const game = playDisk(end, PLAYERS[1], { withUpgrades: false });
+    console.log(`Disque ${name} sans amélioration : ${minutes(game.playedMs)} min`);
+    expect(game.processed).toBe(processed);
+    end = game.end;
+  }
+}, 30_000);

@@ -30,6 +30,8 @@ function sceneOf(step: GuideStep): Scene {
     case "upgrades": return { ...inspector, target: "upgrades", room: "beside" };
     case "goodbye": return { ...inspector, target: "next", ring: false };
     case "monday": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "zip": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "delivery":
     case "drive": return { app: "explorer", target: "tree", ring: true, room: "below" };
     case "hole":
     case "wrongBlock": return { ...autoexec, target: "blocks" };

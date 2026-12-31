@@ -2,13 +2,15 @@ import data from "../../data/balance.json";
 
 export type FileAction = "validate" | "correct" | "delete";
 export type Extension = keyof typeof data.families;
-export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata";
+export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header";
 /** Les améliorations de File Inspector, puis celles d'AutoExec 2000. */
 export type InspectorUpgradeId = "ram" | "inspector" | "mouse";
-export type AutoUpgradeId = 
-  | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "glasses" | "lamp" | "subfolders" | "secondScript";
+export type AutoUpgradeId =
+  | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "glasses" | "lamp" | "subfolders" | "secondScript"
+  | "cord" | "alphabet" | "coffee" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "monitor" | "thirdScript" | "margins" | "overclock"
+  | "vacuum" | "generator" | "cpu3" | "chair";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
-export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval";
+export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
 export type Disk = number;
 
@@ -35,6 +37,8 @@ export interface Upgrade<Id extends UpgradeId = UpgradeId> {
   subfolders?: boolean;
   /** Nombre de scripts en même temps. */
   runs?: number;
+  /** Premier disque où l'achat est en vente. Sans numéro : dès le premier. */
+  disk?: Disk;
 }
 
 /** Les fichiers qu'un script sait traiter. Sans extension : tous les types. */
@@ -42,7 +46,9 @@ export interface Script {
   id: ScriptId;
   cost: number;
   extension?: Extension;
-  problem: Problem;
+  problems: Problem[];
+  /** Premier disque où le script est en vente. Sans numéro : dès le premier. */
+  disk?: Disk;
 }
 
 export interface Balance {
@@ -68,15 +74,17 @@ export interface Balance {
     folders: { files: number; mostly: Extension }[];
     /** Part des fichiers d'un dossier qui ont d'office son type courant. */
     mostlyShare: number;
-    problems: Record<Extension, Problem[]>;
+    /** Poids de chaque type de fichier, hors du type courant. Un type absent n'est pas sur ce disque. */
+    weights: Partial<Record<Extension, number>>;
+    problems: Partial<Record<Extension, Problem[]>>;
+    /** Part des fichiers sur lesquels un script plante : ils restent à traiter à la main. */
+    crashShare: number;
   }[];
   autoexec: {
     /** Durée d'un fichier dans un script, selon son type, sans amélioration. */
     fileMs: Record<Extension, number>;
     /** Part de l'argent d'un lancement que garde l'entreprise. */
     fee: number;
-    /** Part des fichiers sur lesquels un script plante : ils restent à traiter à la main. */
-    crashShare: number;
     runs: number;
     /** Lignes gardées par le journal. */
     logLines: number;
