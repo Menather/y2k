@@ -1,6 +1,6 @@
 import type { Extension } from "../../game";
 
-const COLORS: Record<Extension, string> = { TXT: "#404040", JPG: "#800080", DOC: "#000080", XLS: "#006000", ZIP: "#905000", EXE: "#006070", DLL: "#a01860" };
+const COLORS: Record<Extension, string> = { TXT: "#404040", JPG: "#800080", DOC: "#000080", XLS: "#006000", ZIP: "#905000", EXE: "#006070", DLL: "#a01860", DAT: "#603818" };
 
 const GLYPHS: Record<Extension, string> = {
   TXT: "M9 6h8v1H9zM9 9h8v1H9zM9 12h14v1H9z",
@@ -9,6 +9,7 @@ const GLYPHS: Record<Extension, string> = {
   XLS: "M9 5h10v1H9zM9 8h10v1H9zM9 11h10v1H9zM9 14h10v1H9zM9 5h1v10H9zM13 5h1v10h-1zM18 5h1v10h-1z",
   EXE: "M9 4h14v3H9zM9 7h1v6H9zM22 7h1v6h-1zM9 13h14v1H9zM12 9h8v2h-8z",
   DLL: "M9 4h3v10H9zM13 4h3v10h-3zM17 6h3v8h-3zM8 14h15v1H8z",
+  DAT: "M12 4h8v1h1v4h-1v1h-3v2h-3V8h4V6h-4v2h-3V5h1zM14 13h3v2h-3z",
   ZIP: "M12 2h2v2h-2zM14 4h2v2h-2zM12 6h2v2h-2zM14 8h2v2h-2zM12 10h4v4h-4z",
 };
 

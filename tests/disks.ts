@@ -9,10 +9,11 @@ const DISKS = [
   { name: "E:", processed: 2500, remaining: 996_450 },
   { name: "F:", processed: 5000, remaining: 991_450 },
   { name: "G:", processed: 10_000, remaining: 981_450 },
+  { name: "H:", processed: 20_000, remaining: 961_450 },
 ];
 const shop = [...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
-export const TIMEOUT_MS = 90_000;
+export const TIMEOUT_MS = 240_000;
 
 /** Chaque disque se finit, avec presque tous ses achats. */
 export function playEveryDisk(player: Player): void {

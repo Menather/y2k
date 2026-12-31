@@ -21,8 +21,8 @@ interface Props {
 export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, current }: Props) {
   const tiles = useMemo(() => {
     const files = filesUnder(folder).map((id) => fileAt(seed, id));
-    // La racine carrée garde les gros fichiers plus gros, sans rendre les petits invisibles.
-    return treemap(files.map(({ id, sizeKb }) => ({ id, weight: Math.sqrt(sizeKb) })), WIDTH, HEIGHT);
+    // La racine carrée garde les gros fichiers plus gros, sans rendre les petits, ou les vides, invisibles.
+    return treemap(files.map(({ id, sizeKb }) => ({ id, weight: Math.sqrt(Math.max(1, sizeKb)) })), WIDTH, HEIGHT);
   }, [seed, folder]);
   const processed = doneSet(done);
   const running = current.split(" ").map(Number);

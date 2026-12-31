@@ -17,6 +17,8 @@
 .autoexec-list span { font-size: 14px; }
 .autoexec-list small { font-size: 12px; color: var(--dark); }
 .autoexec-list .locked { color: #606060; }
+.autoexec-list.tight h2 { margin-block: 0; }
+.autoexec-list.tight button { padding-block: 0 1px; line-height: 1.05; }
 /* Achetable : le nom en gras, le prix en vert. */
 .autoexec-list .available :is(span, small) { font-weight: bold; }
 .autoexec-list .available small { color: #007000; }
@@ -51,10 +53,11 @@
 .mosaic .ZIP { --c: 232 128 32; }
 .mosaic .EXE { --c: 24 168 184; }
 .mosaic .DLL { --c: 240 120 176; }
+.mosaic .DAT { --c: 136 88 56; }
 .mosaic .crash { background: repeating-linear-gradient(45deg, #d00000 0 5px, #700000 5px 10px); }
 .mosaic-tiles .current { z-index: 1; outline: 2px solid #fff; outline-offset: -2px; box-shadow: 0 0 0 1px #000; }
-.mosaic-legend { display: flex; gap: 18px; }
-.mosaic-legend span { display: flex; align-items: center; gap: 6px; }
+.mosaic-legend { display: flex; justify-content: space-between; max-width: 780px; }
+.mosaic-legend span { display: flex; align-items: center; gap: 4px; }
 .mosaic-legend i { width: 14px; height: 14px; border: 1px solid #000; }
 
 .folders { flex: 1; min-height: 0; padding: 3px; background: #fff; overflow: auto; }

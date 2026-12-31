@@ -55,7 +55,7 @@ test("chaque copie reprend un fichier déjà traité, et un seul", () => {
 });
 
 test("problème, action, prix, nom et message vont ensemble", () => {
-  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct", header: "correct", expired: "correct", untrusted: "delete", dependency: "correct" };
+  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct", header: "correct", expired: "correct", untrusted: "delete", dependency: "correct", misnamed: "correct", empty: "delete", unknown: "validate" };
   for (const files of runs) {
     expect(new Set(files.map((file) => file.name)).size).toBe(files.length);
     for (const file of files) {
@@ -284,6 +284,48 @@ test("l'aperçu d'une DLL montre les fichiers dont elle a besoin, et il n'en man
     expect(files.filter(({ found }) => !found)).toHaveLength(missing);
     expect(missing > 0).toBe(file.problem === "dependency");
     for (const { version } of files) expect(version).toMatch(/^\d\.\d\d$/);
+    const { result, detail } = analysisMessage(file, []);
+    for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
+  }
+});
+
+test("les DAT arrivent avec le disque H:, 20 000 fichiers dans 60 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[4].folders.length).toBe(text.game.disks[4].length);
+  expect(foldersOf(5).filter((folder) => folder.files.length > 0)).toHaveLength(60);
+  expect(filesLeft([], "H:")).toBe(20_000);
+  const before = [0, 1, 2, 3, 4].flatMap((disk) => filesOn(1999, disk));
+  expect(before.some(({ extension }) => extension === "DAT")).toBe(false);
+  const files = filesOn(1999, 5);
+  expect(new Set([...before, ...files].map(({ name }) => name)).size).toBe(38_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  const copied = new Set<number>();
+  for (const file of files) {
+    expect(file.path).toBe(folderOf(file.id));
+    expect(file.realType !== undefined).toBe(file.extension === "DAT");
+    if (!file.copyOf) continue;
+    expect(byId.get(file.sourceId)).toMatchObject({ name: file.copyOf, correctAction: "validate", path: file.path });
+    expect(copied.has(file.sourceId)).toBe(false);
+    copied.add(file.sourceId);
+  }
+  const share = files.filter(({ extension }) => extension === "DAT").length / files.length;
+  expect(share).toBeGreaterThan(0.4);
+  expect(share).toBeLessThan(0.55);
+});
+
+test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce l'analyse", () => {
+  const unlabeled = filesOn(1999, 5).filter(({ extension }) => extension === "DAT");
+  expect(new Set(unlabeled.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty", "unknown", "duplicate"]));
+  for (const file of unlabeled) {
+    const preview = filePreview(1999, file);
+    if (preview.kind !== "data") throw new Error(preview.kind);
+    const { rows, realType, wrong } = preview;
+    expect(rows.length === 0).toBe(file.problem === "empty");
+    expect(file.sizeKb === 0).toBe(file.problem === "empty");
+    expect(wrong).toBe(file.problem === "misnamed");
+    if (file.problem === "misnamed") expect(realType).not.toBe("DAT");
+    if (file.problem === "none") expect(realType).toBe("DAT");
+    if (file.problem === "unknown") expect(realType).toBeNull();
+    if (realType) expect(rows[0].letters.startsWith(realType)).toBe(true);
     const { result, detail } = analysisMessage(file, []);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }

@@ -1,7 +1,7 @@
 import text from "../../data/text.json";
 import { balance, type Extension, type FileAction, type Problem } from "./balance";
 import { diskOf, firstFileOf, folderOf } from "./folders";
-import { intBetween, pick, randomFrom, shuffle } from "./random";
+import { intBetween, pick, randomFrom, shuffle, type Random } from "./random";
 
 export interface GameFile {
   /** Numéro du fichier, à partir de 1. */
@@ -21,6 +21,8 @@ export interface GameFile {
   copyOf: string | null;
   correctAction: FileAction;
   reward: number;
+  /** Pour un DAT, le vrai type que disent ses premiers octets. `null` : ils ne disent rien. */
+  realType?: Extension | null;
 }
 
 // Clés qui séparent les tirages : changer l'un ne décale pas les autres.
@@ -115,19 +117,29 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
   const extension = extensionAt(seed, id);
   const family = balance.families[extension];
   const problems = balance.disks[diskOf(id) - 1]?.problems[extension] ?? family.problems;
+  const sizeKb = intBetween(random, family.sizeKb);
+  const problem = action === "validate" ? healthyOr(random, id, family.puzzling) : action === "delete" ? family.unwanted! : pick(random, problems);
   return {
     id,
     ...fileName(seed, id, extension),
     sourceId: id,
     extension,
-    sizeKb: intBetween(random, family.sizeKb),
+    sizeKb: problem === "empty" ? 0 : sizeKb,
     path: folderOf(id),
-    problem: action === "validate" ? "none" : action === "delete" ? family.unwanted! : pick(random, problems),
+    problem,
     copyOf: null,
     correctAction: action,
     reward: intBetween(random, family.reward),
+    ...(extension === "DAT" ? { realType: realTypeOf(random, problem) } : {}),
   };
 }
+
+/** Un fichier à valider est sain, sauf la petite part qu'aucun script ne reconnaît. */
+const healthyOr = (random: Random, id: number, puzzling: Problem | undefined): Problem =>
+  puzzling && random() < (balance.disks[diskOf(id) - 1]?.puzzlingShare ?? 0) ? puzzling : "none";
+
+const realTypeOf = (random: Random, problem: Problem): Extension | null =>
+  problem === "misnamed" ? pick(random, extensions.filter((extension) => extension !== "DAT")) : problem === "none" ? "DAT" : null;
 
 const mostlyIn = new Map(balance.disks.flatMap(({ folders }, disk) => folders.map(({ mostly }, index) => [text.game.disks[disk][index], mostly])));
 

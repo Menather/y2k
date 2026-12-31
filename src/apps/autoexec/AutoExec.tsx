@@ -17,6 +17,8 @@ import { Repair } from "./Repair";
 
 type ItemId = ScriptId | AutoUpgradeId;
 const { scripts, upgrades, fee } = balance.autoexec;
+/** Au-delà, la liste se resserre : la prochaine amélioration reste visible sans défiler. */
+const ROOMY_SCRIPTS = 9;
 const isScript = (id: ItemId): id is ScriptId => scripts.some((script) => script.id === id);
 
 /** AutoExec 2000 : les scripts et les améliorations à gauche, le script ou la mosaïque au centre, le journal en bas. */
@@ -48,6 +50,7 @@ export function AutoExec({ open }: ContentProps) {
     setView(null);
   };
 
+  const listed = scripts.filter((script) => game.scripts[script.id] || script.id === nextScript(game));
   const canBuyItem = isScript(selected) ? canBuyScript(game, selected) : canBuy(game, selected);
   const crashed = crashedLeft(game);
   const commands = [
@@ -117,13 +120,13 @@ export function AutoExec({ open }: ContentProps) {
       </div>
       <div className="autoexec-panes">
         <nav
-          className="autoexec-list sunken"
+          className={`autoexec-list sunken${listed.length > ROOMY_SCRIPTS ? " tight" : ""}`}
           onKeyDown={(event) => {
             if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
           }}
         >
           <h2>{t.scriptsTitle}</h2>
-          {scripts.filter((script) => game.scripts[script.id] || script.id === nextScript(game)).map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
+          {listed.map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
           <h2>{t.upgradesTitle}</h2>
           {/* À vendre en premier, puis la dernière achetée : la suite reste visible sans faire défiler. */}
           {upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).reverse().map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}

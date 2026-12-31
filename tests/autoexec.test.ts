@@ -381,6 +381,50 @@ test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent e
   balance.disks[3].crashShare = crashShares[3];
 });
 
+test("après G:, le script des DAT supprime les vides, renomme et valide, mais laisse les inconnus au joueur", () => {
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 5);
+  const finished: GameState = {
+    ...rich, disk: 4, phase: "finished", done: foldersOf(4).flatMap(({ files }) => files), processed: 18_550, byScripts: 10_000, folder: "G:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(before(balance.autoexec.scripts).map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { saved: true, files: 1, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+  };
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: 5, processed: 18_550, done: [], money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "crate", folder: "H:\\UNKNOWN\\NO_LABEL" });
+  expect(currentMail(start)).toBe("mysteries");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "dat" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  expect([nextScript(start), nextManual(start), nextUpgrade(start)]).toEqual(["dat", "cards", "slippers"]);
+  saveGame(start);
+  expect(loadGame()).toEqual(start);
+
+  balance.disks[4].crashShare = 0;
+  const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 999_999 }, "dat"), "cpu6");
+  expect(nextUpgrade(bought)).toBeUndefined();
+  const end = finish(runScript(fill(bought, "dat", 0, 0, 0), "dat", "H:\\UNKNOWN"));
+  const files = end.done.map((id) => fileAt(1999, id));
+  expect(files.length).toBeGreaterThan(100);
+  expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["DAT"]));
+  expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty"]));
+
+  // Un inconnu : ni ce script, ni celui des fichiers sains. Seul le joueur le valide.
+  const folder = foldersOf(5).find(({ files: ids }) => ids.some((id) => fileAt(1999, id).problem === "unknown"))!;
+  const unknown = folder.files.find((id) => fileAt(1999, id).problem === "unknown")!;
+  const after = (["dat", "approval"] as const).reduce((state, id) => finish(runScript(state, id, folder.path)), end);
+  expect(after.done).not.toContain(unknown);
+  const decided = decide(advance(openFile(after, unknown), 99_999), "validate");
+  expect(decided.lastDecision).toMatchObject({ fileId: unknown, right: true });
+
+  const running = ["AIRPORT", "KITCHEN", "WEATHER", "ZOO", "SCHOOL", "BANK", "HOTEL"].reduce((state, name) => runScript(state, "dat", `H:\\${name}`), end);
+  expect(running.runs).toHaveLength(6);
+  saveGame(running);
+  expect(loadGame()).toEqual(running);
+  balance.disks[4].crashShare = crashShares[4];
+});
+
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {
   const start: GameState = { ...skipGuide(startNextDisk({ ...rich, phase: "finished", processed: 1050, upgrades: ["ram", "inspector", "mouse", "glasses", "lamp"] })), money: 9999 };
   expect(canBuy(rich, "retriever")).toBe(false);

@@ -167,4 +167,39 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#a00000" d="M5 8h1v5H5zM7 8h1v5H7zM4 9h5v1H4zM4 11h5v1H4zM11 8h1v5h-1zM10 9h1v1h-1z" />
     </>
   ),
+  cards: (
+    <>
+      <path fill="#000" d="M4 2h15v10h-3v5H1V6h3z" /><path fill="#fff8d8" d="M5 3h13v8H5z" /><path fill="#fff" d="M2 7h13v9H2z" /><path fill="#000080" d="M4 9h4v4H4z" /><path fill="#404040" d="M9 9h5v1H9zM9 11h4v1H9zM4 14h9v1H4z" />
+    </>
+  ),
+  cushion: (
+    <>
+      <path fill="#000" d="M1 6h2V5h14v1h2v3h-1v5h1v3h-2v1H3v-1H1v-3h1V9H1z" /><path fill="#8020a0" d="M3 6h14v3h-1v5h1v3H3v-3h1V9H3z" /><path fill="#c060e0" d="M4 7h11v1H4z" /><path fill="#ffc000" d="M2 7h1v1H2zM17 7h1v1h-1zM2 15h1v1H2zM17 15h1v1h-1zM9 11h2v2H9z" /><path fill="#000" d="M6 1h8v5H6z" /><path fill="#fff" d="M7 2h6v4H7z" />
+    </>
+  ),
+  accent: (
+    <>
+      <path fill="#000" d="M2 2h16v1h1v10h-1v1h-7v1h-1v1H9v1H8v1H6v-4H2v-1H1V3h1z" /><path fill="#fff" d="M2 3h16v10h-8v1H9v1H8v1H7v-3H2z" /><path fill="#0050c0" d="M4 5h4v6H4z" /><path fill="#e0e0e0" d="M8 5h4v6H8z" /><path fill="#d02020" d="M12 5h4v6h-4z" />
+    </>
+  ),
+  waxSeal: (
+    <>
+      <path fill="#000" d="M1 3h18v13H1z" /><path fill="#fff0c8" d="M2 4h16v11H2z" /><path fill="#a08040" d="M2 4h2v1h2v1h2v1h4V6h2V5h2V4h2v1h-2v1h-2v1h-2v1H8V7H6V6H4V5H2z" /><path fill="#600000" d="M7 7h6v1h1v5h-1v1H7v-1H6V8h1z" /><path fill="#d02020" d="M7 8h6v5H7z" /><path fill="#ff8080" d="M9 9h2v3H9z" />
+    </>
+  ),
+  photo: (
+    <>
+      <path fill="#000" d="M2 1h16v18H2z" /><path fill="#fff" d="M3 2h14v16H3z" /><path fill="#80c0f0" d="M4 3h12v10H4z" /><path fill="#603008" d="M8 4h4v2H8z" /><path fill="#f0b080" d="M8 6h4v4H8z" /><path fill="#202080" d="M6 10h8v3H6z" /><path fill="#d02020" d="M5 15h2v1H5zM7 14h2v1H7zM9 15h3v1H9zM12 14h3v1h-3z" />
+    </>
+  ),
+  waitingList: (
+    <>
+      <path fill="#000" d="M3 3h4V1h6v2h4v16H3z" /><path fill="#b07030" d="M4 4h12v14H4z" /><path fill="#fff" d="M5 5h10v12H5z" /><path fill="#c0c0c0" d="M8 2h4v3H8z" /><path fill="#d02020" d="M6 7h2v1H6zM6 10h2v1H6zM6 13h2v1H6z" /><path fill="#404040" d="M9 7h5v1H9zM9 10h4v1H9zM9 13h5v1H9z" />
+    </>
+  ),
+  monocle: (
+    <>
+      <path fill="#604000" d="M6 1h7v1h2v2h1v7h-1v2h-2v1H6v-1H4v-2H3V4h1V2h2z" /><path fill="#ffc000" d="M6 2h7v1h2v8h-2v2H6v-2H4V3h2z" /><path fill="#c8f0ff" d="M7 4h5v1h1v5h-1v1H7v-1H6V5h1z" /><path fill="#fff" d="M7 5h2v2H7z" /><path fill="#604000" d="M14 13h1v2h1v2h-1v1h-2v1h-3v-1h3v-1h1v-2h-1v-1z" />
+    </>
+  ),
 };

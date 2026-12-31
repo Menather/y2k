@@ -39,11 +39,12 @@
 .preview-metadata dd { margin: 0 0 6px; padding: 0 4px; font-weight: bold; }
 .preview-metadata dd:last-child { margin: 0; }
 
-.preview-program { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
-.preview-program pre { margin: 0; padding: 4px 0 4px 8px; font: 13px/17px "Courier New", "Liberation Mono", monospace; }
-.preview-program pre > span { display: grid; grid-template-columns: 36ch 12ch; }
-.preview-program pre > span > span { color: var(--dark); }
-.preview-program .preview-metadata { margin-top: 10px; }
+:is(.preview-program, .preview-data) { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
+:is(.preview-program, .preview-data) pre { margin: 0; padding: 4px 0 4px 8px; font: 13px/17px "Courier New", "Liberation Mono", monospace; }
+:is(.preview-program, .preview-data) pre > span { display: grid; grid-template-columns: 36ch 12ch; }
+:is(.preview-program, .preview-data) pre > span > span { color: var(--dark); }
+:is(.preview-program, .preview-data) .preview-metadata { margin-top: 10px; }
+.preview-nothing { padding: 10px 12px; }
 
 :is(.preview-archive, .preview-library) { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px; padding-right: 10px; }
 :is(.preview-archive, .preview-library) table { width: 100%; border-collapse: collapse; }
