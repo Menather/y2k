@@ -1,7 +1,7 @@
-import { advanceRuns, analysisSpeed, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
-import { balance, type Disk, type FileAction, type ScriptId, type Upgrade, type UpgradeId } from "./balance";
+import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { balance, type Disk, type FileAction, type ScriptId, type InspectorUpgradeId, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
-import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, hasDisk } from "./folders";
+import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
 
 /**
  * - `waiting` : aucun fichier ouvert, le joueur en choisit un.
@@ -12,21 +12,24 @@ import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, 
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic"] as const;
 export type MailId = (typeof MAILS)[number];
+/** Pour chaque disque après le tutoriel : le message de son arrivée, puis celui de sa fin. */
+const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"]];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
   autoexec: ["monday", "drive", "autoexec", "script", "folder", "works", "fee", "farewell"],
   archives: ["delivery", "zip"],
+  programs: ["shipment", "exe"],
 } as const;
 /** Ce que le responsable peut dire sur un disque. */
-export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives][disk] ?? [];
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
@@ -60,6 +63,8 @@ export interface GameState {
   readonly crashed: readonly number[];
   readonly upgrades: readonly UpgradeId[];
   readonly analysisLeftMs: number;
+  /** Temps restant avant d'ouvrir un fichier d'un autre dossier. 0 : aucune recherche. */
+  readonly searchLeftMs: number;
   readonly playedMs: number;
   /** Dernière décision, pour le message de réponse. */
   readonly lastDecision: Decision | null;
@@ -103,6 +108,7 @@ export function newGame(seed: number): GameState {
     crashed: [],
     upgrades: [],
     analysisLeftMs: 0,
+    searchLeftMs: 0,
     playedMs: 0,
     lastDecision: null,
     readMail: null,
@@ -151,6 +157,31 @@ export function nextFile(state: GameState): number | null {
   return left.find((id) => id > (last ?? 0)) ?? left[0] ?? null;
 }
 
+/** Le prochain fichier à traiter dans un autre dossier : les dossiers se suivent comme dans l'explorateur, en boucle. */
+function fileElsewhere(state: GameState): number | null {
+  const done = doneSet(state.done);
+  const last = state.lastDecision?.fileId;
+  const folders = foldersOf(state.disk);
+  const here = folders.findIndex(({ path }) => path === (last === undefined ? state.folder : folderOf(last)));
+  const files = [...folders.slice(here + 1), ...folders.slice(0, here + 1)].flatMap((folder) => folder.files);
+  return files.find((id) => !done.has(id)) ?? null;
+}
+
+/** Le dossier est fini : la recherche commence, si le joueur l'a achetée. */
+const startSearch = (state: GameState): GameState =>
+  state.phase === "waiting" && nextFile(state) === null ? { ...state, searchLeftMs: searchMs(state) } : state;
+
+/** Le joueur préfère choisir lui-même. */
+export const stopSearch = (state: GameState): GameState => (state.searchLeftMs === 0 ? state : { ...state, searchLeftMs: 0 });
+
+/** Durée d'une recherche avec les améliorations possédées, ou 0 sans la première. */
+export const searchMs = (state: GameState): number => owned(state).reduce((ms, upgrade) => upgrade.searchMs ?? ms, 0);
+
+/** Les améliorations du travail à la main. Après le tutoriel, elles se vendent une par une, comme dans AutoExec 2000. */
+const forInspector: Upgrade<InspectorUpgradeId>[] = [...balance.upgrades, ...balance.manualUpgrades];
+export const nextManual = (state: GameState): InspectorUpgradeId | undefined =>
+  forInspector.find(({ id, disk = 0 }) => disk <= state.disk && !state.upgrades.includes(id))?.id;
+
 const tutorialLeft = (done: readonly number[]): boolean => filesLeft(done, folderOf(1)) > 0;
 
 /** Pendant le tutoriel, seul son dossier s'ouvre : le responsable veut d'abord le finir. Sur le premier disque, c'est le premier script. */
@@ -171,18 +202,23 @@ export function openFile(state: GameState, chosen?: number): GameState {
   if (heldByGuide(state, id)) return state;
   // Se mettre au travail vaut une réponse : le responsable n'attend pas son bouton.
   const guide: Guide = state.disk === 0 && state.guide !== null && tutorialLeft(state.done) ? "files" : null;
-  return { ...state, phase: "analyzing", fileId: id, guide, folder: folderOf(id), analysisLeftMs: analysisMs(state) };
+  return { ...state, phase: "analyzing", fileId: id, guide, folder: folderOf(id), analysisLeftMs: analysisMs(state), searchLeftMs: 0 };
 }
 
-/** Affiche un dossier dans l'explorateur. */
+/** Affiche un dossier dans l'explorateur. Le joueur cherche lui-même : la recherche s'arrête. */
 export function openFolder(state: GameState, path: string): GameState {
-  return path === state.folder || !findFolder(path) ? state : { ...state, folder: path };
+  return path === state.folder || !findFolder(path) ? state : { ...state, folder: path, searchLeftMs: 0 };
 }
 
 /** Fait passer le temps de jeu. L'écran l'appelle avec la durée écoulée depuis le dernier appel. */
 export function advance(state: GameState, ms: number): GameState {
   if (state.phase === "finished" || !(ms > 0)) return state;
   const next = advanceRuns({ ...state, playedMs: state.playedMs + ms }, ms);
+  if (next.phase === "waiting" && next.searchLeftMs > 0) {
+    const searchLeftMs = Math.max(0, next.searchLeftMs - ms);
+    const found = searchLeftMs === 0 ? fileElsewhere(next) : null;
+    return found === null ? { ...next, searchLeftMs } : openFile(next, found);
+  }
   if (next.phase !== "analyzing") return next;
   const analysisLeftMs = Math.max(0, next.analysisLeftMs - ms);
   return { ...next, analysisLeftMs, phase: analysisLeftMs === 0 ? "deciding" : "analyzing" };
@@ -211,13 +247,14 @@ export function decide(state: GameState, action: FileAction): GameState {
     earned: state.earned + reward,
     lastDecision: { fileId: file.id, action, right, reward },
   });
-  return hasEffect(next, "autoOpenNext") ? openFile(next) : next;
+  return startSearch(hasEffect(next, "autoOpenNext") ? openFile(next) : next);
 }
 
 export function canBuy(state: GameState, id: UpgradeId): boolean {
   const upgrade = findUpgrade(id);
-  const forInspector = (balance.upgrades as Upgrade[]).includes(upgrade);
-  if (!forInspector && (state.disk === 0 || nextUpgrade(state) !== id)) return false;
+  // Pendant le tutoriel, les trois premières s'achètent dans l'ordre que le joueur veut.
+  const onSale = state.disk === 0 ? (balance.upgrades as Upgrade[]).includes(upgrade) : id === nextManual(state) || id === nextUpgrade(state);
+  if (!onSale) return false;
   return state.phase !== "finished" && !state.upgrades.includes(id) && state.money >= upgrade.cost;
 }
 
@@ -234,13 +271,15 @@ export function buy(state: GameState, id: UpgradeId): GameState {
     analysisLeftMs: Math.min(next.analysisLeftMs, analysisMs(next)),
     runs: next.runs.map((run) => ({ ...run, leftMs: Math.round((run.leftMs * scriptMs(next, run.fileId)) / scriptMs(state, run.fileId)) })),
   };
-  return findUpgrade(id).autoOpenNext ? openFile(faster) : faster;
+  const { autoOpenNext, searchMs: search } = findUpgrade(id);
+  if (search) return next.searchLeftMs > 0 ? { ...faster, searchLeftMs: Math.min(next.searchLeftMs, search) } : startSearch(faster);
+  return autoOpenNext ? openFile(faster) : faster;
 }
 
 /** Durée d'une analyse avec les améliorations possédées. */
 export function analysisMs(state: GameState): number {
   const base = Math.min(balance.analysisMs, ...owned(state).map((upgrade) => upgrade.analysisMs ?? Infinity));
-  return Math.round(base / analysisSpeed(state));
+  return Math.round(base / owned(state).reduce((speed, { analysisFaster = 0 }) => speed * (1 + analysisFaster), 1));
 }
 
 /** Action à mettre en évidence, une fois l'analyse finie et si l'amélioration est achetée. */
@@ -252,8 +291,10 @@ export function suggestedAction(state: GameState): FileAction | null {
 /** Message de la direction à ce moment de la partie : un seul à la fois, le plus récent. */
 export function currentMail(state: GameState): MailId {
   const finished = state.phase === "finished";
-  if (state.disk > 1) return finished ? "overjoyed" : "archives";
-  if (state.disk > 0) return finished ? "delighted" : "monday";
+  if (state.disk > 0) {
+    const [arrival, end] = DISK_MAILS[state.disk - 1];
+    return finished ? end : arrival;
+  }
   if (finished) return "congratulations";
   return state.processed >= balance.budgetMailAt ? "budget" : "assignment";
 }
@@ -278,13 +319,13 @@ export function summary(state: GameState): Summary {
 /** Fichiers du disque traités à la main. */
 export const byHand = ({ done, byScripts }: GameState): number => done.length - byScripts;
 
-const owned = (state: GameState): Upgrade[] => balance.upgrades.filter(({ id }) => state.upgrades.includes(id));
+const owned = (state: GameState): Upgrade[] => forInspector.filter(({ id }) => state.upgrades.includes(id));
 
 const hasEffect = (state: GameState, effect: "highlightAction" | "autoOpenNext"): boolean =>
   owned(state).some((upgrade) => upgrade[effect]);
 
 function findUpgrade(id: UpgradeId): Upgrade {
-  const upgrade = [...balance.upgrades, ...balance.autoexec.upgrades].find((candidate) => candidate.id === id);
+  const upgrade = [...forInspector, ...balance.autoexec.upgrades].find((candidate) => candidate.id === id);
   if (!upgrade) throw new Error(`Amélioration inconnue : ${id}`);
   return upgrade;
 }

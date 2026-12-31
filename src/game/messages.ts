@@ -22,5 +22,6 @@ export function feedbackMessage(state: GameState): string | null {
   const decision = state.lastDecision;
   if (!decision) return null;
   const { right, wrong } = text.game.feedback;
-  return decision.right ? right[decision.action] : wrong[fileAt(state.seed, decision.fileId).problem];
+  const { problem } = fileAt(state.seed, decision.fileId);
+  return decision.right ? right[problem === "untrusted" ? problem : decision.action] : wrong[problem];
 }

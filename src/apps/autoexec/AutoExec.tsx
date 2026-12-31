@@ -230,7 +230,7 @@ function Offer({ game, id, enabled, run }: { game: GameState; id: ItemId; enable
   const { name, effect } = isScript(id) ? t.scripts[id] : t.upgrades[id];
   const { cost } = (isScript(id) ? scripts : upgrades).find((item) => item.id === id)!;
   const upgrade = upgrades.find((candidate) => candidate.id === id);
-  const gain = upgrade?.faster ?? upgrade?.analysisFaster ?? 0;
+  const gain = upgrade?.faster ?? 0;
   const owned = !isScript(id) && game.upgrades.includes(id);
   return (
     <div className="offer sunken">

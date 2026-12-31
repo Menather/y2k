@@ -40,6 +40,16 @@
 .upgrade-effect { min-height: 2.7em; }
 .upgrades li .icon { grid-row: 1 / 4; margin-top: 6px; }
 .upgrades li div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.upgrades { display: flex; flex-direction: column; }
+/* Après le tutoriel, une seule à la fois : grise, puis en gras avec le prix en vert dès qu'elle est achetable. */
+.upgrades .single:not(.available) :is(.upgrade-name, .upgrade-effect, b) { color: #606060; font-weight: normal; }
+.upgrades .single.available b { color: #007000; }
+/* Ce qui est déjà acheté prend la place qui reste, et défile. */
+.upgrades-owned { flex: 1 1 0; display: flex; flex-direction: column; min-height: 80px; margin-top: 10px; }
+.upgrades-owned h2 { margin-bottom: 4px; }
+.upgrades-owned ul { flex: 1 1 0; display: block; min-height: 0; padding: 4px 8px; background: #fff; overflow: auto; }
+.upgrades-owned ul:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.upgrades .upgrades-owned li { display: block; padding: 0; box-shadow: none; }
 
 /* Achat possible : le nom prend l'allure d'une barre de titre active, après trois clignotements. Rien ne bouge autour. */
 .upgrades .available .upgrade-name { margin: -3px -3px 0 -5px; padding: 3px 3px 0 5px; background: var(--navy); color: #fff; animation: upgrade-available 0.7s step-end 3; }

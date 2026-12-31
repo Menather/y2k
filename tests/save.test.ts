@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const fresh = { phase: "waiting", processed: 0, money: 0 };
 // Une partie telle que l'enregistrait la 0.5.0.
-const old = ({ done: _, fileId: __, folder: ___, guide: ____, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, ...state }: GameState) => ({ version: 1, state });
+const old = ({ done: _, fileId: __, folder: ___, guide: ____, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, searchLeftMs: _13, ...state }: GameState) => ({ version: 1, state });
 const decided = decide(advance(openFile(newGame(1999)), balance.analysisMs), "validate");
 
 test("la partie reprend exactement où elle était", () => {
@@ -28,13 +28,13 @@ test("la partie reprend exactement où elle était", () => {
 
 test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
   expect(loadGame()).toMatchObject(fresh);
-  const good = { version: 4, state: decided };
+  const good = { version: 5, state: decided };
   const broken: unknown[] = [
-    null, 12, [], {}, { ...good, version: 99 }, { version: 4 },
+    null, 12, [], {}, { ...good, version: 99 }, { version: 5 },
     ...[
       { seed: -1 }, { phase: "lunch" }, { phase: "finished" }, { processed: 51 }, { processed: 1.5 }, { right: 2 },
       { money: -5 }, { money: "12" }, { upgrades: ["laser"] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
-      { playedMs: null }, { phase: "analyzing" }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" }, { guide: "lunch" },
+      { playedMs: null }, { phase: "analyzing" }, { searchLeftMs: 5 }, { searchLeftMs: null }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" }, { guide: "lunch" },
       { done: [] }, { done: [51] }, { done: ["1"] }, { done: null }, { fileId: 2 }, { fileId: 1, phase: "deciding" }, { phase: "deciding" },
       { folder: "C:\\NOWHERE" }, { folder: null },
       { disk: 9 }, { disk: 1 }, { earned: -1 }, { scripts: null }, { scripts: { txt: {} } }, { runs: [{}] }, { log: [{ kind: "ok" }] },
@@ -92,7 +92,7 @@ test("une partie de la 0.5.0 garde sa progression et retrouve son dossier", () =
 });
 
 test("une partie de la 0.6.0 reprend sans tutoriel, sauf si elle n'était pas commencée", () => {
-  const v2 = ({ guide: _, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, ...state }: GameState) => JSON.stringify({ version: 2, state });
+  const v2 = ({ guide: _, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, searchLeftMs: _13, ...state }: GameState) => JSON.stringify({ version: 2, state });
   stored.set(SAVE_KEY, v2(decided));
   expect(loadGame()).toEqual(skipGuide(decided));
   stored.set(SAVE_KEY, v2(newGame(1999)));

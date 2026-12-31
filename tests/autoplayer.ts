@@ -1,6 +1,6 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, currentFile, decide, doneSet, fileAt, foldersOf, isRepaired, newGame, nextScript, nextUpgrade,
+  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, currentFile, decide, doneSet, fileAt, foldersOf, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
   nextFile, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, summary, targetsLeft,
   type FileAction, type GameState, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
@@ -96,14 +96,14 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
   const { scripts, upgrades } = balance.autoexec;
   const shop = [
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
-    ...(withUpgrades ? upgrades : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
+    ...(withUpgrades ? [...balance.manualUpgrades, ...upgrades] : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
   ].filter(({ id }) => !state.scripts[id as ScriptId] && !state.upgrades.includes(id as UpgradeId)).sort((a, b) => (scriptsFirst ? Number(isScriptId(b.id)) - Number(isScriptId(a.id)) : 0) || a.cost - b.cost);
   const paths = foldersOf(state.disk).map(({ path }) => path);
   const files = foldersOf(state.disk).flatMap((folder) => folder.files);
 
   while (state.phase !== "finished") {
     // Ce qui attend un autre disque ne bloque pas la suite.
-    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id));
+    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id || nextManual(state) === id));
     if (wanted?.can()) {
       state = advance(state, SHOP_MS);
       if (state.phase === "finished") break;

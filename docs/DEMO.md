@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers) et le deuxième (E:, jeudi 9 décembre, 2 500 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers) et le troisième (F:, lundi 13 décembre, 5 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -75,8 +75,9 @@ L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations
 4. Le script traite les fichiers un par un : mosaïque des tailles, journal, temps restant. Il paie comme le travail à la main, moins 8 % de frais.
 5. Le joueur peut continuer à la main pendant ce temps.
 6. La durée dépend du type de fichier : 2 secondes pour un TXT, 2,5 pour un JPG, 3 pour un XLS, 3,5 pour un DOC.
-7. Douze améliorations, petites et peu chères : quatre fois « 25% faster » pour tous les scripts, « 50% faster » pour chaque type de fichier, deux pour l'analyse à la main, la licence des sous-dossiers et celle d'un second script à la fois. Avec les scripts, le joueur a quelque chose à acheter toutes les minutes environ, jusqu'à la 17e.
-8. Les scripts et les améliorations se vendent un par un : seuls le prochain script et la prochaine amélioration sont visibles. Dès que le joueur a de quoi, le nom passe en gras et le prix en vert.
+7. Dix améliorations de scripts, petites et peu chères : quatre fois « 25% faster » pour tous les scripts, « 50% faster » pour chaque type de fichier, la licence des sous-dossiers et celle d'un second script à la fois. Avec les scripts, le joueur a quelque chose à acheter toutes les minutes environ, jusqu'à la 17e.
+8. Les améliorations du travail à la main sont dans File Inspector, celles des scripts dans AutoExec 2000. Deux accélèrent l'analyse à la main sur D:.
+9. Dans chacun, scripts et améliorations se vendent un par un : seuls le prochain script et la prochaine amélioration sont visibles, avec ce qui est déjà acheté. Dès que le joueur a de quoi, le nom passe en gras et le prix en vert.
 
 Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.
 
@@ -93,10 +94,23 @@ Le joueur garde son argent, ses scripts et ses améliorations. Les fichiers sont
 1. Mr Sylvester présente le disque, puis les ZIP, en deux bulles. Rien n'est bloqué.
 2. L'aperçu d'un ZIP montre les fichiers qu'il contient. Son en-tête annonce un nombre de fichiers : s'il est faux, il faut corriger.
 3. Au début, aucun script du joueur ne corrige les ZIP. Il les traite à la main jusqu'à pouvoir acheter ZIP_HEADER_CHECK_v1.0, trois blocs à poser, qui valide les bons et corrige les autres.
-4. Seize améliorations suivent celles de D:, avec les mêmes effets : vitesse des scripts, vitesse par type, analyse à la main, troisième script à la fois. Les deux dernières sont peu chères : elles se gagnent pendant la fin du disque.
-5. Un script plante moins souvent par fichier, pour rester vers un plantage par minute.
+4. Treize améliorations de scripts suivent celles de D:, avec les mêmes effets : vitesse, vitesse par type, troisième script à la fois.
+5. Dans File Inspector, trois améliorations accélèrent l'analyse, et deux font chercher un autre dossier : quand celui du joueur est fini, File Inspector cherche 4 secondes, puis 2, et ouvre le premier fichier à traiter du dossier suivant. Ouvrir l'explorateur ou un fichier arrête la recherche. La souris à molette, elle, reste dans le dossier.
+6. Un script plante moins souvent par fichier, pour rester vers un plantage par minute.
 
-Durée simulée : 16 à 25 minutes, 19 pour un joueur moyen, dont environ 210 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
+Durée simulée : 15 à 25 minutes, 20 pour un joueur moyen, dont environ 230 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
+
+# Le troisième disque : F:, 5 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 40 dossiers, par service. Nouveauté : les EXE, environ un tiers des fichiers.
+
+1. Mr Sylvester présente le disque, puis les EXE, en deux bulles.
+2. L'aperçu d'un EXE montre ses octets, où se lisent quelques phrases, puis qui l'a signé et jusqu'à quand. Signature de la Worldwide Company encore valable : valider. Expirée : corriger. Signé par un inconnu : supprimer, sans que ce soit une copie.
+3. EXE_SIG_SCAN_v1.0, trois blocs à poser, fait ces trois actions.
+4. Dix-huit améliorations de scripts, dont un quatrième script à la fois, et une dernière pour la recherche d'un autre dossier, qui passe à 0,8 seconde.
+5. Aucun script ne corrige les années d'un DOC. Elles sont plus rares ici, pour que les fichiers à la main n'augmentent pas avec la taille du disque.
+
+Durée simulée : 16 à 26 minutes, 21 pour un joueur moyen, dont environ 210 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
 
 # Au programme
 
@@ -111,7 +125,7 @@ Durée simulée : 16 à 25 minutes, 19 pour un joueur moyen, dont environ 210 fi
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, EXE, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
+Pas encore : les disques suivants, plusieurs ordinateurs, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
 
 # Réussite
 

@@ -2,15 +2,18 @@ import data from "../../data/balance.json";
 
 export type FileAction = "validate" | "correct" | "delete";
 export type Extension = keyof typeof data.families;
-export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header";
-/** Les améliorations de File Inspector, puis celles d'AutoExec 2000. */
-export type InspectorUpgradeId = "ram" | "inspector" | "mouse";
+export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header" | "expired" | "untrusted";
+/** Les améliorations du travail à la main, dans File Inspector, puis celles des scripts, dans AutoExec 2000. */
+export type InspectorUpgradeId = "ram" | "inspector" | "mouse" | ManualUpgradeId;
+export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter";
 export type AutoUpgradeId =
-  | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "glasses" | "lamp" | "subfolders" | "secondScript"
-  | "cord" | "alphabet" | "coffee" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "monitor" | "thirdScript" | "margins" | "overclock"
-  | "vacuum" | "generator" | "cpu3" | "chair";
+  | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
+  | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
+  | "vacuum" | "generator" | "cpu3"
+  | "stripes" | "reading" | "cables" | "sky" | "fourthScript" | "stamp" | "poster" | "rounding" | "summary" | "dust" | "shoehorn" | "pen"
+  | "tailwind" | "spaces" | "bouncer" | "motor" | "staples" | "cpu4";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
-export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip";
+export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
 export type Disk = number;
 
@@ -18,7 +21,10 @@ export interface Family {
   weight: number;
   reward: [number, number];
   sizeKb: [number, number];
+  /** Les problèmes à corriger. */
   problems: Problem[];
+  /** Le problème d'un fichier à supprimer sans qu'il soit une copie. */
+  unwanted?: Problem;
 }
 
 export interface Upgrade<Id extends UpgradeId = UpgradeId> {
@@ -27,11 +33,13 @@ export interface Upgrade<Id extends UpgradeId = UpgradeId> {
   analysisMs?: number;
   highlightAction?: boolean;
   autoOpenNext?: boolean;
+  /** Durée de la recherche d'un autre dossier, une fois le dossier fini. */
+  searchMs?: number;
   /** Gain de vitesse des scripts, qui se multiplie avec les autres : 0.25 pour « 25% faster ». */
   faster?: number;
   /** Le gain ne vaut que pour ce type de fichier. */
   extension?: Extension;
-  /** Même gain, pour l'analyse d'un fichier ouvert à la main. */
+  /** Gain de vitesse de même sorte, pour l'analyse d'un fichier ouvert à la main. */
   analysisFaster?: number;
   /** Un lancement couvre aussi les sous-dossiers. */
   subfolders?: boolean;
@@ -67,6 +75,8 @@ export interface Balance {
   actionBlock: FileAction[];
   families: Record<Extension, Family>;
   upgrades: Upgrade<InspectorUpgradeId>[];
+  /** La suite, après le tutoriel : elles se vendent une par une, dans cet ordre. */
+  manualUpgrades: Upgrade<ManualUpgradeId>[];
   /** Les disques qui suivent le tutoriel. Chacun a ses dossiers dans data/text.json. */
   disks: {
     files: number;

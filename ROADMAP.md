@@ -53,4 +53,13 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Seize améliorations, durée simulée de 19 minutes
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 7 : le disque F:
+
+- [x] Passage de E: à F:, 5 000 fichiers dans 40 dossiers
+- [x] EXE : signature dans l'aperçu, script à acheter et à réparer, qui valide, corrige ou supprime
+- [x] Améliorations du travail à la main vendues seulement dans File Inspector, une par une après le tutoriel
+- [x] Dès E:, recherche automatique d'un autre dossier, en trois niveaux
+- [x] Dix-huit améliorations de scripts, durée simulée de 21 minutes
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

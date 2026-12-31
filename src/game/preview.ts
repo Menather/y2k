@@ -18,13 +18,17 @@ export type Preview =
   | { kind: "document"; title: string; paragraphs: Line[] }
   | { kind: "sheet"; sheet: string; header: string[]; rows: Line[][] }
   | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null }
-  | { kind: "archive"; files: PackedFile[]; metadata: Metadata };
+  | { kind: "archive"; files: PackedFile[]; metadata: Metadata }
+  | { kind: "program"; rows: ByteRow[]; signer: Piece; until: Piece };
 
 /** Ce qui est écrit dans une photo (sa taille) ou une archive (son nombre de fichiers), et la vraie valeur. */
 export interface Metadata { written: string; real: string }
 
 /** Une ligne du contenu d'une archive. */
 export interface PackedFile { name: string; sizeKb: number; date: string }
+
+/** Une ligne d'un programme : ses octets, et les mêmes en lettres quand ils en sont. */
+export interface ByteRow { bytes: string; letters: string }
 
 const DRAW_CONTENT = 5;
 const DRAW_DAMAGE = 6;
@@ -35,8 +39,12 @@ const SHEET_ROWS = 9;
 const FIRST_ID = 1001;
 const PACKED_FILES: [number, number] = [4, 7];
 const PACKED_KB: [number, number] = [2, 900];
+const ROW_BYTES = 12;
+const CODE_BYTES: [number, number] = [3, 9];
+const EXPIRED_YEARS: [number, number] = [1994, 1998];
+const VALID_YEARS: [number, number] = [2001, 2009];
 
-const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, people, departments, unreadable } = text.game;
+const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, unknownSigners, people, departments, unreadable } = text.game;
 
 /**
  * Aperçu d'un fichier, tiré d'un modèle de data/text.json dont les {trous} sont remplis au hasard : deux
@@ -98,6 +106,18 @@ export function filePreview(seed: number, file: GameFile): Preview {
       const real = String(packed.length);
       return { kind: "archive", files: packed, metadata: { written: damage ? pick(damage, wrongFileCounts) : real, real } };
     }
+    case "EXE": {
+      // Le programme se lit octet par octet : un en-tête, puis ses phrases, séparées par du code illisible.
+      const phrases = modelOf(files.EXE, subject).map((phrase) => write(phrase).map((piece) => piece.text).join(""));
+      const bytes = [extension, ...phrases].flatMap((phrase) => [...codesOf(phrase), ...machineCode(random)]);
+      const years = problem === "expired" ? EXPIRED_YEARS : VALID_YEARS;
+      return {
+        kind: "program",
+        rows: byteRows(bytes),
+        signer: problem === "untrusted" ? { text: pick(random, unknownSigners), bad: true } : { text: text.messages.company, bad: false },
+        until: { text: dateIn(random, years), bad: problem === "expired" },
+      };
+    }
   }
 }
 
@@ -116,12 +136,7 @@ const modelOf = <T>(models: Record<string, T>, subject: string): T => models[sub
 
 /** Remplit les trous : {date}, {risk} (une date de 2000), {person}, {department}, {10-99}, ou une valeur donnée. */
 function writer(random: Random, twoDigitYears: boolean) {
-  const twoDigits = (value: number) => String(value).padStart(2, "0");
-  const date = (years: [number, number]) => {
-    const day = `${twoDigits(intBetween(random, [1, 28]))}/${twoDigits(intBetween(random, [1, 12]))}`;
-    const year = String(intBetween(random, years));
-    return `${day}/${twoDigitYears ? year.slice(2) : year}`;
-  };
+  const date = (years: [number, number]) => dateIn(random, years, twoDigitYears);
   return (model: string, values: Record<string, string> = {}): Line =>
     model.split(/(\{[\w-]+\})/).filter(Boolean).map((part) => {
       const hole = /^\{([\w-]+)\}$/.exec(part)?.[1];
@@ -139,6 +154,27 @@ function writer(random: Random, twoDigitYears: boolean) {
     return String(intBetween(random, [min, max]));
   }
 }
+
+function dateIn(random: Random, years: [number, number], twoDigitYears = false): string {
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const day = `${twoDigits(intBetween(random, [1, 28]))}/${twoDigits(intBetween(random, [1, 12]))}`;
+  const year = String(intBetween(random, years));
+  return `${day}/${twoDigitYears ? year.slice(2) : year}`;
+}
+
+const codesOf = (phrase: string): number[] => [...phrase].map((char) => char.charCodeAt(0));
+/** Quelques octets qui ne sont jamais des lettres. */
+const machineCode = (random: Random): number[] =>
+  Array.from({ length: intBetween(random, CODE_BYTES) }, () => intBetween(random, random() < 0.5 ? [0, 31] : [128, 255]));
+
+const byteRows = (bytes: number[]): ByteRow[] =>
+  Array.from({ length: Math.ceil(bytes.length / ROW_BYTES) }, (_, row) => {
+    const line = bytes.slice(row * ROW_BYTES, (row + 1) * ROW_BYTES);
+    return {
+      bytes: line.map((byte) => byte.toString(16).toUpperCase().padStart(2, "0")).join(" "),
+      letters: line.map((byte) => (byte >= 32 && byte < 127 ? String.fromCharCode(byte) : ".")).join(""),
+    };
+  });
 
 /** Met un des premiers paragraphes dans plusieurs polices à la fois. */
 function mixFonts(random: Random, lines: Line[]): Line[] {

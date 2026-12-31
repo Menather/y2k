@@ -18,7 +18,7 @@ export function Story({ open }: { open: (id: string) => void }) {
   // Lire le message ne doit rien ouvrir : seule l'arrivée d'un autre message relance ceci.
   useEffect(() => {
     // Le responsable accueille le joueur en personne : son message de bienvenue attend dans la messagerie.
-    if (!read && !["assignment", "monday", "archives"].includes(mail)) open("messages");
+    if (!read && !["assignment", "monday", "archives", "programs"].includes(mail)) open("messages");
     else open(workplace(game));
   }, [mail, open]);
 

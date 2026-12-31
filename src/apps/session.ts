@@ -26,7 +26,7 @@ function replace(next: GameState): void {
 function isOnlyTime(before: GameState, after: GameState): boolean {
   const keys = Object.keys(after) as (keyof GameState)[];
   return (
-    keys.every((key) => ["playedMs", "analysisLeftMs", "runs"].includes(key) || before[key] === after[key]) &&
+    keys.every((key) => ["playedMs", "analysisLeftMs", "searchLeftMs", "runs"].includes(key) || before[key] === after[key]) &&
     before.runs.length === after.runs.length &&
     before.runs.every((run, index) => run.fileId === after.runs[index].fileId)
   );

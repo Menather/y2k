@@ -10,12 +10,12 @@ export { doneSet, extensionsOn, filesIn, filesLeft, filesUnder, findFolder, firs
 export type { Folder } from "./folders";
 export { fileAt } from "./files";
 export {
-  advance, advanceAway, analysisMs, buy, canBuy, canContinue, currentFile, currentMail, decide, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, startNextDisk, suggestedAction, summary,
+  advance, advanceAway, analysisMs, buy, canBuy, canContinue, currentFile, currentMail, decide, heldByGuide, newGame, nextFile, nextManual, openFile, openFolder, readMail, searchMs, startNextDisk, stopSearch, suggestedAction, summary,
 } from "./game";
 export type { Decision, GameState, MailId, Phase, Summary } from "./game";
 export { answerGuide, guideStep, skipGuide } from "./guide";
 export type { GuideStep } from "./guide";
 export { analysisMessage, feedbackMessage } from "./messages";
 export { filePreview } from "./preview";
-export type { Line, Metadata, PackedFile, Preview } from "./preview";
+export type { ByteRow, Line, Metadata, PackedFile, Preview } from "./preview";
 export { loadGame, resetGame, saveGame } from "./save";

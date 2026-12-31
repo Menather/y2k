@@ -6,8 +6,9 @@ const GAMES = 6;
 const DISKS = [
   { name: "D:", processed: 1000, remaining: 998_950 },
   { name: "E:", processed: 2500, remaining: 996_450 },
+  { name: "F:", processed: 5000, remaining: 991_450 },
 ];
-const shop = [...balance.autoexec.scripts, ...balance.autoexec.upgrades];
+const shop = [...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
 test.each(PLAYERS)("joueur $name : chaque disque se finit, avec presque tous ses achats", (player) => {
   let ends = Array.from({ length: GAMES }, (_, seed) => play(seed, player).end);
