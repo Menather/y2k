@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
-  advance, advanceAway, answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, crashedLeft, currentFile, currentMail, decide, feeOn, fileAt, foldersOf,
+  analysisMs, advance, advanceAway, answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, crashedLeft, currentFile, currentMail, decide, feeOn, fileAt, foldersOf,
   guideStep, heldByGuide, loadGame, newGame, nextScript, nextUpgrade, nextFile, openFile, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript,
-  summary, targetsLeft, type GameState, type ScriptId,
+  summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
 import { SAVE_KEY } from "../src/game/save";
 import { play, PLAYERS } from "./autoplayer";
@@ -34,6 +34,10 @@ const rich: GameState = { ...free, money: 5000 };
 const buyUpTo = (state: GameState, id: ScriptId): GameState =>
   state.scripts[id] ? state : buyUpTo(buyScript(state, nextScript(state)!), id);
 
+/** Même chose pour les améliorations. */
+const upgradeUpTo = (state: GameState, id: AutoUpgradeId): GameState =>
+  state.upgrades.includes(id) ? state : upgradeUpTo(buy(state, nextUpgrade(state)!), id);
+
 /** Pose les blocs donnés, 0 étant le bon, et enregistre. */
 const fill = (state: GameState, id: ScriptId, ...blocks: number[]): GameState =>
   saveScript(blocks.reduce((current, block, hole) => placeBlock(current, id, hole, block), state), id);
@@ -47,7 +51,7 @@ test("le lundi, l'argent repart de zéro, les achats restent et le premier scrip
   expect(startNextDisk(monday)).toBe(monday);
   expect(currentMail(monday)).toBe("monday");
   // Le tutoriel ne connaît pas les achats du deuxième.
-  expect(canBuy({ ...newGame(1), money: 9999 }, "cpu1")).toBe(false);
+  expect(canBuy({ ...newGame(1), money: 9999 }, "turbo")).toBe(false);
   expect(canBuyScript({ ...newGame(1), money: 9999 }, "doc")).toBe(false);
   expect(openFile(free, 3)).toBe(free);
 });
@@ -112,18 +116,20 @@ test("pendant qu'il tourne, un script ne change pas, et saute le fichier que le 
 test("les achats d'AutoExec 2000 changent la vitesse, la portée et le nombre de scripts", () => {
   let state = fill(rich, "txt", 0);
   expect(canChoose(state, "D:\\IT")).toBe(false);
-  expect(canBuy(state, "cpu2")).toBe(false);
-  state = buy(state, "cpu1");
-  expect(runScript(state, "txt", LOGS).runs[0].leftMs).toBe(1000);
-  expect(buy(buy(runScript(state, "txt", LOGS), "subfolders"), "cpu2").runs[0].leftMs).toBe(500);
-  // Chaque type a sa durée, et un achat en cours de fichier garde l'avancement.
-  const docs = fill(buyScript(state, "doc"), "doc", 0, 0);
-  const doc = runScript(docs, "doc", "D:\\HR\\COMPLAINTS");
-  expect(doc.runs[0].leftMs).toBe(1750);
   // Les améliorations se vendent dans l'ordre.
-  expect(nextUpgrade(state)).toBe("subfolders");
-  expect(buy(buy(advance(doc, 750), "subfolders"), "cpu2").runs[0].leftMs).toBe(500);
-  state = buy(state, "subfolders");
+  expect(nextUpgrade(state)).toBe("turbo");
+  expect(canBuy(state, "fastTxt")).toBe(false);
+  const speedOf = (current: GameState) => runScript(current, "txt", LOGS).runs[0].leftMs;
+  expect(speedOf(upgradeUpTo(state, "turbo"))).toBe(1600);
+  expect(speedOf(upgradeUpTo(state, "fastTxt"))).toBe(1067);
+  // Chaque type a sa durée, et un achat en cours de fichier garde l'avancement.
+  const doc = runScript(fill(buyScript(state, "doc"), "doc", 0, 0), "doc", "D:\\HR\\COMPLAINTS");
+  expect(doc.runs[0].leftMs).toBe(3500);
+  expect(buy(advance(doc, 1750), "turbo").runs[0].leftMs).toBe(1400);
+  expect(upgradeUpTo(doc, "fastTxt").runs[0].leftMs).toBe(2800);
+  // À la main aussi, l'analyse accélère.
+  expect(analysisMs(upgradeUpTo(state, "glasses"))).toBe(Math.round(analysisMs(state) / 1.5));
+  state = upgradeUpTo(state, "subfolders");
   expect(canChoose(state, "D:\\IT")).toBe(true);
   expect(canChoose(state, "D:")).toBe(false);
   expect(canChoose(state, "C:\\RECEPTION")).toBe(false);
@@ -132,7 +138,7 @@ test("les achats d'AutoExec 2000 changent la vitesse, la portée et le nombre de
   state = finish(runScript(state, "txt", LOGS));
   const one = runScript(state, "txt", "D:\\HR");
   expect(canRun(one, "txt", "D:\\IT")).toBe(false);
-  const licensed = buy(buy(one, "cpu2"), "secondScript");
+  const licensed = upgradeUpTo(one, "secondScript");
   expect(canRun(licensed, "txt", "D:\\HR\\CONTRACTS")).toBe(false);
   const two = runScript(licensed, "txt", "D:\\IT");
   expect(two.runs).toHaveLength(2);
@@ -177,7 +183,7 @@ test("le premier script se répare avec le responsable, qui explique la taxe et 
 });
 
 test("les six scripts laissent à la main les documents avec une année sur deux chiffres", () => {
-  let state = buy(buy(rich, "cpu1"), "subfolders");
+  let state = upgradeUpTo(rich, "subfolders");
   for (const { id } of balance.autoexec.scripts) {
     state = fill(buyScript(state, id), id, 0, 0, 0);
     for (const { path, depth } of foldersOf(1)) if (depth === 1) state = finish(runScript(state, id, path));

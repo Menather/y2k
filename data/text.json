@@ -254,22 +254,18 @@
       "delete": "Deleted"
     },
     "upgrades": {
-      "cpu1": {
-        "name": "Faster processor",
-        "effect": "Scripts run {faster}% faster."
-      },
-      "cpu2": {
-        "name": "Even faster processor",
-        "effect": "Scripts run {faster}% faster, instead of {before}%. The old processor was barely used. It is now a paperweight."
-      },
-      "subfolders": {
-        "name": "Subfolder license",
-        "effect": "A script can run on a whole department, with every folder inside it."
-      },
-      "secondScript": {
-        "name": "Second script license",
-        "effect": "Two scripts can run at the same time. Neither will ask about the other's salary."
-      }
+      "turbo": { "name": "Turbo button", "effect": "Scripts run {percent}% faster. It was on the front of the computer all along." },
+      "fastTxt": { "name": "Text accelerator", "effect": "Scripts process TXT files {percent}% faster. They skip the vowels." },
+      "glasses": { "name": "Reading glasses", "effect": "Files opened by hand are analyzed {percent}% faster. Useful when a script crashes." },
+      "cpu1": { "name": "Faster processor", "effect": "Scripts run {percent}% faster. The old processor is now a paperweight." },
+      "fastJpg": { "name": "Color reducer", "effect": "Scripts process JPG files {percent}% faster. Sixteen colors were enough." },
+      "subfolders": { "name": "Subfolder license", "effect": "A script can run on a whole department, with every folder inside it." },
+      "fastXls": { "name": "Pocket calculator", "effect": "Scripts process XLS files {percent}% faster. It is solar. Please leave the light on." },
+      "fan": { "name": "Bigger fan", "effect": "Scripts run {percent}% faster. Conversations near the computer are no longer possible." },
+      "fastDoc": { "name": "Font diet", "effect": "Scripts process DOC files {percent}% faster. There is only one font now." },
+      "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
+      "secondScript": { "name": "Second script license", "effect": "Two scripts can run at the same time. Neither will ask about the other's salary." },
+      "cpu2": { "name": "Even faster processor", "effect": "Scripts run {percent}% faster. The previous processor feels nothing about this." }
     },
     "scripts": {
       "txt": {

@@ -75,7 +75,7 @@ L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations
 4. Le script traite les fichiers un par un : mosaïque des tailles, journal, temps restant. Il paie comme le travail à la main, moins 8 % de frais.
 5. Le joueur peut continuer à la main pendant ce temps.
 6. La durée dépend du type de fichier : 2 secondes pour un TXT, 2,5 pour un JPG, 3 pour un XLS, 3,5 pour un DOC.
-7. Améliorations : deux processeurs, « 100% faster » puis « 300% faster » depuis la vitesse de départ, licence pour les sous-dossiers, licence pour un second script à la fois.
+7. Douze améliorations, petites et peu chères : quatre fois « 25% faster » pour tous les scripts, « 50% faster » pour chaque type de fichier, deux pour l'analyse à la main, la licence des sous-dossiers et celle d'un second script à la fois. Avec les scripts, le joueur a quelque chose à acheter toutes les minutes environ, jusqu'à la 17e.
 8. Les scripts et les améliorations se vendent un par un : seuls le prochain script et la prochaine amélioration sont visibles. Dès que le joueur a de quoi, le nom passe en gras et le prix en vert.
 
 Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.

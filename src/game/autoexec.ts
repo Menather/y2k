@@ -64,10 +64,16 @@ export const feeOn = (earned: number): number => Math.round(earned * balance.aut
 const ownedUpgrades = (state: GameState) =>
   balance.autoexec.upgrades.filter(({ id }) => (state.upgrades as readonly AutoUpgradeId[]).includes(id));
 /** Durée d'un fichier dans un script, selon son type et les améliorations possédées. */
-export const scriptMs = (state: GameState, fileId: number): number =>
-  Math.round(
-    balance.autoexec.fileMs[fileAt(state.seed, fileId).extension] / (1 + Math.max(0, ...ownedUpgrades(state).map(({ faster }) => faster ?? 0))),
-  );
+export const scriptMs = (state: GameState, fileId: number): number => {
+  const type = fileAt(state.seed, fileId).extension;
+  const speed = ownedUpgrades(state)
+    .filter(({ extension }) => extension === undefined || extension === type)
+    .reduce((total, { faster = 0 }) => total * (1 + faster), 1);
+  return Math.round(balance.autoexec.fileMs[type] / speed);
+};
+/** Gain des achats d'AutoExec 2000 sur l'analyse d'un fichier ouvert à la main. */
+export const analysisSpeed = (state: GameState): number =>
+  ownedUpgrades(state).reduce((total, { analysisFaster = 0 }) => total * (1 + analysisFaster), 1);
 /** Nombre de scripts qui peuvent tourner ensemble. */
 export const maxRuns = (state: GameState): number =>
   Math.max(balance.autoexec.runs, ...ownedUpgrades(state).map((upgrade) => upgrade.runs ?? 0));

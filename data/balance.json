@@ -53,10 +53,18 @@
       { "id": "approval", "cost": 250, "problem": "none" }
     ],
     "upgrades": [
-      { "id": "cpu1", "cost": 150, "faster": 1 },
-      { "id": "subfolders", "cost": 300, "subfolders": true },
-      { "id": "cpu2", "cost": 500, "faster": 3, "needs": "cpu1" },
-      { "id": "secondScript", "cost": 800, "runs": 2 }
+      { "id": "turbo", "cost": 30, "faster": 0.25 },
+      { "id": "fastTxt", "cost": 50, "faster": 0.5, "extension": "TXT" },
+      { "id": "glasses", "cost": 70, "analysisFaster": 0.5 },
+      { "id": "cpu1", "cost": 90, "faster": 0.25 },
+      { "id": "fastJpg", "cost": 110, "faster": 0.5, "extension": "JPG" },
+      { "id": "subfolders", "cost": 130, "subfolders": true },
+      { "id": "fastXls", "cost": 150, "faster": 0.5, "extension": "XLS" },
+      { "id": "fan", "cost": 170, "faster": 0.25 },
+      { "id": "fastDoc", "cost": 190, "faster": 0.5, "extension": "DOC" },
+      { "id": "lamp", "cost": 220, "analysisFaster": 0.5 },
+      { "id": "secondScript", "cost": 300, "runs": 2 },
+      { "id": "cpu2", "cost": 400, "faster": 0.25 }
     ]
   }
 }

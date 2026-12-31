@@ -5,7 +5,8 @@ export type Extension = keyof typeof data.families;
 export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata";
 /** Les améliorations de File Inspector, puis celles d'AutoExec 2000. */
 export type InspectorUpgradeId = "ram" | "inspector" | "mouse";
-export type AutoUpgradeId = "cpu1" | "cpu2" | "subfolders" | "secondScript";
+export type AutoUpgradeId = 
+  | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "glasses" | "lamp" | "subfolders" | "secondScript";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
 export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
@@ -24,14 +25,16 @@ export interface Upgrade<Id extends UpgradeId = UpgradeId> {
   analysisMs?: number;
   highlightAction?: boolean;
   autoOpenNext?: boolean;
-  /** Gain de vitesse des scripts depuis la vitesse de départ, le meilleur compte : 1 pour « 100% faster », donc deux fois plus vite. */
+  /** Gain de vitesse des scripts, qui se multiplie avec les autres : 0.25 pour « 25% faster ». */
   faster?: number;
+  /** Le gain ne vaut que pour ce type de fichier. */
+  extension?: Extension;
+  /** Même gain, pour l'analyse d'un fichier ouvert à la main. */
+  analysisFaster?: number;
   /** Un lancement couvre aussi les sous-dossiers. */
   subfolders?: boolean;
   /** Nombre de scripts en même temps. */
   runs?: number;
-  /** Amélioration à posséder d'abord. */
-  needs?: UpgradeId;
 }
 
 /** Les fichiers qu'un script sait traiter. Sans extension : tous les types. */

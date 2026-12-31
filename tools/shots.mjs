@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 // Les règles du jeu, pour savoir quel fichier a quel problème.
 const rules = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "error" });
-const { fileAt } = await rules.ssrLoadModule("/src/game/index.ts");
+const { balance, fileAt } = await rules.ssrLoadModule("/src/game/index.ts");
 await rules.close();
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
@@ -201,7 +201,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await page.reload({ waitUntil: "networkidle" });
     await start();
   };
-  await change(() => ({ upgrades: ["ram", "inspector", "mouse", "cpu1", "cpu2"] }));
+  await change(() => ({ upgrades: ["ram", "inspector", "mouse", ...balance.autoexec.upgrades.filter(({ faster }) => faster).map(({ id }) => id)] }));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator(".guide-buttons button").first().waitFor();
   await page.waitForTimeout(100);
@@ -264,10 +264,12 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".folders").waitFor();
   await shot("autoexec-folders");
   await page.locator(".folders button", { hasText: "YACHT" }).click();
-  await page.locator(".autoexec-list button", { hasText: "Faster" }).click();
-  await page.keyboard.press("b");
-  await page.locator(".autoexec-list button", { hasText: "Subfolder" }).click();
-  await page.keyboard.press("b");
+  // Les améliorations se suivent à la même place, sans changer de sélection.
+  await page.locator(".autoexec-list button", { hasText: "Turbo" }).click();
+  await shot("autoexec-upgrade");
+  for (let left = balance.autoexec.upgrades.length; left > 1; left--) await page.keyboard.press("b");
+  await shot("autoexec-last-upgrade");
+  if ((await page.locator(".offer-name").innerText()) !== "Even faster processor") errors.push("les améliorations ne s'enchaînent pas");
   // Des fichiers plantés : leur liste mène à File Inspector.
   const crashed = [60, 175, 400];
   await change((state) => ({ crashed, done: state.done.filter((id) => !crashed.includes(id)), processed: state.processed - state.done.filter((id) => crashed.includes(id)).length, byScripts: state.byScripts - state.done.filter((id) => crashed.includes(id)).length }));

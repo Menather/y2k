@@ -70,7 +70,12 @@ export function AutoExec({ open }: ContentProps) {
     {
       label: t.buy,
       enabled: canBuyItem,
-      run: () => act((current) => (isScript(selected) ? buyScript(current, selected) : buy(current, selected))),
+      run: () => {
+        act((current) => (isScript(selected) ? buyScript(current, selected) : buy(current, selected)));
+        // La prochaine amélioration prend la place de celle qui vient d'être achetée.
+        const following = isScript(selected) ? undefined : nextUpgrade(buy(game, selected));
+        if (following) setSelected(following);
+      },
     },
   ];
   const [save, start, stop, pick, crashes, purchase] = commands;
@@ -120,7 +125,8 @@ export function AutoExec({ open }: ContentProps) {
           <h2>{t.scriptsTitle}</h2>
           {scripts.filter((script) => game.scripts[script.id] || script.id === nextScript(game)).map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
           <h2>{t.upgradesTitle}</h2>
-          {upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
+          {/* À vendre en premier, puis la dernière achetée : la suite reste visible sans faire défiler. */}
+          {upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).reverse().map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
         </nav>
         <div className="autoexec-center" data-guide="autoexec">
           <p className="autoexec-hint" role="status">{view === "crashed" ? t.hints.crashed : hintOf(game, selected, folder, picking)}</p>
@@ -223,13 +229,12 @@ function Offer({ game, id, enabled, run }: { game: GameState; id: ItemId; enable
   const { name, effect } = isScript(id) ? t.scripts[id] : t.upgrades[id];
   const { cost } = (isScript(id) ? scripts : upgrades).find((item) => item.id === id)!;
   const upgrade = upgrades.find((candidate) => candidate.id === id);
-  const before = upgrades.find((candidate) => candidate.id === upgrade?.needs);
-  const percent = (faster = 0) => String(Math.round(faster * 100));
+  const gain = upgrade?.faster ?? upgrade?.analysisFaster ?? 0;
   const owned = !isScript(id) && game.upgrades.includes(id);
   return (
     <div className="offer sunken">
       <p className="offer-name">{name}</p>
-      <p>{fill(effect, { faster: percent(upgrade?.faster), before: percent(before?.faster) })}</p>
+      <p>{fill(effect, { percent: String(Math.round(gain * 100)) })}</p>
       {owned
         ? <p><b>{t.status.installed}</b></p>
         : <Button label={fill(t.buy, { cost: count(cost) })} disabled={!enabled} onClick={run} />}

@@ -1,4 +1,4 @@
-import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { advanceRuns, analysisSpeed, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type Disk, type FileAction, type ScriptId, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
 import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, hasDisk } from "./folders";
@@ -236,7 +236,8 @@ export function buy(state: GameState, id: UpgradeId): GameState {
 
 /** Durée d'une analyse avec les améliorations possédées. */
 export function analysisMs(state: GameState): number {
-  return Math.min(balance.analysisMs, ...owned(state).map((upgrade) => upgrade.analysisMs ?? Infinity));
+  const base = Math.min(balance.analysisMs, ...owned(state).map((upgrade) => upgrade.analysisMs ?? Infinity));
+  return Math.round(base / analysisSpeed(state));
 }
 
 /** Action à mettre en évidence, une fois l'analyse finie et si l'amélioration est achetée. */
