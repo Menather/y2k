@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers) et le quatrième (G:, jeudi 16 décembre, 10 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers) et le cinquième (H:, lundi 20 décembre, 20 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -125,6 +125,19 @@ Le joueur garde tout. Les fichiers sont rangés dans 50 dossiers, par service. N
 
 Durée simulée : 21 à 31 minutes, 25 pour un joueur moyen, dont environ 220 fichiers à la main. Un achat toutes les 30 secondes environ jusqu'à la 13e minute, puis toutes les 2 à 3 minutes, le dernier 2 à 3 minutes avant la fin.
 
+# Le cinquième disque : H:, 20 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 60 dossiers, par service. Nouveauté : les DAT, presque la moitié des fichiers.
+
+1. Mr Sylvester présente le disque, puis les DAT, en deux bulles.
+2. L'aperçu d'un DAT montre ses premiers octets. Ils révèlent un autre type : corriger, ce qui donne au fichier sa vraie extension. Il est vide, 0 KB : supprimer. Ce sont de simples données : valider.
+3. DAT_FILE_ANALYSIS_v1.0, trois blocs à poser, fait ces trois choses. Le journal dit le type retrouvé : « Renamed to JPG ».
+4. Quelques DAT ne ressemblent à rien de connu. Comme l'annonce le script, ils sont laissés au joueur, qui les valide. Ils remplacent les DOC à deux chiffres, absents de ce disque.
+5. Vingt améliorations de scripts, dont un sixième script à la fois, et sept de la paie à la main, 20 % chacune.
+6. Six dernières améliorations de la paie à la main, 10 % chacune, pour que le joueur rapide ait aussi de quoi acheter. Un joueur plus lent ne les achète pas toutes ici : elles restent en vente sur le disque suivant.
+
+Durée simulée : 23 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fichiers à la main. Un achat toutes les 40 secondes environ jusqu'à la 17e minute, puis au plus 3 à 4 minutes entre deux achats, le dernier dans la dernière minute.
+
 # Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
@@ -138,7 +151,7 @@ Durée simulée : 21 à 31 minutes, 25 pour un joueur moyen, dont environ 220 fi
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
+Pas encore : les disques suivants, plusieurs ordinateurs, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
 
 # Réussite
 

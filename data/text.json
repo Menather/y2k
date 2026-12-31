@@ -18,7 +18,7 @@
     "close": "Close",
     "ok": "OK",
     "boot": "MillenniOS — Making the future compatible.",
-    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999"],
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999", "Monday, December 20, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -115,7 +115,7 @@
     "explorer": "Open &Explorer",
     "report": "Open &report",
     "type": "Type",
-    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive", "EXE": "EXE program", "DLL": "DLL library" },
+    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive", "EXE": "EXE program", "DLL": "DLL library", "DAT": "DAT file" },
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
@@ -139,7 +139,13 @@
       "found": "Found",
       "notFound": "Not found",
       "neededCount": "Files needed",
-      "missingCount": "Files missing"
+      "missingCount": "Files missing",
+      "data": "(first bytes)",
+      "empty": "This file is empty.",
+      "extension": "Extension",
+      "realType": "Type in the first bytes",
+      "unknownType": "Unknown",
+      "noType": "None"
     },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
@@ -155,7 +161,10 @@
       "header": "Write the real number of files in the header.",
       "expired": "Renew the signature. The program will not notice.",
       "untrusted": "Delete it. Do not run it first, even if it promises a game.",
-      "dependency": "Restore the missing files. A library alone is only a shelf."
+      "dependency": "Restore the missing files. A library alone is only a shelf.",
+      "misnamed": "Give the file its real extension. It has been waiting for years.",
+      "empty": "Delete it. There is nothing to keep, and nothing to miss.",
+      "unknown": "Validate it. If nobody knows what it is, nobody can say it is wrong."
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
@@ -191,7 +200,20 @@
         "ribbon": { "name": "Gift ribbon", "effect": "Files processed by hand pay {percent}% more. Each file now leaves with a small bow." },
         "certificate": { "name": "Certificate", "effect": "Files processed by hand pay {percent}% more. It proves that a human was involved. We did not say how." },
         "violinist": { "name": "Violinist", "effect": "Files processed by hand pay {percent}% more. He plays while you work. The client pays for him twice." },
-        "limited": { "name": "Limited edition", "effect": "Files processed by hand pay {percent}% more. Each file is numbered. There are only a million of them." }
+        "limited": { "name": "Limited edition", "effect": "Files processed by hand pay {percent}% more. Each file is numbered. There are only a million of them." },
+        "cards": { "name": "Business cards", "effect": "Files processed by hand pay {percent}% more. They say Expert. The printer had run out of the word Junior." },
+        "cushion": { "name": "Velvet cushion", "effect": "Files processed by hand pay {percent}% more. Each file is now returned on one." },
+        "accent": { "name": "Foreign accent", "effect": "Files processed by hand pay {percent}% more. The client thinks you were imported." },
+        "waxSeal": { "name": "Wax seal", "effect": "Files processed by hand pay {percent}% more. Nobody dares to break it and check." },
+        "photo": { "name": "Signed photograph", "effect": "Files processed by hand pay {percent}% more. It comes with every file. We used someone better looking." },
+        "waitingList": { "name": "Waiting list", "effect": "Files processed by hand pay {percent}% more. People pay more for what they cannot have yet." },
+        "monocle": { "name": "Monocle", "effect": "Files processed by hand pay {percent}% more. You still look at only one file at a time, but it shows." },
+        "fanClub": { "name": "Fan club", "effect": "Files processed by hand pay {percent}% more. It has two members. One of them is you." },
+        "chandelier": { "name": "Office chandelier", "effect": "Files processed by hand pay {percent}% more. The client can see it from the invoice." },
+        "butler": { "name": "Butler", "effect": "Files processed by hand pay {percent}% more. He brings you each file on a tray. He earns more than you do." },
+        "marbleDesk": { "name": "Marble desk", "effect": "Files processed by hand pay {percent}% more. The floor below has been warned." },
+        "rope": { "name": "Velvet rope", "effect": "Files processed by hand pay {percent}% more. Visitors may watch you work. They may not touch." },
+        "street": { "name": "Street name", "effect": "Files processed by hand pay {percent}% more. A street now has your name. It is a dead end." }
       }
     }
   },
@@ -281,6 +303,7 @@
       "error": "---- Error: 0 files processed.",
       "nothing": "---- Nothing to do in this folder."
     },
+    "renamed": "Renamed to {type}",
     "actions": {
       "validate": "Validated",
       "correct": "Corrected",
@@ -346,7 +369,27 @@
       "smallFont": { "name": "Smaller font", "effect": "Scripts process TXT files {percent}% faster. The words are the same, but there is less of them." },
       "glue": { "name": "Stronger glue", "effect": "Scripts process DLL files {percent}% faster. Libraries now stay where we put them. So does the librarian." },
       "carpool": { "name": "Carpool lane", "effect": "Scripts run {percent}% faster. There are five of them now. They are entitled to it." },
-      "cpu5": { "name": "Processor from the future", "effect": "Scripts run {percent}% faster. It was made in January 2000. We did not ask how." }
+      "cpu5": { "name": "Processor from the future", "effect": "Scripts run {percent}% faster. It was made in January 2000. We did not ask how." },
+      "slippers": { "name": "Felt slippers", "effect": "Scripts run {percent}% faster. They are no longer afraid of waking the accountants." },
+      "vowels": { "name": "Vowel tax", "effect": "Scripts process TXT files {percent}% faster. Thr r fwr lttrs t rd." },
+      "sunglasses": { "name": "Sunglasses", "effect": "Scripts process JPG files {percent}% faster. Bright pictures no longer slow them down." },
+      "revolving": { "name": "Revolving door", "effect": "Scripts run {percent}% faster. Files now leave before they have finished arriving." },
+      "fingers": { "name": "Counting on fingers", "effect": "Scripts process XLS files {percent}% faster. We provide the fingers." },
+      "paperKnife": { "name": "Paper knife", "effect": "Scripts process DOC files {percent}% faster. Some documents had never been opened, only admired." },
+      "crowbar": { "name": "Crowbar", "effect": "Scripts process ZIP files {percent}% faster. Archives now open on the first try." },
+      "guestBook": { "name": "Guest book", "effect": "Scripts process EXE files {percent}% faster. Programs sign it themselves. Some leave a drawing." },
+      "ladder": { "name": "Library ladder", "effect": "Scripts process DLL files {percent}% faster. The files on the top shelf are finally within reach." },
+      "sixthScript": { "name": "Sixth script license", "effect": "Six scripts can run at the same time. They have asked for a meeting room." },
+      "labelMaker": { "name": "Label maker", "effect": "Scripts process DAT files {percent}% faster. It has labeled everything, including your chair." },
+      "iceRink": { "name": "Ice rink", "effect": "Scripts run {percent}% faster. We turned off the heating and watered the corridor." },
+      "magnifier": { "name": "Magnifying glass", "effect": "Scripts process DAT files {percent}% faster. The first bytes look larger, so they are read sooner." },
+      "express": { "name": "Express lane", "effect": "Scripts run {percent}% faster. Ten files or fewer. Nobody is counting." },
+      "tinOpener": { "name": "Tin opener", "effect": "Scripts process DAT files {percent}% faster. Some files had no label and a dent." },
+      "snifferDog": { "name": "Sniffer dog", "effect": "Scripts process DAT files {percent}% faster. He knows a spreadsheet by its smell. The file retriever is jealous." },
+      "elevator": { "name": "Second elevator", "effect": "Scripts run {percent}% faster. The first one was sold with drive E:. We rent this one from the buyer." },
+      "fortune": { "name": "Fortune teller", "effect": "Scripts process DAT files {percent}% faster. She knows what is in a file before it is opened. She also knew the price." },
+      "loudClock": { "name": "Louder clock", "effect": "Scripts run {percent}% faster. Everybody can hear the century ending." },
+      "cpu6": { "name": "Processor with a view", "effect": "Scripts run {percent}% faster. It works better near the window. We have moved you." }
     },
     "scripts": {
       "txt": {
@@ -432,6 +475,16 @@
           ["NOT FOUND", "FOUND", "ON HOLIDAY"],
           ["0", "1", "1999"],
           ["CORRECT", "VALIDATE", "DELETE"]
+        ]
+      },
+      "dat": {
+        "name": "DAT_FILE_ANALYSIS_v1.0",
+        "effect": "Finds out what unknown files really are. Deletes the empty ones and gives the others their real extension.",
+        "lines": ["LOAD LIST OF KNOWN TYPES", "FOR EACH FILE *.DAT", "  IF FILE IS EMPTY", "    THEN [1] FILE", "  ELSE", "    READ FIRST BYTES", "    COMPARE WITH KNOWN TYPES", "    IF TYPE IS [2]", "      THEN RENAME FILE WITH ITS REAL EXTENSION", "      RUN THE SCRIPT FOR THIS [3]", "    ELSE", "      LEAVE FILE FOR A HUMAN", "    END IF", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["DELETE", "VALIDATE", "CORRECT"],
+          ["KNOWN", "UNKNOWN", "SECRET"],
+          ["EXTENSION", "FOLDER", "EMPLOYEE"]
         ]
       }
     }
@@ -524,6 +577,14 @@
     "dll": {
       "text": "Many are DLL files. Each one needs other files to work. If one is missing, correct it. If they are all there, validate. I am the same: I need other people to work, and I never learned their names.",
       "button": "I will count them"
+    },
+    "crate": {
+      "text": "Drive H: has 20,000 files. We found it behind a wall during the renovation. The wall was holding up the ceiling, so please work quickly.",
+      "button": "Whose files are they?"
+    },
+    "dat": {
+      "text": "Nobody knows. Almost half are DAT files, which means nobody asked. If the first bytes say what it is, correct it. If it is empty, delete it. If it is only data, validate. I judge people the same way, but I skip the first bytes.",
+      "button": "I will look inside"
     },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
@@ -638,6 +699,25 @@
           "You now do the work of forty people. I have therefore let go of forty people. They asked me to thank you, in their own words, which I will not repeat."
         ],
         "button": "Open my report"
+      },
+      "mysteries": {
+        "subject": "Drive H:",
+        "headline": "Your next assignment: {count} files.",
+        "body": [
+          "Almost half of them are DAT files. DAT is what a file is called when its author was in a hurry.",
+          "File Inspector reads the first bytes. If they reveal another type, press Correct and the file gets its real extension. If the file is empty, delete it. If it is only data, or if nobody can tell, validate it.",
+          "One of these files may contain the reason this company was founded. If you find it, please do not tell the staff."
+        ],
+        "button": "Back to work"
+      },
+      "astonished": {
+        "subject": "Congratulations, attached",
+        "headline": "Drive H: is clean: {count} files. Management is astonished, and has asked to be paid for it.",
+        "body": [
+          "Every file now has a name, a type and an invoice. The client did not know they owned most of them. They do now, and there is a storage fee.",
+          "One computer is no longer enough for you. I take this as a compliment to the computer."
+        ],
+        "button": "Open my report"
       }
     }
   },
@@ -656,7 +736,8 @@
       { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" },
       { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" },
       { "text": "Drive E: has left the building, and so has the elevator. The next drive arrives on Monday, December 13. Enjoy your weekend. It has been deducted.", "button": "Come back on Monday" },
-      { "text": "Drive F: has been returned to the client, with an invoice for the box. The next drive arrives on Thursday, December 16. Please rest. You are cheaper when you rest.", "button": "Come back on Thursday" }
+      { "text": "Drive F: has been returned to the client, with an invoice for the box. The next drive arrives on Thursday, December 16. Please rest. You are cheaper when you rest.", "button": "Come back on Thursday" },
+      { "text": "Drive G: is on its way home, first class. You were not invited. The next drive arrives on Monday, December 20. Please bring a sweater.", "button": "Come back on Monday" }
     ],
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
@@ -1015,6 +1096,24 @@
         "memory_manager": ["remember.dll", "forget.dll", "knot_in_tissue.dll", "where_are_my_keys.dll", "sticky_note.dll", "second_sticky_note.dll", "what_was_it.dll", "nostalgia.dll", "elephant.dll"],
         "legal_notices": ["small_print.dll", "smaller_print.dll", "magnifier.dll", "not_our_fault.dll", "i_agree.dll", "i_agree_too.dll", "page_2_of_900.dll", "signature_here.dll", "and_here.dll"],
         "do_not_remove": ["nobody_knows.dll", "we_tried_once.dll", "smoke.dll", "fire_brigade.dll", "held_by_this.dll", "holds_that.dll", "old_gum.dll", "important_maybe.dll", "author_retired.dll"]
+      },
+      "DAT": {
+        "data": ["Data follows.", "More data follows.", "{100-999} rows of data", "End of data. Probably."],
+        "more_data": ["See data.dat first.", "This is the interesting part.", "Interest level: {2-9} percent", "To be continued."],
+        "no_idea": ["What is this?", "Asked {person}. No idea either.", "Kept since {date}", "Do not ask again."],
+        "box_of_numbers": ["{10-99} {10-99} {10-99}", "{10-99} {10-99} {10-99}", "The next one is a surprise.", "{10-99}"],
+        "fax_memory": ["Fax {2-99} of {100-199}", "Hello, is this the fax?", "No, this is {person}.", "Beeeeeeep."],
+        "elevator_log": ["Up.", "Down.", "Up again.", "Stuck for {20-90} minutes with {department}."],
+        "thermostat": ["Requested: 21 degrees", "Approved: 14 degrees", "Complaints from {department}: {10-99}", "Sweaters sold: {10-99}"],
+        "left_by_predecessor": ["Good luck.", "The key is under the plant.", "The plant is under {department}.", "I am free now."],
+        "parrot_backup": ["Hello. Hello. Hello.", "Who is a good parrot?", "Password heard at desk {2-60}", "Hello."],
+        "sensor_seven": ["Sensor {2-9}: fine", "Sensor 7: smells smoke", "Sensor 7: it was toast", "Toast count: {10-99}"],
+        "unfinished_novel": ["Chapter {2-9}", "It was a dark and stormy", "file. {person} opened it.", "Ran out of disk space here."],
+        "vending_machine": ["Slot {2-9}: soup", "Slot {10-20}: also soup", "Coins swallowed: {100-999}", "Kicks received: {100-999}"],
+        "dream_diary": ["I dreamed of a clean drive.", "It had no files at all.", "Then {person} woke me up.", "It was {date}."],
+        "high_scores": ["1. {person}", "2. {person}, disqualified", "3. The cleaning staff", "Last: {department}"],
+        "wrong_number": ["Good morning, is this", "the pizzeria? {10-40} times.", "We now take orders.", "Large, no olives: {2-9}"],
+        "save_me": ["Please save me.", "Saved by {person}", "Saved again on {date}", "Thank you."]
       }
     },
     "disks": [
@@ -1165,12 +1264,75 @@
         "G:\\INSURANCE\\UNINSURED",
         "G:\\FACTORY\\CLOSED",
         "G:\\GARAGE\\SPARE_WHEELS"
+      ],
+      [
+        "H:\\UNKNOWN\\NO_LABEL",
+        "H:\\AIRPORT\\LOST_PLANES",
+        "H:\\KITCHEN\\RECIPES",
+        "H:\\UNKNOWN\\NOT_OURS",
+        "H:\\WEATHER\\FORECASTS",
+        "H:\\ZOO\\VISITORS",
+        "H:\\SCHOOL\\HOMEWORK",
+        "H:\\BANK\\COINS",
+        "H:\\UNKNOWN\\ATTIC",
+        "H:\\THEATER\\COSTUMES",
+        "H:\\LOTTERY\\WINNERS",
+        "H:\\MAILROOM\\RETURNED",
+        "H:\\SPACE\\PLANETS",
+        "H:\\AIRPORT\\DELAYS",
+        "H:\\WEATHER\\YESTERDAY",
+        "H:\\KITCHEN\\LEFTOVERS",
+        "H:\\ZOO\\ESCAPED",
+        "H:\\BANK\\VAULT",
+        "H:\\SCHOOL\\DETENTION",
+        "H:\\THEATER\\PROMPTER",
+        "H:\\UNKNOWN\\BASEMENT",
+        "H:\\LOTTERY\\LOSERS",
+        "H:\\MAILROOM\\STAMPS",
+        "H:\\SPACE\\ALIENS",
+        "H:\\HOTEL\\MINIBAR",
+        "H:\\AIRPORT\\PEANUTS",
+        "H:\\WEATHER\\UMBRELLAS",
+        "H:\\KITCHEN\\BURNT",
+        "H:\\ZOO\\FEEDING_TIMES",
+        "H:\\BANK\\LOANS",
+        "H:\\HOTEL\\KEYS",
+        "H:\\SCHOOL\\CHALK",
+        "H:\\THEATER\\UNDERSTUDIES",
+        "H:\\LOTTERY\\NUMBERS",
+        "H:\\MAILROOM\\CHAIN_LETTERS",
+        "H:\\SPACE\\EMPTY_SPACE",
+        "H:\\UNKNOWN\\OTHER_ATTIC",
+        "H:\\AIRPORT\\LUGGAGE",
+        "H:\\WEATHER\\CLOUDS",
+        "H:\\KITCHEN\\SPOONS",
+        "H:\\HOTEL\\TOWELS_MISSING",
+        "H:\\ZOO\\PENGUINS",
+        "H:\\BANK\\MATTRESS",
+        "H:\\SCHOOL\\EXCUSES",
+        "H:\\THEATER\\BAD_REVIEWS",
+        "H:\\LOTTERY\\ALMOST",
+        "H:\\MAILROOM\\LOVE_LETTERS",
+        "H:\\SPACE\\RECEIPTS",
+        "H:\\HOTEL\\COMPLAINTS",
+        "H:\\AIRPORT\\GATE_13",
+        "H:\\WEATHER\\WRONG",
+        "H:\\KITCHEN\\SECRET_SAUCE",
+        "H:\\ZOO\\LOST_CHILDREN",
+        "H:\\BANK\\ROUNDING_ERRORS",
+        "H:\\SCHOOL\\LOST_MITTENS",
+        "H:\\THEATER\\TRAPDOOR",
+        "H:\\LOTTERY\\OUR_TICKETS",
+        "H:\\MAILROOM\\NEXT_CENTURY",
+        "H:\\SPACE\\PARKING",
+        "H:\\HOTEL\\ROOM_404"
       ]
     ],
     "pictureSize": "640 x 480",
     "wrongPictureSizes": ["64 x 48", "480 x 640", "6400 x 4800", "1 x 1", "640 x 0", "19 x 99"],
     "wrongFileCounts": ["0", "1", "99", "1900", "2000"],
     "unknownSigners": ["Nobody", "A friend", "Your nephew", "Unknown", "Not a virus", "Trust me", "Santa Claus", "An admirer"],
+    "firstLines": { "TXT": "Dear reader,", "JPG": "640 x 480, mostly thumb", "DOC": "Page 1 of too many", "XLS": "Total: see other sheet", "ZIP": "Contents under pressure", "EXE": "Press any key", "DLL": "Shhh. This is a library.", "DAT": "Only data" },
     "extraPictures": {
       "thumb": "A very large thumb, in front of something.",
       "clock": "The office clock.",
@@ -1204,14 +1366,20 @@
       "header": { "result": "Wrong file count in header.", "detail": "The header does not give the real number of files in the archive." },
       "expired": { "result": "Signature expired.", "detail": "This program comes from us, but its signature is no longer valid." },
       "untrusted": { "result": "Unknown signature.", "detail": "Whoever signed this program is not on the trusted list." },
-      "dependency": { "result": "Needed file not found.", "detail": "This library needs other files, and at least one of them is not on the drive." }
+      "dependency": { "result": "Needed file not found.", "detail": "This library needs other files, and at least one of them is not on the drive." },
+      "misnamed": { "result": "Wrong extension.", "detail": "The first bytes say {realType}, but the file is called DAT." },
+      "empty": { "result": "Empty file.", "detail": "This file has a name and a date, and nothing else." },
+      "unknown": { "result": "Unknown type.", "detail": "The first bytes match nothing we know. They do no harm, and may stay as they are." }
     },
     "feedback": {
       "right": {
         "validate": "File approved. It was fine, and now it is officially fine.",
         "correct": "File repaired. Nobody will notice, which is the goal.",
         "delete": "Copy deleted. The original has been informed.",
-        "untrusted": "Program deleted. It will not be missed, and neither will its author."
+        "untrusted": "Program deleted. It will not be missed, and neither will its author.",
+        "misnamed": "File renamed. It finally knows what it is.",
+        "empty": "Empty file deleted. We lost nothing, very precisely.",
+        "unknown": "File approved. Nobody knows what for."
       },
       "wrong": {
         "none": "This file had no problem and could be validated. It still counts.",
@@ -1223,7 +1391,10 @@
         "header": "The header of this archive needed correcting. It still counts.",
         "expired": "The signature of this program needed correcting. It still counts.",
         "untrusted": "This program came from a stranger and could be deleted. It still counts.",
-        "dependency": "This library had missing files and needed correcting. It still counts."
+        "dependency": "This library had missing files and needed correcting. It still counts.",
+        "misnamed": "This file had the wrong extension and needed correcting. It still counts.",
+        "empty": "This file was empty and could be deleted. It still counts.",
+        "unknown": "This file was a mystery, but a healthy one. It could be validated. It still counts."
       }
     }
   }

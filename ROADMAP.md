@@ -70,4 +70,12 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Sept améliorations de la paie à la main, pour acheter jusqu'à la fin du disque
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 9 : le disque H:
+
+- [x] Passage de G: à H:, 20 000 fichiers dans 60 dossiers
+- [x] DAT : premiers octets dans l'aperçu, script à acheter et à réparer, qui supprime, renomme ou valide
+- [x] DAT inconnus, que seul le joueur peut valider
+- [x] Vingt améliorations de scripts et treize de la paie à la main, durée simulée de 26 minutes
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

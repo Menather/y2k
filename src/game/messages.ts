@@ -13,6 +13,7 @@ export function analysisMessage(file: GameFile, done: readonly number[]): { resu
     result,
     detail: sentence
       .replace("{original}", file.copyOf ?? "")
+      .replace("{realType}", file.realType ?? "")
       .replace("{column}", () => dateColumn(file.subject)),
   };
 }
@@ -23,5 +24,5 @@ export function feedbackMessage(state: GameState): string | null {
   if (!decision) return null;
   const { right, wrong } = text.game.feedback;
   const { problem } = fileAt(state.seed, decision.fileId);
-  return decision.right ? right[problem === "untrusted" ? problem : decision.action] : wrong[problem];
+  return decision.right ? (right as Record<string, string>)[problem] ?? right[decision.action] : wrong[problem];
 }

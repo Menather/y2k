@@ -13,6 +13,7 @@ const browser = await chromium.launch({
 // Les règles du jeu, pour savoir quel fichier a quel problème.
 const rules = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "error" });
 const { balance, fileAt, filesUnder } = await rules.ssrLoadModule("/src/game/index.ts");
+const { default: text } = await rules.ssrLoadModule("/data/text.json");
 await rules.close();
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
@@ -494,6 +495,74 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("dll-report");
   if (!(await page.locator(".report").innerText()).includes("981,450")) errors.push("le bilan du disque G: ne dit pas 981,450 fichiers restants");
+  // Le lundi suivant : le disque H: et ses DAT.
+  await press("Come back on Monday");
+  await start();
+  await guided("crate", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-dat");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque H:");
+  const { state: withData } = await save();
+  if (withData.disk !== 5) errors.push("le disque H: ne suit pas le disque G:");
+  for (const problem of ["none", "misnamed", "empty", "unknown"]) {
+    let id = 18551;
+    while (fileAt(withData.seed, id).extension !== "DAT" || fileAt(withData.seed, id).problem !== problem) id++;
+    await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id }));
+    await page.locator("#icon-inspector").dblclick();
+    await page.locator(".inspector-found").waitFor();
+    await shot(`dat-${problem}`);
+  }
+  const kept = (list) => list.filter(({ disk = 1 }) => disk < 5).map(({ id }) => id);
+  const repaired = (id) => ({ blocks: text.autoexec.scripts[id].blocks.map(() => 0), refused: text.autoexec.scripts[id].blocks.map(() => []), saved: true, files: 1 });
+  await change(() => ({
+    phase: "waiting", fileId: null, money: 199999,
+    scripts: Object.fromEntries(kept(balance.autoexec.scripts).map((id) => [id, repaired(id)])),
+    upgrades: ["ram", "inspector", "mouse", ...kept(balance.manualUpgrades), ...kept(balance.autoexec.upgrades)],
+  }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "DAT_FILE" }).click();
+  await shot("dat-script-offer");
+  await page.keyboard.press("b");
+  await shot("dat-script-bought");
+  // Les dix scripts et la prochaine amélioration se voient ensemble, sans défiler.
+  const offerShown = await page.evaluate(() => {
+    const list = document.querySelector(".autoexec-list").getBoundingClientRect();
+    const offer = document.querySelector(".autoexec-list h2 ~ h2 + button").getBoundingClientRect();
+    return offer.bottom <= list.bottom;
+  });
+  if (!offerShown) errors.push(`la prochaine amélioration est hors de la liste en ${width} x ${height}`);
+  for (const name of ["DELETE", "KNOWN", "EXTENSION"]) await block(name).click();
+  await shot("dat-script-repaired");
+  await page.keyboard.press("s");
+  await page.keyboard.press("f");
+  await page.locator(".folders button", { hasText: /^H:\\UNKNOWN\d/ }).click();
+  await page.keyboard.press("r");
+  await page.locator(".log", { hasText: ".dat - Renamed to" }).waitFor({ timeout: 30000 });
+  await shot("dat-running");
+  await page.keyboard.press("t");
+  await page.locator(".autoexec-list button", { hasText: "Felt slippers" }).click();
+  await page.keyboard.press("b");
+  await shot("dat-upgrade");
+  await page.locator("#icon-inspector").dblclick();
+  for (const [bought, following] of [["Business cards", "Velvet cushion"], ["Velvet cushion", "Foreign accent"], ["Foreign accent", "Wax seal"], ["Wax seal", "Signed photograph"], ["Signed photograph", "Waiting list"], ["Waiting list", "Monocle"], ["Monocle", "Fan club"], ["Fan club", "Office chandelier"], ["Office chandelier", "Butler"], ["Butler", "Marble desk"], ["Marble desk", "Velvet rope"], ["Velvet rope", "Street name"]]) {
+    await page.getByRole("button", { name: new RegExp(`^Buy ${bought}`) }).click();
+    await page.getByText(following, { exact: true }).waitFor();
+    await shot(`dat-hand-${following.toLowerCase().replaceAll(" ", "-")}`);
+  }
+  // Le dernier fichier du disque H:.
+  await change(() => {
+    const done = Array.from({ length: 19999 }, (_, index) => index + 18551);
+    return { folder: "H:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 38549, byScripts: 19790, fees: 13900, earned: 245000, right: 200, runs: [], crashed: [], log: [], lastDecision: { fileId: 18551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("dat-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("dat-report");
+  if (!(await page.locator(".report").innerText()).includes("961,450")) errors.push("le bilan du disque H: ne dit pas 961,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

@@ -2,11 +2,14 @@ import data from "../../data/balance.json";
 
 export type FileAction = "validate" | "correct" | "delete";
 export type Extension = keyof typeof data.families;
-export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header" | "expired" | "untrusted" | "dependency";
+export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "formatting" | "metadata" | "header" | "expired" | "untrusted" | "dependency"
+  | "misnamed" | "empty" | "unknown";
 /** Les améliorations du travail à la main, dans File Inspector, puis celles des scripts, dans AutoExec 2000. */
 export type InspectorUpgradeId = "ram" | "inspector" | "mouse" | ManualUpgradeId;
 export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter"
-  | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited";
+  | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited"
+  | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle"
+  | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
@@ -14,9 +17,11 @@ export type AutoUpgradeId =
   | "stripes" | "reading" | "cables" | "sky" | "fourthScript" | "stamp" | "poster" | "rounding" | "summary" | "dust" | "shoehorn" | "pen"
   | "tailwind" | "spaces" | "bouncer" | "motor" | "staples" | "cpu4"
   | "wax" | "telegram" | "downhill" | "thumbnails" | "libraryCard" | "flash" | "decimals" | "window" | "shredder" | "strap" | "elastic"
-  | "librarian" | "wristband" | "signer" | "fifthScript" | "smallFont" | "glue" | "carpool" | "cpu5";
+  | "librarian" | "wristband" | "signer" | "fifthScript" | "smallFont" | "glue" | "carpool" | "cpu5"
+  | "slippers" | "vowels" | "sunglasses" | "revolving" | "fingers" | "paperKnife" | "crowbar" | "guestBook" | "ladder" | "sixthScript"
+  | "labelMaker" | "iceRink" | "magnifier" | "express" | "tinOpener" | "snifferDog" | "elevator" | "fortune" | "loudClock" | "cpu6";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
-export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll";
+export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll" | "dat";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
 export type Disk = number;
 
@@ -28,6 +33,8 @@ export interface Family {
   problems: Problem[];
   /** Le problème d'un fichier à supprimer sans qu'il soit une copie. */
   unwanted?: Problem;
+  /** Ce qu'aucun script ne reconnaît : un fichier à valider, seulement à la main. */
+  puzzling?: Problem;
 }
 
 export interface Upgrade<Id extends UpgradeId = UpgradeId> {
@@ -92,6 +99,8 @@ export interface Balance {
     /** Poids de chaque type de fichier, hors du type courant. Un type absent n'est pas sur ce disque. */
     weights: Partial<Record<Extension, number>>;
     problems: Partial<Record<Extension, Problem[]>>;
+    /** Part des fichiers à valider qu'aucun script ne reconnaît, pour les types qui en ont. */
+    puzzlingShare?: number;
     /** Part des fichiers sur lesquels un script plante : ils restent à traiter à la main. */
     crashShare: number;
   }[];

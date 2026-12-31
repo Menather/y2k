@@ -85,6 +85,18 @@ function Content({ preview }: { preview: Preview }) {
           </dl>
         </>
       );
+    case "data":
+      return (
+        <>
+          {preview.rows.length > 0 ? <Program rows={preview.rows} /> : <p className="preview-nothing"><mark>{t.empty}</mark></p>}
+          <dl className="preview-metadata">
+            <dt>{t.extension}</dt>
+            <dd className={preview.wrong ? "bad" : undefined}>DAT</dd>
+            <dt>{t.realType}</dt>
+            <dd>{preview.realType ?? (preview.rows.length > 0 ? t.unknownType : t.noType)}</dd>
+          </dl>
+        </>
+      );
   }
 }
 
@@ -137,7 +149,7 @@ const Library = ({ files }: { files: NeededFile[] }) => (
   </table>
 );
 
-/** Un programme ouvert sans le lancer : ses octets, puis les lettres qu'on y lit. */
+/** Un programme ouvert sans le lancer, ou un fichier de données : ses octets, puis les lettres qu'on y lit. */
 const Program = ({ rows }: { rows: ByteRow[] }) => (
   <pre>
     {rows.map(({ bytes, letters }, index) => (

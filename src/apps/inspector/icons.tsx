@@ -167,4 +167,69 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#a00000" d="M5 8h1v5H5zM7 8h1v5H7zM4 9h5v1H4zM4 11h5v1H4zM11 8h1v5h-1zM10 9h1v1h-1z" />
     </>
   ),
+  cards: (
+    <>
+      <path fill="#000" d="M4 2h15v10h-3v5H1V6h3z" /><path fill="#fff8d8" d="M5 3h13v8H5z" /><path fill="#fff" d="M2 7h13v9H2z" /><path fill="#000080" d="M4 9h4v4H4z" /><path fill="#404040" d="M9 9h5v1H9zM9 11h4v1H9zM4 14h9v1H4z" />
+    </>
+  ),
+  cushion: (
+    <>
+      <path fill="#000" d="M1 6h2V5h14v1h2v3h-1v5h1v3h-2v1H3v-1H1v-3h1V9H1z" /><path fill="#8020a0" d="M3 6h14v3h-1v5h1v3H3v-3h1V9H3z" /><path fill="#c060e0" d="M4 7h11v1H4z" /><path fill="#ffc000" d="M2 7h1v1H2zM17 7h1v1h-1zM2 15h1v1H2zM17 15h1v1h-1zM9 11h2v2H9z" /><path fill="#000" d="M6 1h8v5H6z" /><path fill="#fff" d="M7 2h6v4H7z" />
+    </>
+  ),
+  accent: (
+    <>
+      <path fill="#000" d="M2 2h16v1h1v10h-1v1h-7v1h-1v1H9v1H8v1H6v-4H2v-1H1V3h1z" /><path fill="#fff" d="M2 3h16v10h-8v1H9v1H8v1H7v-3H2z" /><path fill="#0050c0" d="M4 5h4v6H4z" /><path fill="#e0e0e0" d="M8 5h4v6H8z" /><path fill="#d02020" d="M12 5h4v6h-4z" />
+    </>
+  ),
+  waxSeal: (
+    <>
+      <path fill="#000" d="M1 3h18v13H1z" /><path fill="#fff0c8" d="M2 4h16v11H2z" /><path fill="#a08040" d="M2 4h2v1h2v1h2v1h4V6h2V5h2V4h2v1h-2v1h-2v1h-2v1H8V7H6V6H4V5H2z" /><path fill="#600000" d="M7 7h6v1h1v5h-1v1H7v-1H6V8h1z" /><path fill="#d02020" d="M7 8h6v5H7z" /><path fill="#ff8080" d="M9 9h2v3H9z" />
+    </>
+  ),
+  photo: (
+    <>
+      <path fill="#000" d="M2 1h16v18H2z" /><path fill="#fff" d="M3 2h14v16H3z" /><path fill="#80c0f0" d="M4 3h12v10H4z" /><path fill="#603008" d="M8 4h4v2H8z" /><path fill="#f0b080" d="M8 6h4v4H8z" /><path fill="#202080" d="M6 10h8v3H6z" /><path fill="#d02020" d="M5 15h2v1H5zM7 14h2v1H7zM9 15h3v1H9zM12 14h3v1h-3z" />
+    </>
+  ),
+  waitingList: (
+    <>
+      <path fill="#000" d="M3 3h4V1h6v2h4v16H3z" /><path fill="#b07030" d="M4 4h12v14H4z" /><path fill="#fff" d="M5 5h10v12H5z" /><path fill="#c0c0c0" d="M8 2h4v3H8z" /><path fill="#d02020" d="M6 7h2v1H6zM6 10h2v1H6zM6 13h2v1H6z" /><path fill="#404040" d="M9 7h5v1H9zM9 10h4v1H9zM9 13h5v1H9z" />
+    </>
+  ),
+  monocle: (
+    <>
+      <path fill="#604000" d="M6 1h7v1h2v2h1v7h-1v2h-2v1H6v-1H4v-2H3V4h1V2h2z" /><path fill="#ffc000" d="M6 2h7v1h2v8h-2v2H6v-2H4V3h2z" /><path fill="#c8f0ff" d="M7 4h5v1h1v5h-1v1H7v-1H6V5h1z" /><path fill="#fff" d="M7 5h2v2H7z" /><path fill="#604000" d="M14 13h1v2h1v2h-1v1h-2v1h-3v-1h3v-1h1v-2h-1v-1z" />
+    </>
+  ),
+  fanClub: (
+    <>
+      <path fill="#000" d="M9 1h2v2h1v3h6v2h-1v1h-1v1h-1v3h1v5h-3v-1h-2v-1H9v1H7v1H4v-5h1v-3H4V9H3V8H2V6h6V3h1z" /><path fill="#ffc000" d="M9 3h2v4h5v1h-2v2h-1v3h1v3h-1v-1h-2v-1H9v1H7v1H6v-3h1v-3H6V8H4V7h5z" /><path fill="#fff0a0" d="M9 4h1v4H9z" />
+    </>
+  ),
+  chandelier: (
+    <>
+      <path fill="#604000" d="M9 0h2v7h7v5h-3V9h-4v7H9V9H5v3H2V7h7z" /><path fill="#ffc000" d="M3 8h2v3H3zM15 8h2v3h-2zM5 8h10v1H5zM9 9h2v6H9z" /><path fill="#ffe860" d="M3 4h2v3H3zM15 4h2v3h-2z" /><path fill="#a0e0ff" d="M3 13h2v3H3zM15 13h2v3h-2zM9 17h2v2H9zM6 11h1v2H6zM13 11h1v2h-1z" />
+    </>
+  ),
+  butler: (
+    <>
+      <path fill="#000" d="M7 1h6v2h1v5h-1v2h3v2h1v7H3v-7h1v-2h3V8H6V3h1z" /><path fill="#f0b080" d="M7 4h6v4h-1v2H8V8H7z" /><path fill="#000" d="M8 5h1v1H8zM11 5h1v1h-1zM9 7h2v1H9z" /><path fill="#fff" d="M8 11h4v7H8z" /><path fill="#d02020" d="M8 11h1v2H8zM11 11h1v2h-1zM9 12h2v1H9z" /><path fill="#404040" d="M4 12h3v6H4zM13 12h3v6h-3z" />
+    </>
+  ),
+  marbleDesk: (
+    <>
+      <path fill="#000" d="M1 5h18v5h-2v9h-5v-9H8v9H3v-9H1z" /><path fill="#f0f0f0" d="M2 6h16v3H2zM4 10h3v8H4zM13 10h3v8h-3z" /><path fill="#a0a8b0" d="M4 6h1v1h2v1H6V7H4zM11 7h2v1h2v1h-3V8h-1zM5 11h1v3H5zM14 13h1v4h-1z" /><path fill="#000" d="M8 1h5v4H8z" /><path fill="#fff" d="M9 2h3v3H9z" />
+    </>
+  ),
+  rope: (
+    <>
+      <path fill="#604000" d="M2 2h4v3H5v11h2v2H1v-2h2V5H2zM14 2h4v3h-1v11h2v2h-6v-2h2V5h-1z" /><path fill="#ffc000" d="M3 3h2v1H4v13H3zM15 3h2v1h-1v13h-1z" /><path fill="#600000" d="M5 6h2v2h1v1h4V8h1V6h2v3h-1v2h-1v1H7v-1H6V9H5z" /><path fill="#d02020" d="M5 7h1v2h1v1h6V9h1V7h1v1h-1v2h-1v1H7v-1H6V9H5z" />
+    </>
+  ),
+  street: (
+    <>
+      <path fill="#404040" d="M9 1h2v18H9z" /><path fill="#000" d="M1 3h16l2 3-2 3H1z" /><path fill="#0050a0" d="M2 4h14l1 2-1 2H2z" /><path fill="#fff" d="M4 5h3v1H4zM8 5h2v1H8zM11 5h4v1h-4zM4 7h8V6H4z" /><path fill="#000" d="M5 11h10v5H5z" /><path fill="#fff" d="M6 12h8v3H6z" /><path fill="#d02020" d="M7 12h6v1H7zM9 13h2v2H9z" />
+    </>
+  ),
 };

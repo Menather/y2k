@@ -1,5 +1,6 @@
 import text from "../../data/text.json";
 import type { GameFile } from "./files";
+import type { Extension } from "./balance";
 import { diskOf } from "./folders";
 import { intBetween, pick, randomFrom, shuffle, type Random } from "./random";
 
@@ -20,7 +21,9 @@ export type Preview =
   | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null }
   | { kind: "archive"; files: PackedFile[]; metadata: Metadata }
   | { kind: "program"; rows: ByteRow[]; signer: Piece; until: Piece }
-  | { kind: "library"; files: NeededFile[]; missing: number };
+  | { kind: "library"; files: NeededFile[]; missing: number }
+  /** Sans lignes : le fichier est vide. `realType` : ce que disent ses premiers octets. */
+  | { kind: "data"; rows: ByteRow[]; realType: Extension | null; wrong: boolean };
 
 /** Ce qui est écrit dans une photo (sa taille) ou une archive (son nombre de fichiers), et la vraie valeur. */
 export interface Metadata { written: string; real: string }
@@ -49,7 +52,7 @@ const CODE_BYTES: [number, number] = [3, 9];
 const EXPIRED_YEARS: [number, number] = [1994, 1998];
 const VALID_YEARS: [number, number] = [2001, 2009];
 
-const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, unknownSigners, people, departments, unreadable } = text.game;
+const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, unknownSigners, firstLines, people, departments, unreadable } = text.game;
 
 /**
  * Aperçu d'un fichier, tiré d'un modèle de data/text.json dont les {trous} sont remplis au hasard : deux
@@ -114,7 +117,7 @@ export function filePreview(seed: number, file: GameFile): Preview {
     case "EXE": {
       // Le programme se lit octet par octet : un en-tête, puis ses phrases, séparées par du code illisible.
       const phrases = modelOf(files.EXE, subject).map((phrase) => write(phrase).map((piece) => piece.text).join(""));
-      const bytes = [extension, ...phrases].flatMap((phrase) => [...codesOf(phrase), ...machineCode(random)]);
+      const bytes = withCode(random, [extension, ...phrases]);
       const years = problem === "expired" ? EXPIRED_YEARS : VALID_YEARS;
       return {
         kind: "program",
@@ -128,6 +131,15 @@ export function filePreview(seed: number, file: GameFile): Preview {
       const missing = damage ? shuffle(damage, names).slice(0, intBetween(damage, MISSING_FILES)) : [];
       const needed = names.map((name) => ({ name, version: write("{1-9}.{10-99}").map((piece) => piece.text).join(""), found: !missing.includes(name) }));
       return { kind: "library", files: needed, missing: missing.length };
+    }
+    case "DAT": {
+      const { realType = null } = file;
+      const wrong = problem === "misnamed";
+      if (problem === "empty") return { kind: "data", rows: [], realType, wrong };
+      const phrases = modelOf(files.DAT, subject).map((phrase) => write(phrase).map((piece) => piece.text).join(""));
+      // Les premiers octets donnent le vrai type. Un inconnu commence par du code, que rien n'explique.
+      const bytes = realType ? withCode(random, [realType, firstLines[realType], ...phrases]) : [...machineCode(random), ...machineCode(random), ...withCode(random, phrases)];
+      return { kind: "data", rows: byteRows(bytes), realType, wrong };
     }
   }
 }
@@ -177,6 +189,10 @@ const codesOf = (phrase: string): number[] => [...phrase].map((char) => char.cha
 /** Quelques octets qui ne sont jamais des lettres. */
 const machineCode = (random: Random): number[] =>
   Array.from({ length: intBetween(random, CODE_BYTES) }, () => intBetween(random, random() < 0.5 ? [0, 31] : [128, 255]));
+
+/** Des phrases séparées par du code. */
+const withCode = (random: Random, phrases: string[]): number[] =>
+  phrases.flatMap((phrase) => [...codesOf(phrase), ...machineCode(random)]);
 
 const byteRows = (bytes: number[]): ByteRow[] =>
   Array.from({ length: Math.ceil(bytes.length / ROW_BYTES) }, (_, row) => {

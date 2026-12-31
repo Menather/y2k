@@ -7,8 +7,8 @@ const lines = t.logLines;
 function lineOf(seed: number, entry: LogEntry): string {
   switch (entry.kind) {
     case "ok": {
-      const { name, correctAction } = fileAt(seed, entry.fileId);
-      return fill(lines.ok, { file: name, action: t.actions[correctAction], reward: String(entry.reward) });
+      const { name, correctAction, problem, realType } = fileAt(seed, entry.fileId);
+      return fill(lines.ok, { file: name, action: problem === "misnamed" ? fill(t.renamed, { type: realType! }) : t.actions[correctAction], reward: String(entry.reward) });
     }
     case "crashed":
     case "skipped": return fill(lines[entry.kind], { file: fileAt(seed, entry.fileId).name });

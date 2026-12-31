@@ -4,7 +4,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 
 ## À lire avant de travailler
 
-- `docs/DEMO.md` : ce qui est jouable, le tutoriel de 50 fichiers puis les disques D: à G:. En cas de désaccord avec `docs/design/`, c'est lui qui gagne.
+- `docs/DEMO.md` : ce qui est jouable, le tutoriel de 50 fichiers puis les disques D: à H:. En cas de désaccord avec `docs/design/`, c'est lui qui gagne.
 - `ROADMAP.md` : l'avancement. Cocher ce qui est livré, dans la même pull request.
 - `docs/design/` : le pack de game design d'origine, la vision du jeu complet. Ne pas le modifier.
 
