@@ -83,7 +83,7 @@ Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne qu
 
 Au hasard, environ une fois par minute de script, un script plante sur un fichier. Il passe au suivant et rien n'est perdu. Le fichier rejoint la liste « Crashed files », et seul le joueur peut le traiter, payé sans frais. De l'un, on passe au suivant même s'il est dans un autre dossier. Le disque n'est fini que quand la liste est vide.
 
-Durée simulée : 17 à 24 minutes, dont environ 200 fichiers à la main. Prix, durées et fréquence des plantages vivent dans `data/balance.json`.
+Durée simulée : 19 à 27 minutes, dont environ 220 fichiers à la main. Prix, durées et fréquence des plantages vivent dans `data/balance.json`.
 
 # Au programme
 
