@@ -18,11 +18,11 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  balance.autoexec.crashShare = 0;
+  balance.disks[0].crashShare = 0;
 });
 // Sans plantage, sauf dans le test qui en parle.
-const { crashShare } = balance.autoexec;
-balance.autoexec.crashShare = 0;
+const crashShares = balance.disks.map(({ crashShare }) => crashShare);
+balance.disks[0].crashShare = 0;
 
 const LOGS = "D:\\IT\\LOGS";
 const first = balance.demoFiles + 1;
@@ -225,8 +225,8 @@ test("la partie reprend au milieu d'un lancement, et une démo finie en 0.8.0 co
 });
 
 test("un script qui plante laisse le fichier au joueur, sans rien perdre, et continue", () => {
-  expect(crashShare).toBeGreaterThan(0);
-  balance.autoexec.crashShare = 0.5;
+  for (const share of crashShares) expect(share).toBeGreaterThan(0);
+  balance.disks[0].crashShare = 0.5;
   const ready = fill(free, "txt", 0);
   const count = targetsLeft(ready, "txt", LOGS);
   const done = finish(runScript(ready, "txt", LOGS));
@@ -254,4 +254,43 @@ test("dans un autre onglet, seuls les scripts continuent", () => {
   const away = advanceAway(running, 5000);
   expect(away.done).toHaveLength(2);
   expect(away).toMatchObject({ phase: "analyzing", analysisLeftMs: running.analysisLeftMs, playedMs: running.playedMs });
+});
+
+test("après D:, le joueur garde tout, et le script des ZIP les valide ou les corrige", () => {
+  const scripts = balance.autoexec.scripts.filter(({ disk }) => disk === undefined);
+  const owned = scripts.reduce((state, { id }) => buyUpTo(state, id), rich);
+  // Sur D:, rien de ce qui attend le disque E: n'est en vente.
+  const ready = upgradeUpTo({ ...owned, money: 99_999 }, "cpu2");
+  expect(nextScript(ready)).toBeUndefined();
+  expect(nextUpgrade(ready)).toBeUndefined();
+  const done = foldersOf(1).flatMap(({ files }) => files);
+  const finished: GameState = { ...ready, phase: "finished", done, processed: 1050, byScripts: 1000, folder: "D:", crashed: [60], money: 900 };
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({
+    disk: 2, phase: "waiting", processed: 1050, done: [], crashed: [], byScripts: 0, folder: "E:\\ARCHIVES\\1994",
+    money: 900, scripts: ready.scripts, upgrades: ready.upgrades, guide: "delivery",
+  });
+  expect(currentMail(start)).toBe("archives");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "zip" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  expect(openFile(start, 1060)).toMatchObject({ fileId: 1060, guide: null });
+  for (const state of [start, openFile(start, 1060)]) {
+    saveGame(state);
+    expect(loadGame()).toEqual(state);
+  }
+
+  balance.disks[1].crashShare = 0;
+  expect(nextScript(start)).toBe("zip");
+  const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "zip"), "chair");
+  expect(nextUpgrade(bought)).toBeUndefined();
+  const running = runScript(fill(bought, "zip", 0, 0, 0), "zip", "E:\\ARCHIVES");
+  const end = finish(running);
+  expect(end.done.length).toBeGreaterThan(50);
+  const files = end.done.map((id) => fileAt(1999, id));
+  expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["ZIP"]));
+  expect(new Set(files.map(({ correctAction }) => correctAction))).toEqual(new Set(["validate", "correct"]));
+  saveGame(end);
+  expect(loadGame()).toEqual(end);
+  balance.disks[1].crashShare = crashShares[1];
 });

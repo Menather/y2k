@@ -284,9 +284,9 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   if ((await save()).state.fileId !== 175) errors.push("le fichier planté suivant ne s'ouvre pas");
   // Les nouveaux problèmes de l'aperçu, sur un vrai fichier de chaque sorte.
   for (const problem of ["formatting", "metadata"]) {
-    const { seed } = (await save()).state;
+    const { seed, done } = (await save()).state;
     let id = 51;
-    while (fileAt(seed, id).problem !== problem) id++;
+    while (fileAt(seed, id).problem !== problem || done.includes(id)) id++;
     await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id, crashed: [] }));
     await page.locator("#icon-inspector").dblclick();
     await page.locator(".inspector-found").waitFor();
@@ -304,6 +304,60 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("disk-report");
   if (!(await page.locator(".report").innerText()).includes("998,950")) errors.push("le bilan du disque ne dit pas 998,950 fichiers restants");
+  // Le jeudi : le disque E: et ses ZIP. Tout suit le joueur, et le responsable présente le disque en deux bulles.
+  await press("Come back on Thursday");
+  await page.locator(".boot").waitFor();
+  await shot("boot-thursday");
+  await start();
+  await guided("delivery", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-zip");
+  await page.locator(".guide-buttons button").first().focus();
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque E:");
+  const { state: thursday } = await save();
+  if (thursday.disk !== 2 || thursday.money === 0) errors.push("l'argent ou le disque ne suit pas le joueur");
+  // Un ZIP sain, puis un ZIP dont l'en-tête se trompe.
+  for (const problem of ["none", "header"]) {
+    let id = 1051;
+    while (fileAt(thursday.seed, id).extension !== "ZIP" || fileAt(thursday.seed, id).problem !== problem) id++;
+    await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id }));
+    await page.locator("#icon-inspector").dblclick();
+    await page.locator(".inspector-found").waitFor();
+    await shot(`zip-${problem}`);
+  }
+  // Son script s'achète, se répare et traite tout un service.
+  await change((state) => ({ phase: "waiting", fileId: null, money: 9999, scripts: Object.fromEntries(balance.autoexec.scripts.filter(({ id }) => id !== "zip").map(({ id }) => [id, state.scripts[id] ?? { ...state.scripts.duplicates, files: 1, saved: true, blocks: [0, 0, 0] }])), upgrades: ["ram", "inspector", "mouse", ...balance.autoexec.upgrades.filter(({ disk }) => !disk).map(({ id }) => id)] }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "ZIP_HEADER" }).click();
+  await shot("zip-script-offer");
+  await page.keyboard.press("b");
+  for (const name of ["HEADER", "VALIDATE", "CORRECT"]) await block(name).nth(name === "CORRECT" ? 1 : 0).click();
+  await shot("zip-script-repaired");
+  await page.keyboard.press("s");
+  await page.keyboard.press("f");
+  await shot("zip-folders");
+  await page.locator(".folders button", { hasText: /^E:\\ARCHIVES\d/ }).click();
+  await page.keyboard.press("r");
+  await page.locator(".log", { hasText: ".zip - Corrected" }).waitFor({ timeout: 30000 });
+  await shot("zip-running");
+  await page.keyboard.press("t");
+  await page.locator(".autoexec-list button", { hasText: "Extension cord" }).click();
+  await page.keyboard.press("b");
+  await shot("zip-upgrade");
+  // Le dernier fichier du disque E:.
+  await change((state) => {
+    const done = Array.from({ length: 2499 }, (_, index) => index + 1051);
+    return { folder: "E:", phase: "waiting", analysisLeftMs: 0, fileId: null, done, processed: 3549, byScripts: 2280, fees: 820, earned: 11200, right: 210, runs: [], crashed: [], log: [], lastDecision: { fileId: 1051, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("zip-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("zip-report");
+  if (!(await page.locator(".report").innerText()).includes("996,450")) errors.push("le bilan du disque E: ne dit pas 996,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

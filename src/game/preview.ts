@@ -17,10 +17,14 @@ export type Preview =
   | { kind: "text"; lines: Line[] }
   | { kind: "document"; title: string; paragraphs: Line[] }
   | { kind: "sheet"; sheet: string; header: string[]; rows: Line[][] }
-  | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null };
+  | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null }
+  | { kind: "archive"; files: PackedFile[]; metadata: Metadata };
 
-/** La taille écrite dans une photo, et sa vraie taille. */
+/** Ce qui est écrit dans une photo (sa taille) ou une archive (son nombre de fichiers), et la vraie valeur. */
 export interface Metadata { written: string; real: string }
+
+/** Une ligne du contenu d'une archive. */
+export interface PackedFile { name: string; sizeKb: number; date: string }
 
 const DRAW_CONTENT = 5;
 const DRAW_DAMAGE = 6;
@@ -29,8 +33,10 @@ const UNREADABLE_SHARE = 0.6;
 const UNREADABLE_LINES = 2;
 const SHEET_ROWS = 9;
 const FIRST_ID = 1001;
+const PACKED_FILES: [number, number] = [4, 7];
+const PACKED_KB: [number, number] = [2, 900];
 
-const { files, extraPictures, pictureSize, wrongPictureSizes, people, departments, unreadable } = text.game;
+const { files, extraPictures, pictureSize, wrongPictureSizes, wrongFileCounts, people, departments, unreadable } = text.game;
 
 /**
  * Aperçu d'un fichier, tiré d'un modèle de data/text.json dont les {trous} sont remplis au hasard : deux
@@ -40,7 +46,7 @@ const { files, extraPictures, pictureSize, wrongPictureSizes, people, department
 export function filePreview(seed: number, file: GameFile): Preview {
   const { subject, extension, problem } = file;
   const random = randomFrom(seed, DRAW_CONTENT, file.sourceId);
-  const damage = problem === "damaged" || problem === "formatting" || problem === "metadata" ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
+  const damage = ["damaged", "formatting", "metadata", "header"].includes(problem) ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
   const write = writer(random, problem === "twoDigitYear");
 
   switch (extension) {
@@ -85,6 +91,12 @@ export function filePreview(seed: number, file: GameFile): Preview {
         real: pictureSize,
       };
       return { kind: "picture", picture, label, damaged: problem === "damaged", metadata };
+    }
+    case "ZIP": {
+      const names = shuffle(random, modelOf(files.ZIP, subject)).slice(0, intBetween(random, PACKED_FILES));
+      const packed = names.map((name) => ({ name, sizeKb: intBetween(random, PACKED_KB), date: write("{date}")[0].text }));
+      const real = String(packed.length);
+      return { kind: "archive", files: packed, metadata: { written: damage ? pick(damage, wrongFileCounts) : real, real } };
     }
   }
 }

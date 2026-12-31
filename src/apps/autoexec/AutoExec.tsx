@@ -143,6 +143,7 @@ export function AutoExec({ open }: ContentProps) {
           ) : id && (run || isRepaired(game.scripts[id])) ? (
             <Mosaic
               seed={game.seed}
+              disk={game.disk}
               folder={run?.folder ?? folder}
               done={game.done}
               crashed={game.crashed}
@@ -191,7 +192,7 @@ function hintOf(game: GameState, item: ItemId, folder: string, picking: boolean)
 
 function statusOf(game: GameState, id: ItemId): string {
   const s = t.status;
-  const cost = String((isScript(id) ? scripts : upgrades).find((item) => item.id === id)!.cost);
+  const cost = count((isScript(id) ? scripts : upgrades).find((item) => item.id === id)!.cost);
   if (!isScript(id)) {
     if (game.upgrades.includes(id)) return s.installed;
     return fill(canBuy(game, id) ? s.affordable : s.price, { cost });

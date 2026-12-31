@@ -12,18 +12,21 @@ import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, 
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed"] as const;
 export type MailId = (typeof MAILS)[number];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
   autoexec: ["monday", "drive", "autoexec", "script", "folder", "works", "fee", "farewell"],
+  archives: ["delivery", "zip"],
 } as const;
+/** Ce que le responsable peut dire sur un disque. */
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
@@ -123,7 +126,7 @@ export function startNextDisk(state: GameState): GameState {
   const fresh = { ...newGame(seed), disk, processed, upgrades, folder: folderOf(firstFileOf(disk)) };
   return state.disk === 0
     ? { ...fresh, guide: "monday", scripts: { txt: newScript("txt") } }
-    : { ...fresh, guide: null, money, scripts };
+    : { ...fresh, guide: guidesOn(disk)[0] ?? null, money, scripts };
 }
 
 /** Fichier ouvert, ou `null` s'il n'y en a pas. */
@@ -248,8 +251,10 @@ export function suggestedAction(state: GameState): FileAction | null {
 
 /** Message de la direction à ce moment de la partie : un seul à la fois, le plus récent. */
 export function currentMail(state: GameState): MailId {
-  if (state.disk > 0) return state.phase === "finished" ? "delighted" : "monday";
-  if (state.phase === "finished") return "congratulations";
+  const finished = state.phase === "finished";
+  if (state.disk > 1) return finished ? "overjoyed" : "archives";
+  if (state.disk > 0) return finished ? "delighted" : "monday";
+  if (finished) return "congratulations";
   return state.processed >= balance.budgetMailAt ? "budget" : "assignment";
 }
 

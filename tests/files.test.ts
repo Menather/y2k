@@ -3,7 +3,7 @@ import { balance } from "../src/game/balance";
 import { fileAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
-import { filesLeft, folderOf, foldersOf } from "../src/game/folders";
+import { filesIn, filesLeft, firstFileOf, folderOf, foldersOf } from "../src/game/folders";
 import text from "../data/text.json";
 
 const folders = foldersOf(0);
@@ -55,7 +55,7 @@ test("chaque copie reprend un fichier déjà traité, et un seul", () => {
 });
 
 test("problème, action, prix, nom et message vont ensemble", () => {
-  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct" };
+  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct", header: "correct" };
   for (const files of runs) {
     expect(new Set(files.map((file) => file.name)).size).toBe(files.length);
     for (const file of files) {
@@ -132,8 +132,9 @@ test("une copie ouverte avant son original ne le dit pas déjà traité", () => 
   expect(analysisMessage(copy, []).detail).not.toBe(analysisMessage(copy, [copy.sourceId]).detail);
 });
 
-const second = (seed: number): GameFile[] =>
-  Array.from({ length: balance.disks[0].files }, (_, index) => fileAt(seed, balance.demoFiles + index + 1));
+const filesOn = (seed: number, disk: number): GameFile[] =>
+  Array.from({ length: filesIn(disk) }, (_, index) => fileAt(seed, firstFileOf(disk) + index));
+const second = (seed: number): GameFile[] => filesOn(seed, 1);
 
 test("le premier disque a 1 000 fichiers dans 20 dossiers, chaque copie à côté de son original sain", () => {
   expect(balance.disks[0].folders.length).toBe(text.game.disks[0].length);
@@ -161,6 +162,45 @@ test("sur le premier disque, l'aperçu montre le problème annoncé, et aucun au
     expect(shown).not.toMatch(/undefined|NaN|\{[\w-]+\}/);
     expect(shown.includes('"fonts":true')).toBe(file.problem === "formatting");
     if (preview.kind === "picture") expect(preview.metadata!.written !== preview.metadata!.real).toBe(file.problem === "metadata");
+    const { result, detail } = analysisMessage(file, []);
+    for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
+  }
+});
+
+test("les ZIP arrivent avec le disque E:, 2 500 fichiers dans 30 dossiers, chaque copie à côté de son original sain", () => {
+  expect(balance.disks[1].folders.length).toBe(text.game.disks[1].length);
+  expect(foldersOf(2).filter((folder) => folder.files.length > 0)).toHaveLength(30);
+  expect(filesLeft([], "E:")).toBe(2500);
+  for (const seed of [1, 1999]) {
+    const before = [...run(seed), ...second(seed)];
+    expect(before.some(({ extension }) => extension === "ZIP")).toBe(false);
+    const files = filesOn(seed, 2);
+    expect(new Set([...before, ...files].map(({ name }) => name)).size).toBe(3550);
+    const byId = new Map(files.map((file) => [file.id, file]));
+    const copied = new Set<number>();
+    for (const file of files) {
+      expect(file.path).toBe(folderOf(file.id));
+      if (!file.copyOf) continue;
+      expect(byId.get(file.sourceId)).toMatchObject({ name: file.copyOf, problem: "none", path: file.path });
+      expect(copied.has(file.sourceId)).toBe(false);
+      copied.add(file.sourceId);
+    }
+    const share = files.filter(({ extension }) => extension === "ZIP").length / files.length;
+    expect(share).toBeGreaterThan(0.25);
+    expect(share).toBeLessThan(0.4);
+  }
+});
+
+test("l'aperçu d'un ZIP compte ses fichiers, et l'en-tête ne se trompe que si l'analyse l'annonce", () => {
+  const zips = filesOn(1999, 2).filter(({ extension }) => extension === "ZIP");
+  expect(new Set(zips.map(({ problem }) => problem))).toEqual(new Set(["none", "header", "duplicate"]));
+  for (const file of zips) {
+    const preview = filePreview(1999, file);
+    if (preview.kind !== "archive") throw new Error(preview.kind);
+    const { files, metadata } = preview;
+    expect(metadata.real).toBe(String(files.length));
+    expect(new Set(files.map(({ name }) => name)).size).toBe(files.length);
+    expect(metadata.written !== metadata.real).toBe(file.problem === "header");
     const { result, detail } = analysisMessage(file, []);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }

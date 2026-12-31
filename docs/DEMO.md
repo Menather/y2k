@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999) et le premier disque (D:, lundi 6 décembre, 1 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers) et le deuxième (E:, jeudi 9 décembre, 2 500 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -86,6 +86,18 @@ Au hasard, environ une fois par minute de script, un script plante sur un fichie
 
 Durée simulée : 19 à 27 minutes, dont environ 220 fichiers à la main. Prix, durées et fréquence des plantages vivent dans `data/balance.json`.
 
+# Le deuxième disque : E:, 2 500 fichiers
+
+Le joueur garde son argent, ses scripts et ses améliorations. Les fichiers sont rangés dans 30 dossiers, par service. Nouveauté : les ZIP, environ un tiers des fichiers.
+
+1. Mr Sylvester présente le disque, puis les ZIP, en deux bulles. Rien n'est bloqué.
+2. L'aperçu d'un ZIP montre les fichiers qu'il contient. Son en-tête annonce un nombre de fichiers : s'il est faux, il faut corriger.
+3. Au début, aucun script du joueur ne corrige les ZIP. Il les traite à la main jusqu'à pouvoir acheter ZIP_HEADER_CHECK_v1.0, trois blocs à poser, qui valide les bons et corrige les autres.
+4. Seize améliorations suivent celles de D:, avec les mêmes effets : vitesse des scripts, vitesse par type, analyse à la main, troisième script à la fois. Les deux dernières sont peu chères : elles se gagnent pendant la fin du disque.
+5. Un script plante moins souvent par fichier, pour rester vers un plantage par minute.
+
+Durée simulée : 16 à 25 minutes, 19 pour un joueur moyen, dont environ 210 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
+
 # Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
@@ -99,7 +111,7 @@ Durée simulée : 19 à 27 minutes, dont environ 220 fichiers à la main. Prix, 
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, ZIP, EXE, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
+Pas encore : les disques suivants, plusieurs ordinateurs, EXE, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
 
 # Réussite
 

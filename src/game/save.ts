@@ -1,7 +1,7 @@
 import { holesOf, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type ScriptId } from "./balance";
 import { climb, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
-import { analysisMs, byHand, GUIDES, isFileOf, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
+import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, type Decision, type GameState, type Phase } from "./game";
 
 export const SAVE_KEY = "y2k.save";
 const SAVE_VERSION = 4;
@@ -128,7 +128,7 @@ function isGameState(value: unknown): value is GameState {
     (phase === "analyzing") === (analysisLeftMs > 0) &&
     (byHand(value as unknown as GameState) === 0 ? lastDecision === null : isDecision(lastDecision, done)) &&
     (readMail === null || MAILS.some((mail) => mail === readMail)) &&
-    (guide === null || (GUIDES[disk === 0 ? "tutorial" : "autoexec"] as readonly unknown[]).includes(guide))
+    (guide === null || (guidesOn(disk) as readonly unknown[]).includes(guide))
   );
 }
 

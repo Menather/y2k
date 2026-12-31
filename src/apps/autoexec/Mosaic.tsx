@@ -1,15 +1,15 @@
 import { memo, useMemo } from "react";
-import { doneSet, fileAt, filesUnder, type Extension } from "../../game";
+import { doneSet, extensionsOn, fileAt, filesUnder, type Disk } from "../../game";
 import { autoexecText as t, fill } from "../../text";
 import { treemap } from "./treemap";
 
-const TYPES: Extension[] = ["TXT", "XLS", "DOC", "JPG"];
 // Proportions de la zone ; la mosaïque s'étire ensuite avec la fenêtre.
 const WIDTH = 200;
 const HEIGHT = 100;
 
 interface Props {
   seed: number;
+  disk: Disk;
   folder: string;
   done: readonly number[];
   crashed: readonly number[];
@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Les fichiers d'un dossier, une case chacun, colorée selon son type puis grise une fois traitée. */
-export const Mosaic = memo(function Mosaic({ seed, folder, done, crashed, current }: Props) {
+export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, current }: Props) {
   const tiles = useMemo(() => {
     const files = filesUnder(folder).map((id) => fileAt(seed, id));
     // La racine carrée garde les gros fichiers plus gros, sans rendre les petits invisibles.
@@ -44,7 +44,7 @@ export const Mosaic = memo(function Mosaic({ seed, folder, done, crashed, curren
         </div>
       </div>
       <p className="mosaic-legend" aria-hidden="true">
-        {TYPES.map((type) => <span key={type}><i className={type} />{type}</span>)}
+        {extensionsOn(disk).map((type) => <span key={type}><i className={type} />{type}</span>)}
         <span><i className="crash" />{t.crashed}</span>
         <span><i className="gray" />{t.processed}</span>
       </p>

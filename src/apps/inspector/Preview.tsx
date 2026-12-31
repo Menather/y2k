@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentFile, filePreview, type GameState, type Line, type Metadata as Sizes, type Preview } from "../../game";
+import { currentFile, filePreview, type GameState, type Line, type Metadata as Sizes, type PackedFile, type Preview } from "../../game";
 import { fill, inspectorText } from "../../text";
 import { Picture } from "./Picture";
 import "./preview.css";
@@ -51,7 +51,14 @@ function Content({ preview }: { preview: Preview }) {
       return (
         <>
           <Picture name={preview.picture} label={preview.label} damaged={preview.damaged} />
-          {preview.metadata && <Metadata {...preview.metadata} />}
+          {preview.metadata && <Metadata {...preview.metadata} labels={[t.metadata, t.measured]} />}
+        </>
+      );
+    case "archive":
+      return (
+        <>
+          <Archive files={preview.files} />
+          <Metadata {...preview.metadata} labels={[t.header, t.counted]} />
         </>
       );
   }
@@ -64,14 +71,30 @@ const Text = ({ line }: { line: Line }) =>
 const Fonts = ({ text }: { text: string }) =>
   text.split(" ").map((word, index) => <span key={index} className={`font-${index % 4}`}>{word} </span>);
 
-/** La taille écrite dans la photo, à côté de la vraie. */
-const Metadata = ({ written, real }: Sizes) => (
+/** Ce que le fichier dit de lui-même, à côté de la vérité. */
+const Metadata = ({ written, real, labels }: Sizes & { labels: [string, string] }) => (
   <dl className="preview-metadata">
-    <dt>{t.metadata}</dt>
+    <dt>{labels[0]}</dt>
     <dd className={written === real ? undefined : "bad"}>{written}</dd>
-    <dt>{t.measured}</dt>
+    <dt>{labels[1]}</dt>
     <dd>{real}</dd>
   </dl>
+);
+
+/** Le contenu d'une archive, un fichier par ligne. */
+const Archive = ({ files }: { files: PackedFile[] }) => (
+  <table>
+    <thead><tr>{Object.values(t.packed).map((name) => <th key={name}>{name}</th>)}</tr></thead>
+    <tbody>
+      {files.map(({ name, sizeKb, date }) => (
+        <tr key={name}>
+          <td>{name}</td>
+          <td className="number">{fill(inspectorText.sizeValue, { size: String(sizeKb) })}</td>
+          <td>{date}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 );
 
 /** Un tableur : lettres en haut, numéros à gauche, et la première ligne pour les titres. */

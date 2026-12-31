@@ -18,7 +18,7 @@
     "close": "Close",
     "ok": "OK",
     "boot": "MillenniOS — Making the future compatible.",
-    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999"],
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -115,7 +115,7 @@
     "explorer": "Open &Explorer",
     "report": "Open &report",
     "type": "Type",
-    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet" },
+    "types": { "TXT": "TXT file", "JPG": "JPG image", "DOC": "DOC document", "XLS": "XLS worksheet", "ZIP": "ZIP archive" },
     "size": "Size",
     "sizeValue": "{size} KB",
     "path": "Location",
@@ -126,7 +126,11 @@
       "sheet": "(Sheet: {sheet})",
       "picture": "(640 x 480)",
       "metadata": "Size in metadata",
-      "measured": "Size of the picture"
+      "measured": "Size of the picture",
+      "archive": "(contents)",
+      "packed": { "name": "Name", "size": "Size", "date": "Date" },
+      "header": "Count in the header",
+      "counted": "Files in the archive"
     },
     "analysis": "Analysis",
     "analyzing": "Analyzing...",
@@ -137,7 +141,8 @@
       "damaged": "Repair the damaged part before the file is used again.",
       "duplicate": "Keep the original. One is usually enough.",
       "formatting": "Put the text back in one font. Any font will do, except that one.",
-      "metadata": "Write the real size of the picture in its metadata."
+      "metadata": "Write the real size of the picture in its metadata.",
+      "header": "Write the real number of files in the header."
     },
     "noFile": "No file open",
     "ready": "Ready for the next file.",
@@ -265,7 +270,23 @@
       "fastDoc": { "name": "Font diet", "effect": "Scripts process DOC files {percent}% faster. There is only one font now." },
       "lamp": { "name": "Desk lamp", "effect": "Files opened by hand are analyzed {percent}% faster. You worked in the dark until now. Nobody complained." },
       "secondScript": { "name": "Second script license", "effect": "Two scripts can run at the same time. Neither will ask about the other's salary." },
-      "cpu2": { "name": "Even faster processor", "effect": "Scripts run {percent}% faster. The previous processor feels nothing about this." }
+      "cpu2": { "name": "Even faster processor", "effect": "Scripts run {percent}% faster. The previous processor feels nothing about this." },
+      "cord": { "name": "Extension cord", "effect": "Scripts run {percent}% faster. The good socket was in another department." },
+      "alphabet": { "name": "Shorter alphabet", "effect": "Scripts process TXT files {percent}% faster. We removed the Q. Nobody has asked." },
+      "coffee": { "name": "Stronger coffee", "effect": "Files opened by hand are analyzed {percent}% faster. Sleep is sold separately." },
+      "fastZip": { "name": "Zipper grease", "effect": "Scripts process ZIP files {percent}% faster. Please do not use it on your trousers." },
+      "defrag": { "name": "Disk tidy-up", "effect": "Scripts run {percent}% faster. The files now stand in a straight line." },
+      "blackWhite": { "name": "Black and white license", "effect": "Scripts process JPG files {percent}% faster. Sixteen colors were too many after all." },
+      "cooling": { "name": "Water cooling", "effect": "Scripts run {percent}% faster. The office fountain is closed until further notice." },
+      "abacus": { "name": "Abacus", "effect": "Scripts process XLS files {percent}% faster. It is the only machine here that is ready for the year 2000." },
+      "monitor": { "name": "Larger monitor", "effect": "Files opened by hand are analyzed {percent}% faster. The problems are larger too." },
+      "thirdScript": { "name": "Third script license", "effect": "Three scripts can run at the same time. They asked for a meeting room. They will not get one." },
+      "margins": { "name": "Margin remover", "effect": "Scripts process DOC files {percent}% faster. We were paying for a lot of empty paper." },
+      "overclock": { "name": "Overclocking", "effect": "Scripts run {percent}% faster. The computer now heats the floor. Management has turned off the radiators." },
+      "vacuum": { "name": "Vacuum packer", "effect": "Scripts process ZIP files {percent}% faster. There was still some air in them." },
+      "generator": { "name": "Backup generator", "effect": "Scripts run {percent}% faster. It was meant for the elevator. Please take the stairs." },
+      "cpu3": { "name": "Fastest processor ever", "effect": "Scripts run {percent}% faster. It will be obsolete by Friday." },
+      "chair": { "name": "Office chair", "effect": "Files opened by hand are analyzed {percent}% faster. You were standing until now. We assumed you liked it." }
     },
     "scripts": {
       "txt": {
@@ -321,6 +342,16 @@
           ["0", "1", "TOO MANY"],
           ["COPY", "FILE", "MONDAY"],
           ["VALIDATE", "CORRECT", "DELETE"]
+        ]
+      },
+      "zip": {
+        "name": "ZIP_HEADER_CHECK_v1.0",
+        "effect": "Checks archives. Validates the good ones and repairs wrong headers.",
+        "lines": ["FOR EACH FILE *.ZIP", "  READ FILE COUNT IN [1]", "  OPEN ARCHIVE", "  COUNT FILES INSIDE", "  IF BOTH COUNTS ARE EQUAL", "    THEN [2] FILE", "  ELSE", "    REBUILD HEADER", "    [3] FILE", "  END IF", "NEXT FILE"],
+        "blocks": [
+          ["HEADER", "FOOTNOTE", "PASSWORD"],
+          ["VALIDATE", "CORRECT", "DELETE"],
+          ["CORRECT", "VALIDATE", "DELETE"]
         ]
       }
     }
@@ -390,6 +421,14 @@
       "text": "The next script is for sale here, and it is broken too. Its name turns bold when you can pay. Buy it, repair it, and I will take the credit.",
       "button": "Back to work"
     },
+    "delivery": {
+      "text": "You cleaned 1,000 files, so I doubled the order and rounded it up. There are 2,500 on drive E:. I rounded your salary too, in the other direction.",
+      "button": "That is a lot of files"
+    },
+    "zip": {
+      "text": "Some of them are ZIP files: many files squeezed into one, like our staff since I rented out two floors. Your scripts cannot repair the broken ones. Use your hands until you can buy the script that does.",
+      "button": "I will squeeze in"
+    },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
   },
@@ -446,6 +485,25 @@
           "You may hear that machines will replace you. This is unfair. Machines are expensive."
         ],
         "button": "Open my report"
+      },
+      "archives": {
+        "subject": "Drive E:",
+        "headline": "Your next assignment: {count} files.",
+        "body": [
+          "They come from departments that no longer exist. Please be respectful, and quick.",
+          "Many of them are ZIP files. The header of an archive says how many files are inside. When it is wrong, correct it. We bill by the header.",
+          "Your scripts, your upgrades and your money are where you left them. I counted the money."
+        ],
+        "button": "Back to work"
+      },
+      "overjoyed": {
+        "subject": "Congratulations, once more",
+        "headline": "Drive E: is clean: {count} files. Management has clapped, once each.",
+        "body": [
+          "The client asked for a discount on such a large order. I offered them a larger order instead.",
+          "You will be pleased to hear that you are now our best department. You are also our cheapest. I see no reason to change either."
+        ],
+        "button": "Open my report"
       }
     }
   },
@@ -461,7 +519,8 @@
     "byScripts": "Files processed by scripts",
     "fees": "Software usage fees",
     "next": [
-      { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" }
+      { "text": "It is late. The office is closed until Monday, December 6. You are not paid for the days in between.", "button": "Come back on Monday" },
+      { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" }
     ],
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
@@ -766,6 +825,24 @@
         "quarterly_report": {"sheet": "Quarter 4", "columns": [["Line", "{row}"], ["Department", "{department}"], ["Closing Date", "{date}"], ["Income", "{20000-90000}"], ["Costs", "{20000-90000}"]]},
         "coffee_fund": {"sheet": "Coffee", "columns": [["ID", "{row}"], ["Name", "{person}"], ["Next Payment", "{date}"], ["Cups", "{20-400}"], ["Paid", "{0-9}"]]},
         "staff_birthdays": {"sheet": "Birthdays", "items": ["Chocolate", "Lemon", "Carrot", "None", "Chocolate", "Fruit", "Lemon", "Chocolate", "None"], "columns": [["ID", "{row}"], ["Name", "{person}"], ["Department", "{department}"], ["Next Party", "{date}"], ["Cake", "{item}"]]}
+      },
+      "ZIP": {
+        "old_files": ["file_1.txt", "file_2.txt", "file_1_new.txt", "file_2_new.txt", "new_file_old.doc", "list_of_old_files.xls", "dust.jpg", "keep_this.txt", "why.txt"],
+        "older_files": ["scan_001.jpg", "scan_001_upside_down.jpg", "telegram.txt", "typewriter_manual.doc", "ink_orders.xls", "founder.jpg", "founder_smiling.jpg", "horse_expenses.xls", "carbon_copy.doc"],
+        "everything": ["everything_a_to_m.txt", "everything_else.txt", "almost_everything.doc", "total.xls", "the_rest.doc", "nothing.txt", "sky.jpg", "all_of_it.xls", "index_of_everything.txt"],
+        "backup_of_backup": ["backup.txt", "backup_2.txt", "backup_of_backup_2.txt", "original_maybe.doc", "restore_guide.doc", "restore_failed.txt", "restore_failed_again.txt", "tape_list.xls", "safe_place.jpg"],
+        "do_not_unzip": ["told_you.txt", "please_zip_again.txt", "evidence.jpg", "evidence_blurred.jpg", "list_of_people_who_opened.xls", "form_for_curious_staff.doc", "button.jpg", "second_warning.txt", "last_warning.txt"],
+        "christmas_party_98": ["guest_list.xls", "karaoke_songs.txt", "invoice_karaoke_machine.xls", "photo_before.jpg", "photo_after.jpg", "apology_to_hotel.doc", "apology_to_reindeer.doc", "lost_shoes.xls", "speech_short_version.doc"],
+        "lost_documents": ["found.doc", "found_2.doc", "still_missing.txt", "map_of_archives.jpg", "search_party.xls", "last_seen.jpg", "reward_poster.doc", "reward_cancelled.doc", "clues.txt"],
+        "spare_letters": ["letter_a.txt", "letter_b.txt", "letter_e_used_up.txt", "capital_letters.txt", "commas_by_weight.xls", "question_marks.txt", "exclamation_marks.txt", "fancy_letter.jpg", "alphabet_order_form.doc"],
+        "client_photos": ["client_01.jpg", "client_02.jpg", "client_02_without_flash.jpg", "client_leaving.jpg", "client_paying.jpg", "favorite_client.jpg", "names_unknown.xls", "permission_form_blank.doc", "sorry.txt"],
+        "tax_evidence": ["receipts.xls", "receipts_in_pencil.xls", "yacht_is_an_office.doc", "yacht_office_photo.jpg", "island_address.txt", "second_set_of_books.xls", "third_set_of_books.xls", "accountant_goodbye.doc", "shredder_invoice.xls"],
+        "zip_in_a_zip": ["zip_in_a_zip.zip", "smaller.zip", "much_smaller.zip", "tiny.zip", "empty.zip", "still_empty.zip", "label.txt", "how_to_stop.doc", "magnifying_glass.jpg"],
+        "desk_drawer": ["pens.xls", "pens_without_caps.xls", "caps_without_pens.xls", "paperclip.jpg", "sandwich_1997.jpg", "coins_foreign.xls", "key_to_something.txt", "birthday_card_unsigned.doc", "batteries_maybe.txt"],
+        "sales_training": ["smile.jpg", "smile_wider.jpg", "handshake_manual.doc", "say_yes.txt", "never_say_no.txt", "objections.xls", "crying_client_guide.doc", "exam_answers.txt", "diploma_blank.doc"],
+        "office_move": ["boxes.xls", "boxes_of_boxes.xls", "new_address.txt", "old_address_again.txt", "floor_plan.jpg", "floor_plan_without_toilets.jpg", "who_took_the_door.doc", "plant_transport.doc", "elevator_limits.txt"],
+        "emergency_plan": ["plan_a.doc", "plan_b.doc", "plan_b_is_plan_a.txt", "phone_tree.xls", "candles_needed.xls", "candles_available.xls", "exit_photo.jpg", "exit_photo_with_wall.jpg", "who_to_blame.xls"],
+        "misc_misc": ["misc.txt", "misc_new.txt", "misc_important.doc", "other.xls", "other_misc.xls", "thing.jpg", "same_thing.jpg", "unnamed.txt", "sort_this_later.txt"]
       }
     },
     "disks": [
@@ -790,10 +867,43 @@
         "D:\\SALES\\PROMISES",
         "D:\\MANAGEMENT\\MEETINGS",
         "D:\\IT\\BACKUP"
+      ],
+      [
+        "E:\\ARCHIVES\\1994",
+        "E:\\ARCHIVES\\1995",
+        "E:\\ARCHIVES\\FLOODED",
+        "E:\\LEGAL\\LAWSUITS",
+        "E:\\MARKETING\\SLOGANS",
+        "E:\\WAREHOUSE\\BOXES",
+        "E:\\CUSTOMERS\\REFUNDS",
+        "E:\\LEGAL\\SMALL_PRINT",
+        "E:\\MARKETING\\MASCOTS",
+        "E:\\SECURITY\\CAMERAS",
+        "E:\\ARCHIVES\\1996",
+        "E:\\WAREHOUSE\\SHIPPING",
+        "E:\\CUSTOMERS\\PRAISE",
+        "E:\\LEGAL\\APOLOGIES",
+        "E:\\SECURITY\\BADGES",
+        "E:\\MARKETING\\SURVEYS",
+        "E:\\WAREHOUSE\\MISSING",
+        "E:\\CUSTOMERS\\ADDRESSES",
+        "E:\\ARCHIVES\\1997",
+        "E:\\SECURITY\\KEYS",
+        "E:\\LEGAL\\SETTLEMENTS",
+        "E:\\WAREHOUSE\\FORKLIFT",
+        "E:\\MARKETING\\FREE_GIFTS",
+        "E:\\CUSTOMERS\\WAITING_LIST",
+        "E:\\SECURITY\\INCIDENTS",
+        "E:\\ARCHIVES\\TO_SHRED",
+        "E:\\CUSTOMERS\\UNHAPPY",
+        "E:\\WAREHOUSE\\RETURNS",
+        "E:\\LEGAL\\SECRETS",
+        "E:\\SECURITY\\BACKUP"
       ]
     ],
     "pictureSize": "640 x 480",
     "wrongPictureSizes": ["64 x 48", "480 x 640", "6400 x 4800", "1 x 1", "640 x 0", "19 x 99"],
+    "wrongFileCounts": ["0", "1", "99", "1900", "2000"],
     "extraPictures": {
       "thumb": "A very large thumb, in front of something.",
       "clock": "The office clock.",
@@ -823,7 +933,8 @@
         }
       },
       "formatting": { "result": "Broken formatting.", "detail": "One paragraph of this document uses several fonts at once." },
-      "metadata": { "result": "Wrong picture size in metadata.", "detail": "The size written in the file is not the size of the picture." }
+      "metadata": { "result": "Wrong picture size in metadata.", "detail": "The size written in the file is not the size of the picture." },
+      "header": { "result": "Wrong file count in header.", "detail": "The header does not give the real number of files in the archive." }
     },
     "feedback": {
       "right": {
@@ -837,7 +948,8 @@
         "damaged": "This file was damaged and needed correcting. It still counts.",
         "duplicate": "This was an unneeded copy and could be deleted. It still counts.",
         "formatting": "The fonts of this document needed correcting. It still counts.",
-        "metadata": "The picture size in the metadata needed correcting. It still counts."
+        "metadata": "The picture size in the metadata needed correcting. It still counts.",
+        "header": "The header of this archive needed correcting. It still counts."
       }
     }
   }
