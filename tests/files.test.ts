@@ -55,7 +55,7 @@ test("chaque copie reprend un fichier déjà traité, et un seul", () => {
 });
 
 test("problème, action, prix, nom et message vont ensemble", () => {
-  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct", header: "correct", expired: "correct", untrusted: "delete" };
+  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct", header: "correct", expired: "correct", untrusted: "delete", dependency: "correct" };
   for (const files of runs) {
     expect(new Set(files.map((file) => file.name)).size).toBe(files.length);
     for (const file of files) {
@@ -245,6 +245,45 @@ test("l'aperçu d'un EXE montre qui l'a signé et jusqu'à quand, avec le seul p
     expect(Number(until.text.slice(-4)) < 1999).toBe(until.bad);
     expect(rows.map(({ letters }) => letters).join("")).not.toMatch(/undefined|NaN|[{}]/);
     for (const { bytes, letters } of rows) expect(bytes.split(" ")).toHaveLength(letters.length);
+    const { result, detail } = analysisMessage(file, []);
+    for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
+  }
+});
+
+test("les DLL arrivent avec le disque G:, 10 000 fichiers dans 50 dossiers, chaque copie à côté de son original sain", () => {
+  expect(balance.disks[3].folders.length).toBe(text.game.disks[3].length);
+  expect(foldersOf(4).filter((folder) => folder.files.length > 0)).toHaveLength(50);
+  expect(filesLeft([], "G:")).toBe(10_000);
+  const before = [...run(1999), ...second(1999), ...filesOn(1999, 2), ...filesOn(1999, 3)];
+  expect(before.some(({ extension }) => extension === "DLL")).toBe(false);
+  const files = filesOn(1999, 4);
+  expect(new Set([...before, ...files].map(({ name }) => name)).size).toBe(18_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  const copied = new Set<number>();
+  for (const file of files) {
+    expect(file.path).toBe(folderOf(file.id));
+    if (!file.copyOf) continue;
+    expect(byId.get(file.sourceId)).toMatchObject({ name: file.copyOf, problem: "none", path: file.path });
+    expect(copied.has(file.sourceId)).toBe(false);
+    copied.add(file.sourceId);
+  }
+  const share = files.filter(({ extension }) => extension === "DLL").length / files.length;
+  expect(share).toBeGreaterThan(0.4);
+  expect(share).toBeLessThan(0.5);
+});
+
+test("l'aperçu d'une DLL montre les fichiers dont elle a besoin, et il n'en manque que si l'analyse le dit", () => {
+  const libraries = filesOn(1999, 4).filter(({ extension }) => extension === "DLL");
+  expect(new Set(libraries.map(({ problem }) => problem))).toEqual(new Set(["none", "dependency", "duplicate"]));
+  for (const file of libraries) {
+    const preview = filePreview(1999, file);
+    if (preview.kind !== "library") throw new Error(preview.kind);
+    const { files, missing } = preview;
+    expect(files.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(files.map(({ name }) => name)).size).toBe(files.length);
+    expect(files.filter(({ found }) => !found)).toHaveLength(missing);
+    expect(missing > 0).toBe(file.problem === "dependency");
+    for (const { version } of files) expect(version).toMatch(/^\d\.\d\d$/);
     const { result, detail } = analysisMessage(file, []);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }

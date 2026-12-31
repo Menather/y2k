@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentFile, filePreview, type ByteRow, type GameState, type Line, type Metadata as Sizes, type PackedFile, type Preview } from "../../game";
+import { currentFile, filePreview, type ByteRow, type GameState, type Line, type Metadata as Sizes, type NeededFile, type PackedFile, type Preview } from "../../game";
 import { fill, inspectorText } from "../../text";
 import { Picture } from "./Picture";
 import "./preview.css";
@@ -73,6 +73,18 @@ function Content({ preview }: { preview: Preview }) {
           </dl>
         </>
       );
+    case "library":
+      return (
+        <>
+          <Library files={preview.files} />
+          <dl className="preview-metadata">
+            <dt>{t.neededCount}</dt>
+            <dd>{preview.files.length}</dd>
+            <dt>{t.missingCount}</dt>
+            <dd className={preview.missing ? "bad" : undefined}>{preview.missing}</dd>
+          </dl>
+        </>
+      );
   }
 }
 
@@ -103,6 +115,22 @@ const Archive = ({ files }: { files: PackedFile[] }) => (
           <td>{name}</td>
           <td className="number">{fill(inspectorText.sizeValue, { size: String(sizeKb) })}</td>
           <td>{date}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+/** Les fichiers dont une bibliothèque a besoin, et ceux qui manquent. */
+const Library = ({ files }: { files: NeededFile[] }) => (
+  <table>
+    <thead><tr>{Object.values(t.needed).map((name) => <th key={name}>{name}</th>)}</tr></thead>
+    <tbody>
+      {files.map(({ name, version, found }) => (
+        <tr key={name}>
+          <td>{name}</td>
+          <td className="number">{version}</td>
+          <td className={found ? undefined : "bad"}>{found ? t.found : t.notFound}</td>
         </tr>
       ))}
     </tbody>

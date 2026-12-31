@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers) et le troisième (F:, lundi 13 décembre, 5 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers) et le quatrième (G:, jeudi 16 décembre, 10 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -112,6 +112,18 @@ Le joueur garde tout. Les fichiers sont rangés dans 40 dossiers, par service. N
 
 Durée simulée : 16 à 26 minutes, 21 pour un joueur moyen, dont environ 210 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
 
+# Le quatrième disque : G:, 10 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 50 dossiers, par service. Nouveauté : les DLL, presque la moitié des fichiers.
+
+1. Mr Sylvester présente le disque, puis les DLL, en deux bulles.
+2. L'aperçu d'une DLL montre les fichiers dont elle a besoin, trouvés ou non sur le disque. Tous là : valider. Un ou deux manquent : corriger, ce qui les restaure.
+3. DLL_DEP_CHECK_v1.0, trois blocs à poser, compte les fichiers manquants, puis valide ou corrige.
+4. Dix-neuf améliorations de scripts, dont un cinquième script à la fois. Rien de nouveau dans File Inspector : l'analyse et la recherche y sont déjà presque immédiates.
+5. Un script plante encore moins souvent par fichier, pour rester vers un plantage par minute.
+
+Durée simulée : 20 à 32 minutes, 25 pour un joueur moyen, dont environ 240 fichiers à la main. Un achat toutes les minutes environ, le dernier vers la 17e.
+
 # Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
@@ -125,7 +137,7 @@ Durée simulée : 16 à 26 minutes, 21 pour un joueur moyen, dont environ 210 fi
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, DLL et DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
+Pas encore : les disques suivants, plusieurs ordinateurs, DAT, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
 
 # Réussite
 

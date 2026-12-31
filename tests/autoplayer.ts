@@ -4,6 +4,7 @@ import {
   nextFile, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, summary, targetsLeft,
   type FileAction, type GameState, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
+import { maxRuns } from "../src/game/autoexec";
 import { randomFrom } from "../src/game/random";
 
 export interface Player {
@@ -123,6 +124,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
         });
         state = saveScript(state, id);
       }
+      if (state.runs.length >= maxRuns(state)) continue;
       for (const folder of paths) {
         const count = canChoose(state, folder) && canRun(state, id, folder) ? targetsLeft(state, id, folder) : 0;
         if (count > (best?.count ?? 0)) best = { id, folder, count };

@@ -7,12 +7,12 @@ export type GuideStep =
   | { id: "welcome" | "upgrades" | "goodbye" }
   | { id: "open" | "analysis" | "next" | "wrong"; n: number }
   | { id: "decide"; problem: TutorialProblem }
-  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" }
+  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" | "handover" | "dll" }
   // Le premier script : poser le bloc, en essayer un autre, enregistrer, lancer, attendre.
   | { id: "hole" | "wrongBlock" | "save" | "run" | "running" };
 
 /** Les problèmes des quatre premiers fichiers. */
-export type TutorialProblem = Exclude<Problem, "formatting" | "metadata" | "header" | "expired" | "untrusted">;
+export type TutorialProblem = Exclude<Problem, "formatting" | "metadata" | "header" | "expired" | "untrusted" | "dependency">;
 
 /** L'étape du tutoriel, déduite de la partie, ou `null` quand le joueur se débrouille seul. */
 export function guideStep(state: GameState): GuideStep | null {
@@ -51,6 +51,8 @@ export function answerGuide(state: GameState): GameState {
     case "zip": return { ...state, guide: null };
     case "shipment": return { ...state, guide: "exe" };
     case "exe": return { ...state, guide: null };
+    case "handover": return { ...state, guide: "dll" };
+    case "dll": return { ...state, guide: null };
     default: return state;
   }
 }

@@ -1,7 +1,7 @@
 import text from "../../data/text.json";
 import { balance, type AutoUpgradeId, type Extension, type Script, type ScriptId } from "./balance";
 import { fileAt } from "./files";
-import { diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
+import { addDone, diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
 import { randomFrom, shuffle } from "./random";
 
@@ -231,7 +231,7 @@ function processFile(state: GameState, index: number, run: Run, others: readonly
     {
       ...state,
       processed: state.processed + 1,
-      done: [...state.done, fileId],
+      done: addDone(state.done, fileId),
       money: state.money + reward - fee,
       earned: state.earned + reward,
       fees: state.fees + fee,

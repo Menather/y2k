@@ -430,6 +430,60 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("exe-report");
   if (!(await page.locator(".report").innerText()).includes("991,450")) errors.push("le bilan du disque F: ne dit pas 991,450 fichiers restants");
+  // Le jeudi : le disque G: et ses DLL.
+  await press("Come back on Thursday");
+  await start();
+  await guided("handover", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-dll");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque G:");
+  const { state: withLibraries } = await save();
+  if (withLibraries.disk !== 4) errors.push("le disque G: ne suit pas le disque F:");
+  for (const problem of ["none", "dependency"]) {
+    let id = 8551;
+    while (fileAt(withLibraries.seed, id).extension !== "DLL" || fileAt(withLibraries.seed, id).problem !== problem) id++;
+    await change(() => ({ phase: "deciding", analysisLeftMs: 0, fileId: id }));
+    await page.locator("#icon-inspector").dblclick();
+    await page.locator(".inspector-found").waitFor();
+    await shot(`dll-${problem}`);
+  }
+  const owned = (list) => list.filter(({ disk = 1 }) => disk < 4).map(({ id }) => id);
+  await change((state) => ({
+    phase: "waiting", fileId: null, money: 9999,
+    scripts: Object.fromEntries(owned(balance.autoexec.scripts).map((id) => [id, state.scripts[id]])),
+    upgrades: ["ram", "inspector", "mouse", ...owned(balance.manualUpgrades), ...owned(balance.autoexec.upgrades)],
+  }));
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "DLL_DEP" }).click();
+  await shot("dll-script-offer");
+  await page.keyboard.press("b");
+  await shot("dll-script-bought");
+  for (const name of ["NOT FOUND", "0", "CORRECT"]) await block(name).click();
+  await shot("dll-script-repaired");
+  await page.keyboard.press("s");
+  await page.keyboard.press("f");
+  await page.locator(".folders button", { hasText: /^G:\\SYSTEM\d/ }).click();
+  await page.keyboard.press("r");
+  await page.locator(".log", { hasText: ".dll - Corrected" }).waitFor({ timeout: 30000 });
+  await shot("dll-running");
+  await page.keyboard.press("t");
+  await page.locator(".autoexec-list button", { hasText: "Floor wax" }).click();
+  await page.keyboard.press("b");
+  await shot("dll-upgrade");
+  // Le dernier fichier du disque G:.
+  await change(() => {
+    const done = Array.from({ length: 9999 }, (_, index) => index + 8551);
+    return { folder: "G:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 18549, byScripts: 9760, fees: 5438, earned: 69490, right: 230, runs: [], crashed: [], log: [], lastDecision: { fileId: 8551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("dll-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("dll-report");
+  if (!(await page.locator(".report").innerText()).includes("981,450")) errors.push("le bilan du disque G: ne dit pas 981,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");
