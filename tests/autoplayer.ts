@@ -83,7 +83,7 @@ export interface FirstDisk extends Summary {
 }
 
 /** Joue le premier disque : achète dans l'ordre des prix, lance dès que possible, et travaille à la main pendant ce temps. */
-export function playDisk1(end: GameState, player: Player, { speedUpgrades = true } = {}): FirstDisk {
+export function playDisk1(end: GameState, player: Player, { withUpgrades = true } = {}): FirstDisk {
   const random = randomFrom(end.seed, 98);
   let state = skipGuide(startNextDisk(end));
   const bought: FirstDisk["bought"] = {};
@@ -93,9 +93,7 @@ export function playDisk1(end: GameState, player: Player, { speedUpgrades = true
   const { scripts, upgrades } = balance.autoexec;
   const shop = [
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
-    ...upgrades
-      .filter(({ faster }) => speedUpgrades || !faster)
-      .map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
+    ...(withUpgrades ? upgrades : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
   ].sort((a, b) => a.cost - b.cost);
   const paths = foldersOf(1).map(({ path }) => path);
 

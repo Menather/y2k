@@ -34,12 +34,13 @@ function sceneOf(step: GuideStep): Scene {
     case "hole":
     case "wrongBlock": return { ...autoexec, target: "blocks" };
     case "save":
+    case "folder":
     case "run": return { ...autoexec, target: step.id };
+    case "farewell": return { ...autoexec, target: "shop" };
     case "autoexec":
     case "running":
     case "works":
-    case "fee":
-    case "farewell": return { ...autoexec, target: "autoexec", ring: false };
+    case "fee": return { ...autoexec, target: "autoexec", ring: false };
   }
 }
 

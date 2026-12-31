@@ -223,6 +223,8 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await block("VALIDATE").click();
   await guided("save", "save");
   await page.keyboard.press("s");
+  await guided("folder", "folder");
+  await page.keyboard.press("Enter");
   await guided("run", "run");
   await page.keyboard.press("r");
   await page.waitForTimeout(1200);
@@ -237,16 +239,22 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.waitForTimeout(1700);
   await shot("autoexec-running");
   await page.locator(".log", { hasText: "Finished:" }).waitFor({ timeout: 20000 });
-  for (const step of ["works", "fee", "farewell"]) {
+  for (const step of ["works", "fee"]) {
     await page.locator(".guide-buttons button").first().waitFor();
     await page.waitForTimeout(100);
     await shot(`autoexec-${step}`);
     await page.keyboard.press("Enter");
   }
+  await guided("farewell", "shop");
+  await page.keyboard.press("Enter");
   if (await bubble.count()) errors.push("le responsable ne part pas d'AutoExec 2000");
   // Un script s'achète, se répare à trois trous et se lance sur un autre dossier.
-  await change(() => ({ money: 5000 }));
+  await change((state) => {
+    const repaired = (holes) => ({ ...state.scripts.txt, blocks: Array(holes).fill(0), refused: Array(holes).fill([]) });
+    return { money: 5000, upgrades: ["ram", "inspector", "mouse"], scripts: { ...state.scripts, doc: repaired(2), xls: repaired(2), jpg: repaired(2) } };
+  });
   await page.locator("#icon-autoexec").dblclick();
+  await shot("autoexec-for-sale");
   await page.locator(".autoexec-list button", { hasText: "DUPLICATE" }).click();
   await shot("autoexec-offer");
   await page.keyboard.press("b");
@@ -256,6 +264,8 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".folders").waitFor();
   await shot("autoexec-folders");
   await page.locator(".folders button", { hasText: "YACHT" }).click();
+  await page.locator(".autoexec-list button", { hasText: "Faster" }).click();
+  await page.keyboard.press("b");
   await page.locator(".autoexec-list button", { hasText: "Subfolder" }).click();
   await page.keyboard.press("b");
   // Des fichiers plantés : leur liste mène à File Inspector.

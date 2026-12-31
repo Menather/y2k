@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
 import {
-  balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, openFile, progressOf, runScript, saveScript, scriptMs, stopScript,
+  answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, nextScript, nextUpgrade, openFile, progressOf, runScript, saveScript, scriptMs, stopScript,
   fileAt, firstFileOf, targetsLeft, type AutoUpgradeId, type GameState, type Run, type ScriptId,
 } from "../../game";
 import { autoexecText as t, clock, count, fill } from "../../text";
@@ -38,6 +38,8 @@ export function AutoExec({ open }: ContentProps) {
   const progress = run && progressOf(game, run);
   const choose = (path: string) => {
     setFolder(path);
+    // Le joueur a changé de dossier tout seul : le responsable n'a plus à l'expliquer.
+    act((current) => (current.guide === "folder" ? answerGuide(current) : current));
     setView(null);
     root.current?.querySelector<HTMLElement>("[data-guide=run]")?.focus();
   };
@@ -105,7 +107,7 @@ export function AutoExec({ open }: ContentProps) {
         <Button guide="save" label={save.label} disabled={!save.enabled} onClick={save.run} />
         <Button guide="run" label={start.label} disabled={!start.enabled} onClick={start.run} />
         <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
-        <Button className={`autoexec-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: run?.folder ?? folder })} disabled={!pick.enabled} onClick={pick.run} />
+        <Button guide="folder" className={`autoexec-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: run?.folder ?? folder })} disabled={!pick.enabled} onClick={pick.run} />
         <Button className={`autoexec-crashed${view === "crashed" ? " pressed" : ""}`} label={fill(crashes.label, { count: count(crashed.length) })} disabled={!crashes.enabled} onClick={crashes.run} />
       </div>
       <div className="autoexec-panes">
@@ -116,9 +118,9 @@ export function AutoExec({ open }: ContentProps) {
           }}
         >
           <h2>{t.scriptsTitle}</h2>
-          {scripts.map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
+          {scripts.filter((script) => game.scripts[script.id] || script.id === nextScript(game)).map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
           <h2>{t.upgradesTitle}</h2>
-          {upgrades.map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
+          {upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
         </nav>
         <div className="autoexec-center" data-guide="autoexec">
           <p className="autoexec-hint" role="status">{view === "crashed" ? t.hints.crashed : hintOf(game, selected, folder, picking)}</p>
@@ -177,16 +179,15 @@ function hintOf(game: GameState, item: ItemId, folder: string, picking: boolean)
   if (!script.saved) return h.save;
   if (!isRepaired(script)) return canRun(game, item, folder) ? h.run : h.busy;
   const found = targetsLeft(game, item, folder);
-  return found > 0 && !canRun(game, item, folder) ? h.busy : fill(h.ready, { count: count(found) });
+  if (found === 0) return h.empty;
+  return !canRun(game, item, folder) ? h.busy : fill(h.ready, { count: count(found) });
 }
 
 function statusOf(game: GameState, id: ItemId): string {
   const s = t.status;
   const cost = String((isScript(id) ? scripts : upgrades).find((item) => item.id === id)!.cost);
   if (!isScript(id)) {
-    const { needs } = upgrades.find((upgrade) => upgrade.id === id)!;
     if (game.upgrades.includes(id)) return s.installed;
-    if (needs && !game.upgrades.includes(needs)) return fill(s.needs, { name: t.upgrades[needs as AutoUpgradeId].name });
     return fill(canBuy(game, id) ? s.affordable : s.price, { cost });
   }
   const script = game.scripts[id];
@@ -208,6 +209,7 @@ function Item({ game, id, selected, select }: { game: GameState; id: ItemId; sel
       type="button"
       className={available ? "available" : owned ? undefined : "locked"}
       aria-current={id === selected || undefined}
+      data-guide={id === nextScript(game) ? "shop" : undefined}
       onClick={() => select(id)}
     >
       <span>{(isScript(id) ? t.scripts[id] : t.upgrades[id]).name}</span>

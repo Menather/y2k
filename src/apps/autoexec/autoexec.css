@@ -17,8 +17,11 @@
 .autoexec-list span { font-size: 14px; }
 .autoexec-list small { font-size: 12px; color: var(--dark); }
 .autoexec-list .locked { color: #606060; }
-.autoexec-list .available small { color: #006000; font-weight: bold; }
+/* Achetable : le nom en gras, le prix en vert. */
+.autoexec-list .available :is(span, small) { font-weight: bold; }
+.autoexec-list .available small { color: #007000; }
 .autoexec-list [aria-current], .autoexec-list [aria-current] small { background: var(--navy); color: #fff !important; }
+.autoexec-list .available[aria-current] small { color: #80ff80 !important; }
 .autoexec-list button:focus-visible { outline: 1px dotted #000; outline-offset: -1px; }
 .autoexec-list [aria-current]:focus-visible { outline-color: #ffff80; }
 

@@ -205,6 +205,7 @@
       "running": "You can keep working by hand while it runs.",
       "busy": "Another script is running. Please wait for it to finish.",
       "ready": "Files for this script in this folder: {count}",
+      "empty": "Nothing left for this script here. Choose another folder.",
       "buy": "This script is for sale. It needs a small repair.",
       "buyUpgrade": "This upgrade is for sale.",
       "owned": "This upgrade is installed.",
@@ -222,8 +223,7 @@
       "running": "Running, {time} left",
       "price": "${cost}",
       "affordable": "${cost}, within your budget",
-      "installed": "Installed",
-      "needs": "Needs {name}"
+      "installed": "Installed"
     },
     "block": "Block {number}",
     "hole": "Block {number}, empty",
@@ -376,7 +376,11 @@
     "hole": ["The script is almost finished. One block is missing, because the developer asked to be paid. Read its name, then choose the block."],
     "wrongBlock": ["Zero files processed. Nothing was damaged and nothing was done. We call that a board meeting. Try another block."],
     "save": ["Now save the script. I once lost a whole village to an unsaved document."],
-    "run": ["Now run it on this folder. If it works, it is my idea. If it fails, it is your handwriting."],
+    "folder": {
+      "text": "This button shows the folder the script will clean. Press it to choose another one. There are many, and I have never opened one.",
+      "button": "I will look around"
+    },
+    "run": ["Now run it. If it works, it is my idea. If it fails, it is your handwriting."],
     "running": ["Look at that. No coffee, no complaints, no children to collect at five. Every square that turns gray is a finished file."],
     "works": {
       "text": "It works. It has no family, no weekend and no opinion. Please do not take this personally.",
@@ -387,7 +391,7 @@
       "button": "Thank you, {manager}"
     },
     "farewell": {
-      "text": "Other scripts are for sale, and they are broken too. Buy them, repair them, and I will take the credit.",
+      "text": "The next script is for sale here, and it is broken too. Its name turns bold when you can pay. Buy it, repair it, and I will take the credit.",
       "button": "Back to work"
     },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",

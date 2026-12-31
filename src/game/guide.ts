@@ -7,7 +7,7 @@ export type GuideStep =
   | { id: "welcome" | "upgrades" | "goodbye" }
   | { id: "open" | "analysis" | "next" | "wrong"; n: number }
   | { id: "decide"; problem: TutorialProblem }
-  | { id: "monday" | "drive" | "autoexec" | "works" | "fee" | "farewell" }
+  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" }
   // Le premier script : poser le bloc, en essayer un autre, enregistrer, lancer, attendre.
   | { id: "hole" | "wrongBlock" | "save" | "run" | "running" };
 
@@ -43,6 +43,7 @@ export function answerGuide(state: GameState): GameState {
     case "monday": return { ...state, guide: "drive" };
     case "drive": return { ...state, guide: "autoexec" };
     case "autoexec": return { ...state, guide: "script" };
+    case "folder": return { ...state, guide: "script" };
     case "works": return { ...state, guide: "fee" };
     case "fee": return { ...state, guide: "farewell" };
     case "farewell": return { ...state, guide: null };

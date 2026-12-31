@@ -2,7 +2,7 @@
 export { balance } from "./balance";
 export type { AutoUpgradeId, Disk, Extension, FileAction, InspectorUpgradeId, Problem, ScriptId, Upgrade, UpgradeId } from "./balance";
 export {
-  blockOrder, buyScript, canBuyScript, canChoose, canEdit, canRun, canSave, crashedLeft, feeOn, isRepaired, isRunning, placeBlock, progressOf, runScript, saveScript, scriptMs, stopScript, targetsLeft,
+  blockOrder, buyScript, canBuyScript, canChoose, canEdit, canRun, canSave, crashedLeft, feeOn, isRepaired, isRunning, nextScript, nextUpgrade, placeBlock, progressOf, runScript, saveScript, scriptMs, stopScript, targetsLeft,
 } from "./autoexec";
 export type { LogEntry, Progress, Run, ScriptState } from "./autoexec";
 export type { GameFile } from "./files";

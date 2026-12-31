@@ -88,8 +88,14 @@ export const blockOrder = (seed: number, id: ScriptId, hole: number): number[] =
 const DRAW_BLOCKS = 7;
 const DRAW_CRASH = 8;
 
+/** Les scripts et les améliorations se vendent un par un, dans l'ordre de data/balance.json. */
+export const nextScript = (state: GameState): ScriptId | undefined =>
+  balance.autoexec.scripts.find(({ id }) => !state.scripts[id])?.id;
+export const nextUpgrade = (state: GameState): AutoUpgradeId | undefined =>
+  balance.autoexec.upgrades.find(({ id }) => !state.upgrades.includes(id))?.id;
+
 export const canBuyScript = (state: GameState, id: ScriptId): boolean =>
-  state.disk > 0 && state.phase !== "finished" && !state.scripts[id] && state.money >= findScript(id).cost;
+  state.disk > 0 && state.phase !== "finished" && nextScript(state) === id && state.money >= findScript(id).cost;
 
 export function buyScript(state: GameState, id: ScriptId): GameState {
   if (!canBuyScript(state, id)) return state;
@@ -106,14 +112,20 @@ export function placeBlock(state: GameState, id: ScriptId, hole: number, block: 
   if (!script || !canEdit(state, id) || !(hole in script.blocks) || script.refused[hole].includes(block)) return state;
   if (text.autoexec.scripts[id].blocks[hole][block] === undefined) return state;
   const blocks = script.blocks.map((old, index) => (index !== hole ? old : old === block ? null : block));
-  return withScript(state, id, { ...script, blocks, saved: false });
+  return withScript(skipFolder(state), id, { ...script, blocks, saved: false });
 }
 
 export const canSave = (state: GameState, id: ScriptId): boolean =>
   canEdit(state, id) && !state.scripts[id]!.saved && !state.scripts[id]!.blocks.includes(null);
 
 export const saveScript = (state: GameState, id: ScriptId): GameState =>
-  canSave(state, id) ? withScript(state, id, { ...state.scripts[id]!, saved: true }) : state;
+  canSave(state, id) ? withScript(showFolder(state, id), id, { ...state.scripts[id]!, saved: true }) : state;
+
+/** Au premier enregistrement, le responsable montre d'abord comment changer de dossier. */
+const showFolder = (state: GameState, id: ScriptId): GameState =>
+  state.guide === "script" && state.scripts[id]!.refused.every((blocks) => blocks.length === 0) ? { ...state, guide: "folder" } : state;
+/** Le joueur n'a pas attendu la suite : le responsable reprend où il en est. */
+const skipFolder = (state: GameState): GameState => (state.guide === "folder" ? { ...state, guide: "script" } : state);
 
 export function canRun(state: GameState, id: ScriptId, folder: string): boolean {
   const script = state.scripts[id];
@@ -129,7 +141,7 @@ export function runScript(state: GameState, id: ScriptId, folder: string): GameS
   const fileId = nextTarget(state, id, folder, 0, state.runs);
   if (fileId === null) return log(state, { kind: "nothing", script: id });
   const run: Run = { script: id, folder, fileId, leftMs: scriptMs(state, fileId), visited: 0, files: 0, earned: 0 };
-  return { ...state, runs: [...state.runs, run] };
+  return { ...skipFolder(state), runs: [...state.runs, run] };
 }
 
 /** Arrête les lancements d'un script. Ce qui est traité le reste ; un bloc faux n'est pas signalé. */

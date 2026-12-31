@@ -1,4 +1,4 @@
-import { advanceRuns, crashedLeft, endDisk, newScript, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type Disk, type FileAction, type ScriptId, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
 import { climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, hasDisk } from "./folders";
@@ -18,11 +18,11 @@ export type MailId = (typeof MAILS)[number];
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`), puis parle de sa taxe et s'en va. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
-  autoexec: ["monday", "drive", "autoexec", "script", "works", "fee", "farewell"],
+  autoexec: ["monday", "drive", "autoexec", "script", "folder", "works", "fee", "farewell"],
 } as const;
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
@@ -154,7 +154,7 @@ const tutorialLeft = (done: readonly number[]): boolean => filesLeft(done, folde
 export function heldByGuide(state: GameState, id: number): boolean {
   if (state.guide === null) return false;
   if (state.disk === 0) return tutorialLeft(state.done) && folderOf(id) !== folderOf(1);
-  return ["monday", "drive", "autoexec", "script"].includes(state.guide);
+  return ["monday", "drive", "autoexec", "script", "folder"].includes(state.guide);
 }
 
 /** Vrai si ce numéro est un fichier du disque. */
@@ -213,8 +213,8 @@ export function decide(state: GameState, action: FileAction): GameState {
 
 export function canBuy(state: GameState, id: UpgradeId): boolean {
   const upgrade = findUpgrade(id);
-  if (state.disk === 0 && !balance.upgrades.includes(upgrade as (typeof balance.upgrades)[number])) return false;
-  if (upgrade.needs && !state.upgrades.includes(upgrade.needs)) return false;
+  const forInspector = (balance.upgrades as Upgrade[]).includes(upgrade);
+  if (!forInspector && (state.disk === 0 || nextUpgrade(state) !== id)) return false;
   return state.phase !== "finished" && !state.upgrades.includes(id) && state.money >= upgrade.cost;
 }
 

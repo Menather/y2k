@@ -44,7 +44,7 @@ export function Upgrades({ game, open }: { game: GameState; open: (id: string) =
 
 /** Après le tutoriel, les scripts s'achètent dans AutoExec 2000 : cette carte prévient quand il y a de quoi. */
 function AutoExecCard({ game, open }: { game: GameState; open: (id: string) => void }) {
-  const available = affordable(game) > 0;
+  const available = affordable(game);
   return (
     <li className={available ? "available" : undefined}>
       <Icon name="autoexec" size={32} />

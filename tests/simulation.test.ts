@@ -63,8 +63,8 @@ test("le premier disque se finit, avec tous ses achats et sans longue attente", 
   }
 });
 
-test("le premier disque se finit aussi sans aucun achat de vitesse", () => {
-  const game = playDisk1(play(3, PLAYERS[1]).end, PLAYERS[1], { speedUpgrades: false });
-  console.log(`Premier disque sans achat de vitesse : ${minutes(game.playedMs)} min`);
+test("le premier disque se finit aussi sans aucune amélioration", () => {
+  const game = playDisk1(play(3, PLAYERS[1]).end, PLAYERS[1], { withUpgrades: false });
+  console.log(`Premier disque sans amélioration : ${minutes(game.playedMs)} min`);
   expect(game.processed).toBe(1000);
 });
