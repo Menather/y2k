@@ -56,7 +56,7 @@ Moments tirés d'une simulation simple (trois temps de décision, 75 à 97 % de 
 
 ## Le déroulé
 
-1. Écran de démarrage bref, « MillenniOS — Making the future compatible. », puis Mr Sylvester accueille le joueur dans MillenniOS Explorer. Il est à côté de lui et parle dans une bulle : ce n'est pas un message.
+1. Écran de démarrage bref, « MillenniOS — Making the future compatible. », puis écran de connexion : « Login » reprend la partie, « Settings » permet de la recommencer. Il ne revient qu'à la prochaine ouverture du jeu. Mr Sylvester accueille ensuite le joueur dans MillenniOS Explorer. Il est à côté de lui et parle dans une bulle : ce n'est pas un message.
 2. Il guide les quatre premiers fichiers, en entourant ce qu'il faut regarder ou cliquer, montre les améliorations, puis laisse le joueur se débrouiller. « Skip training » passe le tutoriel. Le message de bienvenue reste à lire dans la messagerie.
 3. Vers le 40e, un message annonce un budget d'automatisation, « pending further approval ».
 4. Au 50e, la direction félicite sans augmenter. Bilan (temps, bonnes réponses, argent), « 999,950 files remaining », un lien pour donner son avis, et « Come back on Monday » pour recevoir le premier disque.

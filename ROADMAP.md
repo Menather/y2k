@@ -78,4 +78,9 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Vingt améliorations de scripts et treize de la paie à la main, durée simulée de 26 minutes
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Confort
+
+- [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie
+- [ ] Interface adaptée au téléphone
+
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

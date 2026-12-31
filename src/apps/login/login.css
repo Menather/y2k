@@ -1,0 +1,16 @@
+.login { display: grid; place-items: center; height: 100vh; height: 100dvh; padding: 8px; overflow: auto; user-select: none; cursor: default; }
+.login button { cursor: default; }
+.login .window { position: static; width: min(480px, 100%); }
+.login-body { display: flex; gap: 20px; padding: 20px 18px 8px; line-height: 1.35; }
+.login-message { font-weight: bold; }
+.login dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 14px 0; }
+.login dd { margin: 0; font-weight: bold; }
+.login-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px; }
+/* Téléphone : des boutons assez grands pour un doigt, et les réglages sur deux lignes. */
+@media (max-width: 480px) {
+  .login-body { gap: 14px; padding: 16px 12px 4px; }
+  .login .push { min-height: 44px; }
+  .login .title-bar { height: 36px; }
+  .login .title-button { width: 34px; height: 30px; }
+  .login .settings fieldset { flex-direction: column; align-items: stretch; }
+}
