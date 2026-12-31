@@ -94,7 +94,7 @@ export function playDisk1(end: GameState, player: Player, { speedUpgrades = true
   const shop = [
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
     ...upgrades
-      .filter(({ fileMs }) => speedUpgrades || !fileMs)
+      .filter(({ faster }) => speedUpgrades || !faster)
       .map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
   ].sort((a, b) => a.cost - b.cost);
   const paths = foldersOf(1).map(({ path }) => path);

@@ -256,11 +256,11 @@
     "upgrades": {
       "cpu1": {
         "name": "Faster processor",
-        "effect": "Scripts take {after} s per file instead of {before} s."
+        "effect": "Scripts run {faster}% faster."
       },
       "cpu2": {
         "name": "Even faster processor",
-        "effect": "Scripts take {after} s per file instead of {before} s. The old processor was barely used. It is now a paperweight."
+        "effect": "Scripts run {faster}% faster, instead of {before}%. The old processor was barely used. It is now a paperweight."
       },
       "subfolders": {
         "name": "Subfolder license",

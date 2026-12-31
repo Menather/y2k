@@ -119,7 +119,7 @@ function isGameState(value: unknown): value is GameState {
     crashed.every(isFileId) &&
     isCount(right, byHand(value as unknown as GameState)) &&
     Array.isArray(runs) &&
-    runs.every((run) => isRun(run, value as unknown as GameState) && isFileId(run.fileId)) &&
+    runs.every((run) => isRecord(run) && isFileId(run.fileId) && isRun(run, value as unknown as GameState)) &&
     Array.isArray(log) &&
     log.every((entry) => isLogEntry(entry) && (!("fileId" in entry) || isFileId(entry.fileId))) &&
     isDuration(playedMs) &&
@@ -162,7 +162,7 @@ function isRun(value: unknown, state: GameState): value is Run {
     typeof folder === "string" &&
     findFolder(folder) !== undefined &&
     isDuration(leftMs) &&
-    leftMs <= scriptMs(state) &&
+    leftMs <= scriptMs(state, value.fileId as number) &&
     isCount(visited, filesIn(state.disk)) &&
     isCount(files, visited) &&
     isCount(earned)

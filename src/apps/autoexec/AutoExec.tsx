@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
 import {
-  balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, openFile, progressOf, runScript, saveScript, stopScript,
-  fileAt, firstFileOf, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
+  balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, openFile, progressOf, runScript, saveScript, scriptMs, stopScript,
+  fileAt, firstFileOf, targetsLeft, type AutoUpgradeId, type GameState, type Run, type ScriptId,
 } from "../../game";
 import { autoexecText as t, clock, count, fill } from "../../text";
 import { Button, keyOf } from "../inspector/Button";
@@ -16,9 +16,8 @@ import { Mosaic } from "./Mosaic";
 import { Repair } from "./Repair";
 
 type ItemId = ScriptId | AutoUpgradeId;
-const { scripts, upgrades, fee, fileMs } = balance.autoexec;
+const { scripts, upgrades, fee } = balance.autoexec;
 const isScript = (id: ItemId): id is ScriptId => scripts.some((script) => script.id === id);
-const seconds = (ms: number): string => String(ms / 1000);
 
 /** AutoExec 2000 : les scripts et les améliorations à gauche, le script ou la mosaïque au centre, le journal en bas. */
 export function AutoExec({ open }: ContentProps) {
@@ -147,7 +146,7 @@ export function AutoExec({ open }: ContentProps) {
             <Offer game={game} id={selected} enabled={purchase.enabled} run={purchase.run} />
           )}
           <div className="autoexec-progress sunken" aria-hidden="true">
-            <div style={{ clipPath: `inset(0 ${progress ? 100 - barOf(game, progress.visited, progress.total, run!.leftMs) : 100}% 0 0)` }} />
+            <div style={{ clipPath: `inset(0 ${progress ? 100 - barOf(game, run!, progress.total) : 100}% 0 0)` }} />
           </div>
         </div>
       </div>
@@ -163,10 +162,8 @@ export function AutoExec({ open }: ContentProps) {
 }
 
 /** Remplissage de la barre, fichier en cours compris. */
-const barOf = (game: GameState, visited: number, total: number, leftMs: number): number =>
-  (100 * (visited + 1 - Math.min(1, leftMs / speed(game)))) / total;
-const speed = (game: GameState): number =>
-  Math.min(fileMs, ...upgrades.filter(({ id }) => game.upgrades.includes(id)).map((upgrade) => upgrade.fileMs ?? Infinity));
+const barOf = (game: GameState, { visited, fileId, leftMs }: Run, total: number): number =>
+  (100 * (visited + 1 - Math.min(1, leftMs / scriptMs(game, fileId)))) / total;
 
 function hintOf(game: GameState, item: ItemId, folder: string, picking: boolean): string {
   const h = t.hints;
@@ -223,13 +220,14 @@ function Item({ game, id, selected, select }: { game: GameState; id: ItemId; sel
 function Offer({ game, id, enabled, run }: { game: GameState; id: ItemId; enabled: boolean; run: () => void }) {
   const { name, effect } = isScript(id) ? t.scripts[id] : t.upgrades[id];
   const { cost } = (isScript(id) ? scripts : upgrades).find((item) => item.id === id)!;
-  const after = upgrades.find((upgrade) => upgrade.id === id)?.fileMs ?? fileMs;
-  const before = id === "cpu2" ? upgrades.find((upgrade) => upgrade.id === "cpu1")!.fileMs! : fileMs;
+  const upgrade = upgrades.find((candidate) => candidate.id === id);
+  const before = upgrades.find((candidate) => candidate.id === upgrade?.needs);
+  const percent = (faster = 0) => String(Math.round(faster * 100));
   const owned = !isScript(id) && game.upgrades.includes(id);
   return (
     <div className="offer sunken">
       <p className="offer-name">{name}</p>
-      <p>{fill(effect, { before: seconds(before), after: seconds(after) })}</p>
+      <p>{fill(effect, { faster: percent(upgrade?.faster), before: percent(before?.faster) })}</p>
       {owned
         ? <p><b>{t.status.installed}</b></p>
         : <Button label={fill(t.buy, { cost: count(cost) })} disabled={!enabled} onClick={run} />}

@@ -229,7 +229,7 @@ export function buy(state: GameState, id: UpgradeId): GameState {
   const faster = {
     ...next,
     analysisLeftMs: Math.min(next.analysisLeftMs, analysisMs(next)),
-    runs: next.runs.map((run) => ({ ...run, leftMs: Math.min(run.leftMs, scriptMs(next)) })),
+    runs: next.runs.map((run) => ({ ...run, leftMs: Math.round((run.leftMs * scriptMs(next, run.fileId)) / scriptMs(state, run.fileId)) })),
   };
   return findUpgrade(id).autoOpenNext ? openFile(faster) : faster;
 }

@@ -54,9 +54,9 @@ test("un script réparé traite ses fichiers, paie, et l'entreprise prend sa tax
   const count = targetsLeft(ready, "txt", LOGS);
   expect(count).toBeGreaterThan(2);
   const running = runScript(ready, "txt", LOGS);
-  expect(progressOf(running, running.runs[0])).toEqual({ visited: 0, files: 0, total: count, leftMs: count * balance.autoexec.fileMs });
-  expect(advance(running, balance.autoexec.fileMs - 1).done).toEqual([]);
-  expect(advance(running, balance.autoexec.fileMs).done).toHaveLength(1);
+  expect(progressOf(running, running.runs[0])).toEqual({ visited: 0, files: 0, total: count, leftMs: count * balance.autoexec.fileMs.TXT });
+  expect(advance(running, balance.autoexec.fileMs.TXT - 1).done).toEqual([]);
+  expect(advance(running, balance.autoexec.fileMs.TXT).done).toHaveLength(1);
   const done = finish(running);
   const earned = done.done.reduce((sum, id) => sum + fileAt(1999, id).reward, 0);
   expect(done).toMatchObject({ runs: [], processed: 50 + count, earned, fees: feeOn(earned), money: earned - feeOn(earned) });
@@ -114,6 +114,11 @@ test("les achats d'AutoExec 2000 changent la vitesse, la portée et le nombre de
   expect(canBuy(state, "cpu2")).toBe(true);
   expect(runScript(state, "txt", LOGS).runs[0].leftMs).toBe(1000);
   expect(buy(runScript(state, "txt", LOGS), "cpu2").runs[0].leftMs).toBe(500);
+  // Chaque type a sa durée, et un achat en cours de fichier garde l'avancement.
+  const docs = fill(buyScript(state, "doc"), "doc", 0, 0);
+  const doc = runScript(docs, "doc", "D:\\HR\\COMPLAINTS");
+  expect(doc.runs[0].leftMs).toBe(1750);
+  expect(buy(advance(doc, 750), "cpu2").runs[0].leftMs).toBe(500);
   state = buy(state, "subfolders");
   expect(canChoose(state, "D:\\IT")).toBe(true);
   expect(canChoose(state, "D:")).toBe(false);

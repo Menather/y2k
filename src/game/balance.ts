@@ -24,8 +24,8 @@ export interface Upgrade<Id extends UpgradeId = UpgradeId> {
   analysisMs?: number;
   highlightAction?: boolean;
   autoOpenNext?: boolean;
-  /** Durée d'un fichier dans un script. */
-  fileMs?: number;
+  /** Gain de vitesse des scripts depuis la vitesse de départ, le meilleur compte : 1 pour « 100% faster », donc deux fois plus vite. */
+  faster?: number;
   /** Un lancement couvre aussi les sous-dossiers. */
   subfolders?: boolean;
   /** Nombre de scripts en même temps. */
@@ -68,7 +68,8 @@ export interface Balance {
     problems: Record<Extension, Problem[]>;
   }[];
   autoexec: {
-    fileMs: number;
+    /** Durée d'un fichier dans un script, selon son type, sans amélioration. */
+    fileMs: Record<Extension, number>;
     /** Part de l'argent d'un lancement que garde l'entreprise. */
     fee: number;
     /** Part des fichiers sur lesquels un script plante : ils restent à traiter à la main. */

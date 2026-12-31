@@ -63,9 +63,11 @@ export const feeOn = (earned: number): number => Math.round(earned * balance.aut
 
 const ownedUpgrades = (state: GameState) =>
   balance.autoexec.upgrades.filter(({ id }) => (state.upgrades as readonly AutoUpgradeId[]).includes(id));
-/** Durée d'un fichier dans un script. */
-export const scriptMs = (state: GameState): number =>
-  Math.min(balance.autoexec.fileMs, ...ownedUpgrades(state).map((upgrade) => upgrade.fileMs ?? Infinity));
+/** Durée d'un fichier dans un script, selon son type et les améliorations possédées. */
+export const scriptMs = (state: GameState, fileId: number): number =>
+  Math.round(
+    balance.autoexec.fileMs[fileAt(state.seed, fileId).extension] / (1 + Math.max(0, ...ownedUpgrades(state).map(({ faster }) => faster ?? 0))),
+  );
 /** Nombre de scripts qui peuvent tourner ensemble. */
 export const maxRuns = (state: GameState): number =>
   Math.max(balance.autoexec.runs, ...ownedUpgrades(state).map((upgrade) => upgrade.runs ?? 0));
@@ -126,7 +128,7 @@ export function runScript(state: GameState, id: ScriptId, folder: string): GameS
   if (!canRun(state, id, folder)) return state;
   const fileId = nextTarget(state, id, folder, 0, state.runs);
   if (fileId === null) return log(state, { kind: "nothing", script: id });
-  const run: Run = { script: id, folder, fileId, leftMs: scriptMs(state), visited: 0, files: 0, earned: 0 };
+  const run: Run = { script: id, folder, fileId, leftMs: scriptMs(state, fileId), visited: 0, files: 0, earned: 0 };
   return { ...state, runs: [...state.runs, run] };
 }
 
@@ -145,8 +147,9 @@ export function targetsLeft(state: GameState, id: ScriptId, folder: string): num
 
 export function progressOf(state: GameState, run: Run): Progress {
   const free = isFree(state);
-  const after = targets(state.seed, run.script, run.folder).filter((id) => id > run.fileId && free(id)).length;
-  return { visited: run.visited, files: run.files, total: run.visited + 1 + after, leftMs: run.leftMs + after * scriptMs(state) };
+  const after = targets(state.seed, run.script, run.folder).filter((id) => id > run.fileId && free(id));
+  const afterMs = after.reduce((sum, id) => sum + scriptMs(state, id), 0);
+  return { visited: run.visited, files: run.files, total: run.visited + 1 + after.length, leftMs: run.leftMs + afterMs };
 }
 
 /** Un fichier qu'un script peut prendre : à traiter, pas ouvert par le joueur, et sur lequel aucun script n'a planté. */
@@ -223,7 +226,7 @@ function processFile(state: GameState, index: number, run: Run, others: readonly
 /** Passe au fichier suivant, ou finit le lancement. */
 function moveOn(state: GameState, index: number, run: Run, others: readonly Run[]): GameState {
   const fileId = nextTarget(state, run.script, run.folder, run.fileId, others);
-  if (fileId !== null) return replaceRun(state, index, { ...run, fileId, leftMs: scriptMs(state) });
+  if (fileId !== null) return replaceRun(state, index, { ...run, fileId, leftMs: scriptMs(state, fileId) });
   return closeRun({ ...state, runs: others }, run);
 }
 

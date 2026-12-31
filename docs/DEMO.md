@@ -74,7 +74,8 @@ L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations
 3. Un bloc faux n'est jamais puni : « Error: 0 files processed », puis le bloc est grisé et ne se choisit plus.
 4. Le script traite les fichiers un par un : mosaïque des tailles, journal, temps restant. Il paie comme le travail à la main, moins 8 % de frais.
 5. Le joueur peut continuer à la main pendant ce temps.
-6. Améliorations : deux processeurs, licence pour les sous-dossiers, licence pour un second script à la fois.
+6. La durée dépend du type de fichier : 2 secondes pour un TXT, 2,5 pour un JPG, 3 pour un XLS, 3,5 pour un DOC.
+7. Améliorations : deux processeurs, « 100% faster » puis « 300% faster » depuis la vitesse de départ, licence pour les sous-dossiers, licence pour un second script à la fois.
 
 Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.
 

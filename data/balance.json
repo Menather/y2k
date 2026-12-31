@@ -39,7 +39,7 @@
     }
   ],
   "autoexec": {
-    "fileMs": 2000,
+    "fileMs": { "TXT": 2000, "XLS": 3000, "DOC": 3500, "JPG": 2500 },
     "fee": 0.08,
     "crashShare": 0.025,
     "runs": 1,
@@ -53,9 +53,9 @@
       { "id": "approval", "cost": 250, "problem": "none" }
     ],
     "upgrades": [
-      { "id": "cpu1", "cost": 150, "fileMs": 1000 },
+      { "id": "cpu1", "cost": 150, "faster": 1 },
       { "id": "subfolders", "cost": 300, "subfolders": true },
-      { "id": "cpu2", "cost": 500, "fileMs": 500, "needs": "cpu1" },
+      { "id": "cpu2", "cost": 500, "faster": 3, "needs": "cpu1" },
       { "id": "secondScript", "cost": 800, "runs": 2 }
     ]
   }
