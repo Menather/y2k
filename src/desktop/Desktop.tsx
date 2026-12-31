@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, type ComponentType } from "react";
+import { opens } from "../phone";
 import { play, playIfQuiet } from "../sound";
 import { desktopText as t, fill } from "../text";
 import "./desktop.css";
@@ -92,8 +93,7 @@ export function Desktop({ apps, Background }: Props) {
               className="desktop-icon"
               onFocus={() => dispatch({ type: "deactivate" })}
               onDoubleClick={() => open(app)}
-              // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il ouvre tout de suite.
-              onClick={(event) => event.detail === 0 && open(app)}
+              onClick={(event) => opens(event) && open(app)}
             >
               <Icon name={app.shortcutIcon ?? app.icon} size={40} />
               <span>{app.name}</span>

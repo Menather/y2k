@@ -17,6 +17,114 @@ const { default: text } = await rules.ssrLoadModule("/data/text.json");
 await rules.close();
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
+// Le jeu au doigt, téléphone debout : le tutoriel, un script à trois blocs, puis chaque programme.
+const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) => {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  const where = `sur téléphone en ${width} x ${height}`;
+  const shot = (name) => page.screenshot({ path: `build/shots/phone-${width}x${height}-${name}.png` });
+  const press = (name) => page.locator(".window.active").getByRole("button", { name, exact: true }).tap();
+  const tab = (name) => page.locator(".window.active").getByRole("tab", { name }).tap();
+  const answer = () => page.locator(".guide-buttons button").first().tap();
+  // La bulle ne cache pas ce qu'elle montre, et la cible est à l'écran.
+  const guided = async (name, target) => {
+    await page.locator(".guide-ring").waitFor();
+    await page.waitForTimeout(100);
+    const problem = await page.evaluate((wanted) => {
+      const box = document.querySelector(`[data-guide="${wanted}"]`).getBoundingClientRect();
+      const talk = document.querySelector(".guide-bubble").getBoundingClientRect();
+      if (box.right > innerWidth || box.bottom > innerHeight) return "hors de l'écran";
+      return talk.left < box.right && talk.right > box.left && talk.top < box.bottom && talk.bottom > box.top ? "caché par la bulle" : null;
+    }, target);
+    if (problem) errors.push(`tutoriel, ${name} : ${target} ${problem} ${where}`);
+    await shot(`guide-${name}`);
+  };
+  const logIn = async () => {
+    await page.locator(".boot").tap();
+    await page.locator(".login-buttons button").first().tap();
+  };
+  const change = async (edit) => {
+    const { version, state } = await page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
+    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    await page.reload({ waitUntil: "networkidle" });
+    await logIn();
+  };
+  const play = async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
+    await logIn();
+    await page.locator(".guide-buttons").waitFor();
+    await shot("welcome");
+    await answer();
+    await guided("open", "file");
+    await page.locator('[data-guide="file"]').tap();
+    await guided("analysis", "analysis");
+    for (const [index, action] of ["validate", "correct", "delete", "correct"].entries()) {
+      await page.locator(".inspector-found").waitFor();
+      await guided(`decide-${index + 1}`, action);
+      await page.locator(`[data-guide="${action}"]`).tap();
+      if (index === 3) break;
+      await guided(`next-${index + 1}`, "next");
+      await page.locator('[data-guide="next"]').tap();
+    }
+    if ((await page.locator('[aria-selected="true"]').innerText()) !== "Upgrades") errors.push(`le tutoriel n'ouvre pas les améliorations ${where}`);
+    await shot("guide-upgrades");
+    await answer();
+    await answer();
+    if (await page.locator(".guide-bubble").count()) errors.push(`le responsable ne part pas ${where}`);
+    // Couché, un message couvre le jeu ; redressé, la partie est toujours là.
+    await page.setViewportSize({ width: height + 100, height: 340 });
+    await page.locator(".upright").waitFor();
+    await shot("lying");
+    await page.setViewportSize({ width, height });
+    await page.locator(".upright").waitFor({ state: "detached" });
+    // Le premier disque : un script à trois blocs, son code lisible, puis lancé.
+    await change((state) => ({ disk: 1, guide: null, folder: "D:", phase: "waiting", fileId: null, analysisLeftMs: 0, done: [], processed: 50, right: 0, lastDecision: null, money: 500, readMail: "monday", upgrades: ["ram", "inspector", "mouse"], runs: [], log: [],
+      scripts: Object.fromEntries([["txt", 1], ["doc", 2], ["xls", 2], ["jpg", 2]].map(([id, holes]) => [id, { blocks: Array(holes).fill(0), refused: Array(holes).fill([]), saved: true, files: 5 }])) }));
+    const mail = page.locator(".window.active .mail .push");
+    if (await mail.count()) await mail.tap();
+    if (await page.locator(".window.active").count()) await press("Minimize");
+    await shot("desktop");
+    await page.locator("#icon-autoexec").tap();
+    await tab("Scripts");
+    await page.locator(".autoexec-list button", { hasText: "DUPLICATE" }).tap();
+    await shot("offer");
+    await page.locator(".offer .push").tap();
+    if ((await page.locator(".repair-code").evaluate((code) => code.clientHeight)) < 100) errors.push(`script illisible ${where}`);
+    await shot("repair");
+    for (const name of ["DIFFERENT", "ORIGINAL", "DELETE"]) await press(name);
+    await press("Save");
+    await page.locator('[data-guide="folder"]').tap();
+    await shot("folders");
+    await page.locator(".folders button").nth(1).tap();
+    await press("Run");
+    await page.waitForTimeout(1500);
+    await shot("running");
+    await tab("Upgrades");
+    await page.locator(".offer .push").tap();
+    await shot("bought");
+    await press("Minimize");
+    // Chaque programme tient en largeur, avec sa fermeture à portée.
+    for (const id of ["inspector", "explorer", "messages", "amp", "settings", "about"]) {
+      await page.locator(`#icon-${id}`).tap();
+      await page.locator(".window.active").waitFor();
+      await page.waitForTimeout(150);
+      await shot(id);
+      const wide = await page.locator(".window.active").evaluate((frame) => [...frame.querySelectorAll("button")].some((button) => button.getBoundingClientRect().right > innerWidth) || frame.getBoundingClientRect().width > innerWidth);
+      if (wide) errors.push(`${id} dépasse de l'écran ${where}`);
+      await press("Minimize");
+    }
+    await page.locator("#start-button").tap();
+    await shot("start-menu");
+  };
+  await play().catch(async (error) => {
+    errors.push(`étape bloquée ${where} : ${error.message}`);
+    await shot("blocked");
+  });
+}));
 // Une page par taille, chacune avec son propre stockage, toutes en même temps.
 await Promise.all(SIZES.map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
@@ -614,6 +722,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   });
   await page.close();
 }));
+await phones;
 await browser.close();
 await server.close();
 if (errors.length) {

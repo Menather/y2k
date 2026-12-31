@@ -41,3 +41,14 @@
 .explorer-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
 /* Lu par un lecteur d'écran, invisible à l'écran. */
 .explorer .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Téléphone : un dossier à la fois, sans l'arborescence. */
+.phone .explorer { display: flex; flex-direction: column; padding: 8px; }
+.phone .explorer-bar > span { display: none; }
+.phone .explorer-bar p { min-width: 0; height: 44px; overflow: hidden; white-space: nowrap; }
+.phone .explorer-panes { flex: 1; height: auto; min-height: 0; }
+.phone .explorer-tree { display: none; }
+.phone .explorer-row { grid-template-columns: 1fr 112px; height: 48px; border-bottom: 1px solid #e4e4e4; font-size: 16px; }
+.phone .explorer-row > span:is(:nth-child(2), :nth-child(3)) { display: none; }
+.phone .explorer-row > span:first-child > .icon { scale: 1.2; margin-right: 3px; }
+.phone .explorer-header { height: 28px; border: 0; font-size: 14px; }

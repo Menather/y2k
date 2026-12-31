@@ -64,3 +64,32 @@
 .amp-foot { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
 .amp-foot .push { min-width: 76px; }
 .amp-total { flex: 1; padding: 6px 10px; box-shadow: var(--sunken); background: #000; color: var(--lcd); text-align: center; white-space: nowrap; }
+
+/* Téléphone : l'écran sur deux étages, les commandes sur deux rangées. */
+.phone .window.maximized .amp { height: auto; }
+.phone .amp-menus { justify-content: space-between; }
+.phone .amp-menu-button { height: 40px; padding: 0 9px; font-size: 16px; }
+.phone .amp-popup:not(.up) { top: 40px; }
+.phone .amp-popup.up { bottom: 46px; }
+.phone .amp-menu:nth-child(n + 3) .amp-popup { right: 0; left: auto; }
+.phone .amp-deck { padding: 6px 8px; }
+.phone .amp-screen { flex-wrap: wrap; height: auto; }
+.phone .amp-meter { flex: 1; height: 58px; padding: 6px 14px; }
+.phone .amp-badge { display: none; }
+.phone .amp-now { flex: 1 0 100%; padding: 5px 12px; border-top: 2px solid var(--shadow); border-left: 0; }
+.phone .amp-now p + p { margin-top: 2px; }
+.phone .amp-seek { height: 34px; margin: 4px 0 !important; }
+.phone .amp-controls { flex-wrap: wrap; gap: 5px; }
+.phone .amp-controls .push { flex: 1; min-width: 0; height: 46px; }
+.phone .amp-controls hr { display: none; }
+.phone .amp-controls::before { content: ""; order: 1; flex: 0 0 100%; }
+.phone .amp-controls hr ~ :not(hr) { order: 2; }
+.phone .amp-controls hr ~ .push { flex: 0 0 52px; min-width: 0; }
+.phone .amp-volume { height: 44px; }
+.phone .amp-list { flex: 1 1 0; min-height: 152px; margin-top: 5px; }
+.phone .amp-row { grid-template-columns: 42px 1fr 70px; height: 44px; font-size: 16px; }
+.phone .amp-header { grid-template-columns: 42px 1fr 70px 17px; height: 28px; font-size: 14px; }
+.phone .amp-foot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 5px; }
+.phone .amp-foot hr { display: none; }
+.phone .amp-foot .push { width: 100%; min-width: 0; }
+.phone .amp-total { grid-row: 1; grid-column: 1 / -1; padding: 4px; }

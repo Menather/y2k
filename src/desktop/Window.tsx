@@ -1,4 +1,5 @@
 import { useRef, useState, type Dispatch, type KeyboardEvent, type PointerEvent } from "react";
+import { usePhone } from "../phone";
 import { desktopText as t, fill } from "../text";
 import { Icon } from "./icons";
 import { Menu } from "./Menu";
@@ -24,7 +25,10 @@ const ARROWS: Record<string, [number, number]> = {
 };
 
 export function Window({ app, state, area, active, dispatch, open }: Props) {
-  const { id, x, y, maximized } = state;
+  const { id, x, y } = state;
+  // Sur téléphone, un programme prend tout l'écran et une boîte de message reste au centre : rien ne se déplace.
+  const phone = usePhone();
+  const maximized = state.maximized || (phone && !app.dialog);
   const title = app.title ?? app.name;
   const frame = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -42,7 +46,7 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
   };
 
   const onTitleDown = (event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || maximized || (event.target as Element).closest("button, .menu")) return;
+    if (event.button !== 0 || maximized || phone || (event.target as Element).closest("button, .menu")) return;
     grab.current = { x: event.clientX - x, y: event.clientY - y };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -93,7 +97,7 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
         onPointerUp={drop}
         onPointerCancel={drop}
         onDoubleClick={(event) => {
-          if (!app.dialog && !(event.target as Element).closest("button, .menu")) toggle();
+          if (!app.dialog && !phone && !(event.target as Element).closest("button, .menu")) toggle();
         }}
       >
         <div className="title-menu" data-menu-owner>
@@ -116,21 +120,23 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
                 if (back) menuButton.current?.focus();
               }}
               items={[
-                {
-                  label: t.move,
-                  disabled: maximized,
-                  run: () => {
-                    frame.current?.focus();
-                    setKeyMove({ x, y });
-                  },
-                },
+                ...(phone
+                  ? []
+                  : [{
+                      label: t.move,
+                      disabled: maximized,
+                      run: () => {
+                        frame.current?.focus();
+                        setKeyMove({ x, y });
+                      },
+                    }]),
                 ...(app.dialog
                   ? []
                   : [
                       { label: t.minimize, run: () => dispatch({ type: "minimize", id }) },
-                      { label: maximized ? t.restore : t.maximize, run: toggle },
+                      ...(phone ? [] : [{ label: maximized ? t.restore : t.maximize, run: toggle }]),
                     ]),
-                { label: t.close, separated: true, run: close },
+                { label: t.close, separated: !phone || !app.dialog, run: close },
               ]}
             /></div>
           )}
@@ -141,9 +147,11 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
             <button type="button" className="title-button" aria-label={t.minimize} title={t.minimize} onClick={() => dispatch({ type: "minimize", id })}>
               <Icon name="minimize" size={11} />
             </button>
-            <button type="button" className="title-button" aria-label={maximized ? t.restore : t.maximize} title={maximized ? t.restore : t.maximize} onClick={toggle}>
-              <Icon name={maximized ? "restore" : "maximize"} size={11} />
-            </button>
+            {!phone && (
+              <button type="button" className="title-button" aria-label={maximized ? t.restore : t.maximize} title={maximized ? t.restore : t.maximize} onClick={toggle}>
+                <Icon name={maximized ? "restore" : "maximize"} size={11} />
+              </button>
+            )}
           </>
         )}
         <button type="button" className="title-button title-close" aria-label={t.close} title={t.close} onClick={close}>
@@ -151,7 +159,7 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
         </button>
       </header>
       <div className="window-body">
-        <app.Content close={close} open={open} arrange={() => dispatch({ type: "arrange" })} />
+        <app.Content close={close} open={open} arrange={phone ? undefined : () => dispatch({ type: "arrange" })} />
       </div>
     </section>
   );

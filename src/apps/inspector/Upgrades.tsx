@@ -11,9 +11,15 @@ const seconds = (ms: number): string => String(ms / 1000);
 
 const all: Upgrade<InspectorUpgradeId>[] = [...balance.upgrades, ...balance.manualUpgrades];
 
-/** La boutique du travail à la main, toujours visible à côté du fichier. Après le tutoriel, elle ne montre que le prochain achat. */
+const onSaleIn = (game: GameState) => (game.disk === 0 ? balance.upgrades : all.filter(({ id }) => id === nextManual(game)));
+
+/** La boutique a quelque chose que le joueur peut payer : le signal de son onglet, sur téléphone. */
+export const canBuyHere = (game: GameState): boolean =>
+  onSaleIn(game).some(({ id }) => canBuy(game, id)) || (game.disk > 0 && affordable(game));
+
+/** La boutique du travail à la main, à côté du fichier. Après le tutoriel, elle ne montre que le prochain achat. */
 export function Upgrades({ game, open }: { game: GameState; open: (id: string) => void }) {
-  const onSale = game.disk === 0 ? balance.upgrades : all.filter(({ id }) => id === nextManual(game));
+  const onSale = onSaleIn(game);
   // La dernière achetée d'abord : elle reste visible sans faire défiler.
   const owned = game.disk === 0 ? [] : all.filter(({ id }) => game.upgrades.includes(id)).reverse();
   return (

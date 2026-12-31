@@ -6,6 +6,7 @@ import { useDisk, useRun } from "./apps/session";
 import { Story } from "./apps/Story";
 import { Boot } from "./desktop/Boot";
 import { Desktop } from "./desktop/Desktop";
+import { Upright } from "./desktop/Upright";
 import { balance } from "./game";
 import { prepareMusic } from "./music";
 import "./style.css";
@@ -27,4 +28,4 @@ function Game() {
 }
 
 prepareMusic();
-createRoot(document.getElementById("root")!).render(<Game />);
+createRoot(document.getElementById("root")!).render(<><Game /><Upright /></>);

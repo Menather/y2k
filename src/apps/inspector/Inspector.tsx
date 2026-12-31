@@ -5,13 +5,15 @@ import {
 } from "../../game";
 import type { ContentProps } from "../../desktop/types";
 import { count, fill, inspectorText as t } from "../../text";
+import { usePhone } from "../../phone";
 import { act, useGame, useGameClock } from "../session";
+import { Tabs, useTab } from "../Tabs";
 import { Button, keyOf, plain } from "./Button";
 import { FileIcon } from "./FileIcon";
 import { ResultIcon, TipIcon } from "./icons";
 import "./inspector.css";
 import { FilePreview } from "./Preview";
-import { Upgrades } from "./Upgrades";
+import { canBuyHere, Upgrades } from "./Upgrades";
 
 const ACTIONS: FileAction[] = ["validate", "correct", "delete"];
 
@@ -32,6 +34,9 @@ export function Inspector({ open }: ContentProps) {
   const root = useRef<HTMLDivElement>(null);
   const suggested = suggestedAction(game);
   const { remaining } = summary(game);
+  // Sur téléphone, le fichier et les améliorations ont chacun leur onglet.
+  const phone = usePhone();
+  const tab = useTab("inspector");
 
   // Les lettres soulignées marchent partout dans la fenêtre, barre de titre comprise.
   useEffect(() => {
@@ -48,9 +53,11 @@ export function Inspector({ open }: ContentProps) {
   }, []);
 
   return (
+    <>
+    {phone && <Tabs app="inspector" tabs={[{ id: "file" }, { id: "upgrades", signal: canBuyHere(game) }]} />}
     <div className="inspector" ref={root} tabIndex={-1} data-autofocus>
       <div className="inspector-columns">
-        <div className="inspector-main">
+        {(!phone || tab === "file") && <div className="inspector-main">
           <FileDetails game={game} />
           <FilePreview game={game} />
           <Analysis game={game} suggested={suggested} />
@@ -70,15 +77,16 @@ export function Inspector({ open }: ContentProps) {
             <Feedback game={game} suggested={suggested} />
             <Button guide="next" label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
           </div>
-        </div>
-        <Upgrades game={game} open={open} />
+        </div>}
+        {(!phone || tab === "upgrades") && <Upgrades game={game} open={open} />}
       </div>
       <div className="inspector-status">
-        <span>{fill(t.processed, { count: count(game.processed) })}</span>
+        <span className="inspector-processed">{fill(t.processed, { count: count(game.processed) })}</span>
         <span>{fill(t.remaining, { count: count(remaining) })}</span>
         <span className="inspector-money">{fill(t.money, { money: count(game.money) })}</span>
       </div>
     </div>
+    </>
   );
 }
 

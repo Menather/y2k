@@ -8,7 +8,7 @@ Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le p
 
 Il répond à une seule question : est-ce agréable d'examiner un fichier, de décider, d'être payé et d'améliorer son poste ?
 
-Durée visée : 5 à 10 minutes. Navigateur sur ordinateur, à partir de 1280 × 720.
+Durée visée : 5 à 10 minutes. Navigateur sur ordinateur, à partir de 1280 × 720, ou sur téléphone tenu debout.
 
 ## Les dossiers
 
@@ -138,6 +138,18 @@ Le joueur garde tout. Les fichiers sont rangés dans 60 dossiers, par service. N
 
 Durée simulée : 23 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fichiers à la main. Un achat toutes les 40 secondes environ jusqu'à la 17e minute, puis au plus 3 à 4 minutes entre deux achats, le dernier dans la dernière minute.
 
+# Sur téléphone
+
+Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne change pas.
+
+1. Le téléphone se tient debout. Couché, un message demande de le redresser, et la partie continue dessous.
+2. Un programme à la fois, en plein écran. La barre des tâches passe de l'un à l'autre, par leurs icônes.
+3. Un appui ouvre une icône, un dossier, un fichier ou un morceau, au lieu d'un double-clic.
+4. File Inspector a deux onglets, « File » et « Upgrades ». AutoExec 2000 en a trois, « Scripts », « Upgrades » et « Run ». Un $ sur un onglet : il y a de quoi y acheter.
+5. MillenniOS Explorer montre un dossier à la fois, sans l'arborescence.
+6. L'aperçu d'un fichier va tout seul jusqu'au problème, une fois l'analyse finie.
+7. Mr Sylvester parle sous ce qu'il montre, ou au-dessus, et ouvre le bon onglet.
+
 # Au programme
 
 - MillenniOS 99 : bureau, icônes, menu Démarrer, barre des tâches, horloge.
@@ -151,7 +163,7 @@ Durée simulée : 23 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fi
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées, téléphone.
+Pas encore : les disques suivants, plusieurs ordinateurs, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
 
 # Réussite
 

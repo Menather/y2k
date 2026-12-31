@@ -1,0 +1,7 @@
+/* Onglets d'époque : celui qu'on regarde dépasse et cache le trait du panneau. */
+.tabs { flex: none; display: flex; align-items: flex-end; height: 48px; padding: 0 4px; }
+.tabs button { position: relative; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 13px; border-radius: 3px 3px 0 0; background: var(--face); box-shadow: inset 1px 1px var(--light), inset -1px 0 var(--dark), inset -2px 0 var(--shadow); font-size: 16px; }
+.tabs [aria-selected="true"] { z-index: 1; height: 48px; margin: 0 -2px -1px; padding-bottom: 3px; font-weight: bold; }
+.tabs button:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
+.tabs b { padding: 1px 6px; background: var(--navy); color: #fff; font-size: 14px; }
+.tabs + * { box-shadow: inset 1px 1px var(--light), inset -1px 0 var(--dark), inset -2px 0 var(--shadow); }

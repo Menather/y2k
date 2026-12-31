@@ -3,6 +3,7 @@ import { Icon } from "../../desktop/icons";
 import { Menu, moveFocus, type MenuItem } from "../../desktop/Menu";
 import type { ContentProps } from "../../desktop/types";
 import * as music from "../../music";
+import { opens } from "../../phone";
 import { tracks } from "../../synth";
 import { ampText as t, fill } from "../../text";
 import { keyOf, plain } from "../inspector/Button";
@@ -230,8 +231,7 @@ export function Amp({ close, open }: ContentProps) {
               tabIndex={track === selected ? 0 : -1}
               onFocus={() => setPicked(track)}
               onDoubleClick={() => music.play(track)}
-              // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il joue tout de suite.
-              onClick={(event) => event.detail === 0 && music.play(track)}
+              onClick={(event) => opens(event) && music.play(track)}
             >
               <span>{String(index + 1).padStart(2, "0")}</span>
               <span>{fileName(track)}</span>

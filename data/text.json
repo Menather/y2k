@@ -17,6 +17,10 @@
     "maximize": "Maximize",
     "close": "Close",
     "ok": "OK",
+    "upright": {
+      "message": "Please hold your phone upright.",
+      "detail": "This workstation does not lie down. Neither do its employees."
+    },
     "boot": "MillenniOS — Making the future compatible.",
     "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999", "Monday, December 20, 1999"],
     "apps": {
@@ -496,6 +500,7 @@
       "skip": "Skip training"
     },
     "open": ["We closed an orphanage to make room for this folder. It has never looked better. Double-click the highlighted file to open it."],
+    "openPhone": "We closed an orphanage to make room for this folder. It has never looked better. Tap the highlighted file to open it.",
     "analysis": [
       "File Inspector is looking for problems. You are not paid for waiting. I checked.",
       "Breathe if you must. We do not charge for it yet."
@@ -742,6 +747,15 @@
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
     "startOver": "Start over"
+  },
+  "tabs": {
+    "names": {
+      "file": "File",
+      "scripts": "Scripts",
+      "upgrades": "Upgrades",
+      "run": "Run"
+    },
+    "signal": "Something is within your budget"
   },
   "login": {
     "title": "Welcome to MillenniOS 99",
