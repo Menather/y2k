@@ -6,6 +6,8 @@ interface Props {
   disabled: boolean;
   onClick: () => void;
   ariaLabel?: string;
+  /** Pour un choix qui reste enfoncé. */
+  pressed?: boolean;
   /** Nom que cherche le tutoriel pour entourer ce bouton. */
   guide?: string;
 }
@@ -14,13 +16,14 @@ export const keyOf = (label: string): string => label.charAt(label.indexOf("&") 
 export const plain = (label: string): string => label.replace("&", "");
 
 /** Bouton qui garde le clavier même quand il est désactivé : le joueur ne perd pas sa place entre deux fichiers. */
-export function Button({ label, className, disabled, onClick, ariaLabel, guide }: Props) {
+export function Button({ label, className, disabled, onClick, ariaLabel, pressed, guide }: Props) {
   const [before, after] = label.split("&");
   return (
     <button
       type="button"
       className={`push${className ? ` ${className}` : ""}`}
       aria-label={ariaLabel}
+      aria-pressed={pressed}
       data-guide={guide}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}

@@ -23,5 +23,48 @@
     { "id": "ram", "cost": 18, "analysisMs": 1000 },
     { "id": "inspector", "cost": 45, "highlightAction": true },
     { "id": "mouse", "cost": 60, "autoOpenNext": true }
-  ]
+  ],
+  "disks": [
+    {
+      "files": 1000,
+      "folders": [
+        { "files": 36, "mostly": "TXT" }, { "files": 42, "mostly": "TXT" }, { "files": 48, "mostly": "TXT" }, { "files": 54, "mostly": "XLS" },
+        { "files": 48, "mostly": "JPG" }, { "files": 60, "mostly": "DOC" }, { "files": 48, "mostly": "XLS" }, { "files": 54, "mostly": "DOC" },
+        { "files": 42, "mostly": "JPG" }, { "files": 54, "mostly": "TXT" }, { "files": 54, "mostly": "DOC" }, { "files": 48, "mostly": "XLS" },
+        { "files": 48, "mostly": "JPG" }, { "files": 48, "mostly": "XLS" }, { "files": 54, "mostly": "DOC" }, { "files": 48, "mostly": "JPG" },
+        { "files": 60, "mostly": "XLS" }, { "files": 54, "mostly": "DOC" }, { "files": 54, "mostly": "TXT" }, { "files": 46, "mostly": "TXT" }
+      ],
+      "mostlyShare": 0.4,
+      "problems": { "TXT": ["damaged"], "JPG": ["metadata"], "DOC": ["twoDigitYear", "formatting"], "XLS": ["twoDigitYear"] }
+    }
+  ],
+  "autoexec": {
+    "fileMs": { "TXT": 2000, "XLS": 3000, "DOC": 3500, "JPG": 2500 },
+    "fee": 0.08,
+    "crashShare": 0.025,
+    "runs": 1,
+    "logLines": 60,
+    "scripts": [
+      { "id": "txt", "cost": 0, "extension": "TXT", "problem": "damaged" },
+      { "id": "doc", "cost": 40, "extension": "DOC", "problem": "formatting" },
+      { "id": "xls", "cost": 60, "extension": "XLS", "problem": "twoDigitYear" },
+      { "id": "jpg", "cost": 80, "extension": "JPG", "problem": "metadata" },
+      { "id": "duplicates", "cost": 120, "problem": "duplicate" },
+      { "id": "approval", "cost": 250, "problem": "none" }
+    ],
+    "upgrades": [
+      { "id": "turbo", "cost": 30, "faster": 0.25 },
+      { "id": "fastTxt", "cost": 50, "faster": 0.5, "extension": "TXT" },
+      { "id": "glasses", "cost": 70, "analysisFaster": 0.5 },
+      { "id": "cpu1", "cost": 90, "faster": 0.25 },
+      { "id": "fastJpg", "cost": 110, "faster": 0.5, "extension": "JPG" },
+      { "id": "subfolders", "cost": 130, "subfolders": true },
+      { "id": "fastXls", "cost": 150, "faster": 0.5, "extension": "XLS" },
+      { "id": "fan", "cost": 170, "faster": 0.25 },
+      { "id": "fastDoc", "cost": 190, "faster": 0.5, "extension": "DOC" },
+      { "id": "lamp", "cost": 220, "analysisFaster": 0.5 },
+      { "id": "secondScript", "cost": 300, "runs": 2 },
+      { "id": "cpu2", "cost": 400, "faster": 0.25 }
+    ]
+  }
 }

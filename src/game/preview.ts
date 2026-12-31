@@ -1,11 +1,14 @@
 import text from "../../data/text.json";
 import type { GameFile } from "./files";
+import { diskOf } from "./folders";
 import { intBetween, pick, randomFrom, shuffle, type Random } from "./random";
 
 /** Un morceau de texte. `bad` : c'est lui, le problème que l'analyse annonce. */
 export interface Piece {
   text: string;
   bad: boolean;
+  /** Écrit dans un mélange de polices. */
+  fonts?: boolean;
 }
 export type Line = Piece[];
 
@@ -14,7 +17,10 @@ export type Preview =
   | { kind: "text"; lines: Line[] }
   | { kind: "document"; title: string; paragraphs: Line[] }
   | { kind: "sheet"; sheet: string; header: string[]; rows: Line[][] }
-  | { kind: "picture"; picture: string; label: string; damaged: boolean };
+  | { kind: "picture"; picture: string; label: string; damaged: boolean; metadata: Metadata | null };
+
+/** La taille écrite dans une photo, et sa vraie taille. */
+export interface Metadata { written: string; real: string }
 
 const DRAW_CONTENT = 5;
 const DRAW_DAMAGE = 6;
@@ -24,7 +30,7 @@ const UNREADABLE_LINES = 2;
 const SHEET_ROWS = 9;
 const FIRST_ID = 1001;
 
-const { files, extraPictures, people, departments, unreadable } = text.game;
+const { files, extraPictures, pictureSize, wrongPictureSizes, people, departments, unreadable } = text.game;
 
 /**
  * Aperçu d'un fichier, tiré d'un modèle de data/text.json dont les {trous} sont remplis au hasard : deux
@@ -34,7 +40,7 @@ const { files, extraPictures, people, departments, unreadable } = text.game;
 export function filePreview(seed: number, file: GameFile): Preview {
   const { subject, extension, problem } = file;
   const random = randomFrom(seed, DRAW_CONTENT, file.sourceId);
-  const damage = problem === "damaged" ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
+  const damage = problem === "damaged" || problem === "formatting" || problem === "metadata" ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
   const write = writer(random, problem === "twoDigitYear");
 
   switch (extension) {
@@ -50,7 +56,7 @@ export function filePreview(seed: number, file: GameFile): Preview {
       return {
         kind: "document",
         title: write(title).map((piece) => piece.text).join(""),
-        paragraphs: damage ? garbleSome(damage, paragraphs, 0, 2, 1) : paragraphs,
+        paragraphs: !damage ? paragraphs : problem === "formatting" ? mixFonts(damage, paragraphs) : garbleSome(damage, paragraphs, 0, 2, 1),
       };
     }
     case "XLS": {
@@ -70,9 +76,15 @@ export function filePreview(seed: number, file: GameFile): Preview {
     case "JPG": {
       // Un nom qui revient est une autre photo, moins réussie.
       const extras = Object.keys(extraPictures);
-      const picture = file.uses === 1 ? subject : extras[(subject.length + file.uses) % extras.length];
+      // Après le tutoriel, les noms reviennent bien plus souvent que ces quatre photos.
+      const extra = diskOf(file.sourceId) === 0 ? file.uses > 1 : file.uses % 3 === 0;
+      const picture = extra ? extras[(subject.length + file.uses) % extras.length] : subject;
       const label = modelOf({ ...files.JPG, ...extraPictures }, picture);
-      return { kind: "picture", picture, label, damaged: damage !== null };
+      const metadata = diskOf(file.id) === 0 ? null : {
+        written: damage && problem === "metadata" ? pick(damage, wrongPictureSizes) : pictureSize,
+        real: pictureSize,
+      };
+      return { kind: "picture", picture, label, damaged: problem === "damaged", metadata };
     }
   }
 }
@@ -114,6 +126,14 @@ function writer(random: Random, twoDigitYears: boolean) {
     const [min, max] = hole.split("-").map(Number);
     return String(intBetween(random, [min, max]));
   }
+}
+
+/** Met un des premiers paragraphes dans plusieurs polices à la fois. */
+function mixFonts(random: Random, lines: Line[]): Line[] {
+  const chosen = intBetween(random, [0, 1]);
+  return lines.map((line, index) =>
+    index === chosen ? [{ text: line.map((piece) => piece.text).join(""), bad: true, fonts: true }] : line,
+  );
 }
 
 /** Rend illisibles quelques lignes, choisies entre `from` et `to` parmi celles qui ont du texte. */

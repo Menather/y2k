@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Problem, UpgradeId } from "../../game";
+import type { InspectorUpgradeId, Problem } from "../../game";
 
 // Icônes de File Inspector, dessinées en pixels pour le jeu.
 const icon = (size: number, box: number) =>
@@ -42,11 +42,11 @@ export const TipIcon = () => (
   </svg>
 );
 
-export function UpgradeIcon({ id }: { id: UpgradeId }) {
+export function UpgradeIcon({ id }: { id: InspectorUpgradeId }) {
   return <svg {...icon(40, 20)}>{UPGRADES[id]}</svg>;
 }
 
-const UPGRADES: Record<UpgradeId, ReactNode> = {
+const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
   ram: (
     <>
       <path fill="#004010" d="M0 5h20v9H0z" /><path fill="#20a040" d="M1 6h18v7H1z" />

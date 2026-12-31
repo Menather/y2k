@@ -1,17 +1,21 @@
 // Porte d'entrée des règles : les applications n'importent que ce fichier.
 export { balance } from "./balance";
-export type { Extension, FileAction, Problem, Upgrade, UpgradeId } from "./balance";
+export type { AutoUpgradeId, Disk, Extension, FileAction, InspectorUpgradeId, Problem, ScriptId, Upgrade, UpgradeId } from "./balance";
+export {
+  blockOrder, buyScript, canBuyScript, canChoose, canEdit, canRun, canSave, crashedLeft, feeOn, isRepaired, isRunning, nextScript, nextUpgrade, placeBlock, progressOf, runScript, saveScript, scriptMs, stopScript, targetsLeft,
+} from "./autoexec";
+export type { LogEntry, Progress, Run, ScriptState } from "./autoexec";
 export type { GameFile } from "./files";
-export { filesLeft, folders } from "./folders";
+export { doneSet, filesIn, filesLeft, filesUnder, findFolder, firstFileOf, foldersOf } from "./folders";
 export type { Folder } from "./folders";
 export { fileAt } from "./files";
 export {
-  advance, analysisMs, buy, canBuy, currentFile, currentMail, decide, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, suggestedAction, summary,
+  advance, advanceAway, analysisMs, buy, canBuy, canContinue, currentFile, currentMail, decide, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, startNextDisk, suggestedAction, summary,
 } from "./game";
 export type { Decision, GameState, MailId, Phase, Summary } from "./game";
 export { answerGuide, guideStep, skipGuide } from "./guide";
 export type { GuideStep } from "./guide";
 export { analysisMessage, feedbackMessage } from "./messages";
 export { filePreview } from "./preview";
-export type { Line, Preview } from "./preview";
+export type { Line, Metadata, Preview } from "./preview";
 export { loadGame, resetGame, saveGame } from "./save";

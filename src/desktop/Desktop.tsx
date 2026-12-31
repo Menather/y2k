@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, type ComponentType } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, type ComponentType } from "react";
 import { play, playIfQuiet } from "../sound";
 import { desktopText as t, fill } from "../text";
 import "./desktop.css";
@@ -22,11 +22,18 @@ export function Desktop({ apps, Background }: Props) {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(readArea()));
   const { activeId, focusRequest, left } = state;
   const icons = useRef<HTMLDivElement>(null);
-  const open = (app: DesktopApp) => dispatch({ type: "open", id: app.id, width: app.width });
+  const open = useCallback((app: DesktopApp) => dispatch({ type: "open", id: app.id, width: app.width, dialog: app.dialog }), []);
   const openById = useCallback(
-    (id: string) => dispatch({ type: "open", id, width: apps.find((app) => app.id === id)!.width }),
-    [apps],
+    (id: string) => open(apps.find((app) => app.id === id)!),
+    [apps, open],
   );
+
+  // Une nouvelle fenêtre trouve sa place avant d'apparaître : il faut d'abord connaître les hauteurs.
+  useLayoutEffect(() => {
+    if (state.windows.every((w) => w.placed)) return;
+    const heights = state.windows.map(({ id }) => [id, document.getElementById(`window-${id}`)?.offsetHeight ?? 0]);
+    dispatch({ type: "place", heights: Object.fromEntries(heights) });
+  }, [state.windows]);
 
   useEffect(() => play("startup"), []);
 

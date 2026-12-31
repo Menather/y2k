@@ -1,6 +1,6 @@
 import text from "../../data/text.json";
 import { balance, type Extension, type FileAction, type Problem } from "./balance";
-import { folderOf } from "./folders";
+import { diskOf, firstFileOf, folderOf } from "./folders";
 import { intBetween, pick, randomFrom, shuffle } from "./random";
 
 export interface GameFile {
@@ -31,6 +31,21 @@ const DRAW_EXTENSION = 4;
 
 const extensions = Object.keys(balance.families) as Extension[];
 
+// Les écrans relisent les mêmes fichiers à chaque image : ceux de la partie en cours sont gardés, jamais plus.
+const MAX_KEPT = 2000;
+const kept = new Map<number, GameFile>();
+let keptSeed = -1;
+
+export function fileAt(seed: number, id: number): GameFile {
+  if (seed !== keptSeed || kept.size >= MAX_KEPT) {
+    kept.clear();
+    keptSeed = seed;
+  }
+  let file = kept.get(id);
+  if (!file) kept.set(id, (file = drawFile(seed, id)));
+  return file;
+}
+
 /**
  * Fichier numéro `id` de la partie. Il se calcule seul, sans garder la liste des précédents.
  *
@@ -38,13 +53,17 @@ const extensions = Object.keys(balance.families) as Extension[];
  * deux actions identiques, donc pas plus de trois de suite, et chaque copie y suit son original. Seul un
  * fichier sain est copié : le joueur peut ouvrir la copie avant l'original sans supprimer la bonne version.
  */
-export function fileAt(seed: number, id: number): GameFile {
+function drawFile(seed: number, id: number): GameFile {
+  const disk = diskOf(id);
   const openingSize = balance.opening.length;
   const inOpening = id <= openingSize;
   const blockSize = inOpening ? openingSize : balance.actionBlock.length;
-  const block = inOpening ? 0 : Math.floor((id - openingSize - 1) / blockSize);
-  const firstId = inOpening ? 1 : openingSize + block * blockSize + 1;
-  const actions = inOpening ? balance.opening.map(({ action }) => action) : blockActions(seed, block);
+  const firstBlockId = disk === 0 ? openingSize + 1 : firstFileOf(disk);
+  const block = inOpening ? 0 : Math.floor((id - firstBlockId) / blockSize);
+  const firstId = inOpening ? 1 : firstBlockId + block * blockSize;
+  const actions = inOpening
+    ? balance.opening.map(({ action }) => action)
+    : blockActions(seed, disk, block);
   const position = id - firstId;
 
   if (actions[position] !== "delete") {
@@ -66,8 +85,8 @@ export function fileAt(seed: number, id: number): GameFile {
   };
 }
 
-function blockActions(seed: number, block: number): FileAction[] {
-  const random = randomFrom(seed, DRAW_ACTIONS, block);
+function blockActions(seed: number, disk: number, block: number): FileAction[] {
+  const random = randomFrom(seed, DRAW_ACTIONS, block, ...(disk > 0 ? [disk] : []));
   for (;;) {
     const actions = shuffle(random, balance.actionBlock);
     if (actions[0] !== actions[1] && copiesFollowOriginals(actions)) return actions;
@@ -94,17 +113,22 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
     extension,
     sizeKb: intBetween(random, family.sizeKb),
     path: folderOf(id),
-    problem: action === "validate" ? "none" : pick(random, family.problems),
+    problem: action === "validate" ? "none" : pick(random, balance.disks[diskOf(id) - 1]?.problems[extension] ?? family.problems),
     copyOf: null,
     correctAction: action,
     reward: intBetween(random, family.reward),
   };
 }
 
+const mostlyIn = new Map(balance.disks.flatMap(({ folders }, disk) => folders.map(({ mostly }, index) => [text.game.disks[disk][index], mostly])));
+
 function extensionAt(seed: number, id: number): Extension {
   if (id <= balance.opening.length) return balance.opening[id - 1].extension;
   const total = extensions.reduce((sum, extension) => sum + balance.families[extension].weight, 0);
-  let left = randomFrom(seed, DRAW_EXTENSION, id)() * total;
+  const random = randomFrom(seed, DRAW_EXTENSION, id);
+  const disk = balance.disks[diskOf(id) - 1];
+  if (disk && random() < disk.mostlyShare) return mostlyIn.get(folderOf(id))!;
+  let left = random() * total;
   return extensions.find((extension) => (left -= balance.families[extension].weight) < 0) ?? extensions[0];
 }
 

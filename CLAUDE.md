@@ -4,7 +4,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 
 ## À lire avant de travailler
 
-- `docs/DEMO.md` : ce qu'est la démo de 50 fichiers. En cas de désaccord avec `docs/design/`, c'est lui qui gagne.
+- `docs/DEMO.md` : ce qui est jouable, le tutoriel de 50 fichiers puis le premier disque. En cas de désaccord avec `docs/design/`, c'est lui qui gagne.
 - `ROADMAP.md` : l'avancement. Cocher ce qui est livré, dans la même pull request.
 - `docs/design/` : le pack de game design d'origine, la vision du jeu complet. Ne pas le modifier.
 
@@ -26,6 +26,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - Explorateur de fichiers : MillenniOS Explorer
 - Gestionnaire des tâches : Task Manager
 - Logiciel principal : File Inspector
+- Logiciel de scripts : AutoExec 2000
 - Lecteur de musique : MillenniAmp 1.0
 - Entreprise : Worldwide Company
 - Responsable, qui signe les messages : Mr Sylvester

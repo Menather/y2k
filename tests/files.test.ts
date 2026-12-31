@@ -3,9 +3,10 @@ import { balance } from "../src/game/balance";
 import { fileAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
-import { filesLeft, folderOf, folders } from "../src/game/folders";
+import { filesLeft, folderOf, foldersOf } from "../src/game/folders";
 import text from "../data/text.json";
 
+const folders = foldersOf(0);
 const run = (seed: number): GameFile[] =>
   Array.from({ length: balance.demoFiles }, (_, index) => fileAt(seed, index + 1));
 const runs = Array.from({ length: 500 }, (_, seed) => run(seed * 7919));
@@ -54,7 +55,7 @@ test("chaque copie reprend un fichier déjà traité, et un seul", () => {
 });
 
 test("problème, action, prix, nom et message vont ensemble", () => {
-  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete" };
+  const actionFor = { none: "validate", twoDigitYear: "correct", damaged: "correct", duplicate: "delete", formatting: "correct", metadata: "correct" };
   for (const files of runs) {
     expect(new Set(files.map((file) => file.name)).size).toBe(files.length);
     for (const file of files) {
@@ -129,4 +130,38 @@ test("l'arborescence range chaque fichier dans un seul dossier, la copie à côt
 test("une copie ouverte avant son original ne le dit pas déjà traité", () => {
   const copy = runs[0].find((file) => file.copyOf)!;
   expect(analysisMessage(copy, []).detail).not.toBe(analysisMessage(copy, [copy.sourceId]).detail);
+});
+
+const second = (seed: number): GameFile[] =>
+  Array.from({ length: balance.disks[0].files }, (_, index) => fileAt(seed, balance.demoFiles + index + 1));
+
+test("le premier disque a 1 000 fichiers dans 20 dossiers, chaque copie à côté de son original sain", () => {
+  expect(balance.disks[0].folders.length).toBe(text.game.disks[0].length);
+  expect(foldersOf(1).filter((folder) => folder.files.length > 0)).toHaveLength(20);
+  expect(filesLeft([], "D:")).toBe(1000);
+  for (const seed of [1, 1999, 424242]) {
+    const files = second(seed);
+    expect(new Set([...run(seed), ...files].map((file) => file.name)).size).toBe(1050);
+    const copied = new Set<number>();
+    for (const file of files) {
+      expect(file.path).toBe(folderOf(file.id));
+      if (!file.copyOf) continue;
+      const source = files.find(({ id }) => id === file.sourceId)!;
+      expect(source).toMatchObject({ name: file.copyOf, problem: "none", path: file.path });
+      expect(copied.has(source.id)).toBe(false);
+      copied.add(source.id);
+    }
+  }
+});
+
+test("sur le premier disque, l'aperçu montre le problème annoncé, et aucun autre", () => {
+  for (const file of second(1999)) {
+    const preview = filePreview(1999, file);
+    const shown = JSON.stringify(preview);
+    expect(shown).not.toMatch(/undefined|NaN|\{[\w-]+\}/);
+    expect(shown.includes('"fonts":true')).toBe(file.problem === "formatting");
+    if (preview.kind === "picture") expect(preview.metadata!.written !== preview.metadata!.real).toBe(file.problem === "metadata");
+    const { result, detail } = analysisMessage(file, []);
+    for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
+  }
 });

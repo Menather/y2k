@@ -38,4 +38,12 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] README avec captures, lien d'avis
 - [ ] Partie du directeur créatif, puis quelques testeurs
 
-Ensuite seulement : itch.io et le jeu complet, selon `docs/design/`.
+## Jalon 5 : le premier disque
+
+- [x] Passage du tutoriel au disque D:, 1 000 fichiers dans 20 dossiers
+- [x] AutoExec 2000 : six scripts à acheter et à réparer, mosaïque, journal, améliorations
+- [x] Plantages de scripts, à traiter à la main
+- [x] Fenêtres qui s'ouvrent côte à côte
+- [ ] Partie du directeur créatif : rythme, prix, fréquence des plantages
+
+Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

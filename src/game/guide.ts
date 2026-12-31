@@ -1,3 +1,4 @@
+import { isRunning } from "./autoexec";
 import type { Problem } from "./balance";
 import { currentFile, type GameState } from "./game";
 
@@ -5,17 +6,32 @@ import { currentFile, type GameState } from "./game";
 export type GuideStep =
   | { id: "welcome" | "upgrades" | "goodbye" }
   | { id: "open" | "analysis" | "next" | "wrong"; n: number }
-  | { id: "decide"; problem: Problem };
+  | { id: "decide"; problem: TutorialProblem }
+  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" }
+  // Le premier script : poser le bloc, en essayer un autre, enregistrer, lancer, attendre.
+  | { id: "hole" | "wrongBlock" | "save" | "run" | "running" };
+
+/** Les problèmes des quatre premiers fichiers. */
+export type TutorialProblem = Exclude<Problem, "formatting" | "metadata">;
 
 /** L'étape du tutoriel, déduite de la partie, ou `null` quand le joueur se débrouille seul. */
 export function guideStep(state: GameState): GuideStep | null {
   const { guide, phase, processed: n } = state;
   if (guide === null) return null;
+  if (guide === "script") return { id: scriptStep(state) };
   if (guide !== "files") return { id: guide };
   if (phase === "analyzing") return { id: "analysis", n };
-  if (phase === "deciding") return { id: "decide", problem: currentFile(state)!.problem };
+  if (phase === "deciding") return { id: "decide", problem: currentFile(state)!.problem as TutorialProblem };
   if (n === 0) return { id: "open", n };
   return { id: state.lastDecision?.right ? "next" : "wrong", n };
+}
+
+function scriptStep(state: GameState): "hole" | "wrongBlock" | "save" | "run" | "running" {
+  const script = state.scripts.txt!;
+  if (isRunning(state, "txt")) return "running";
+  if (script.saved) return "run";
+  if (!script.blocks.includes(null)) return "save";
+  return script.refused.some((blocks) => blocks.length > 0) ? "wrongBlock" : "hole";
 }
 
 /** Le joueur répond au responsable, qui passe à la suite. Sans effet tant qu'il attend un geste sur un fichier. */
@@ -24,6 +40,13 @@ export function answerGuide(state: GameState): GameState {
     case "welcome": return { ...state, guide: "files" };
     case "upgrades": return { ...state, guide: "goodbye" };
     case "goodbye": return { ...state, guide: null };
+    case "monday": return { ...state, guide: "drive" };
+    case "drive": return { ...state, guide: "autoexec" };
+    case "autoexec": return { ...state, guide: "script" };
+    case "folder": return { ...state, guide: "script" };
+    case "works": return { ...state, guide: "fee" };
+    case "fee": return { ...state, guide: "farewell" };
+    case "farewell": return { ...state, guide: null };
     default: return state;
   }
 }

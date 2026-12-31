@@ -100,6 +100,17 @@ const drawings = {
       <path fill="#00c000" d="M24 21h2v1h-2z" />
     </>
   ),
+  // Un engrenage qui se lance tout seul.
+  autoexec: (
+    <>
+      <path fill="#000" d="M12 1h8v30h-8zM1 12h30v8H1zM4 4h7v7H4zM21 4h7v7h-7zM4 21h7v7H4zM21 21h7v7h-7zM6 6h20v20H6z" />
+      <path fill="#c0c0c0" d="M13 2h6v28h-6zM2 13h28v6H2zM5 5h5v5H5zM22 5h5v5h-5zM5 22h5v5H5zM22 22h5v5h-5zM7 7h18v18H7z" />
+      <path fill="#fff" d="M13 2h6v1h-6zM13 2h1v5h-1zM2 13h5v1H2zM2 13h1v6H2zM5 5h5v1H5zM5 5h1v5H5zM22 5h5v1h-5zM5 22h1v5H5zM7 7h1v18H7z" />
+      <path fill="#808080" d="M18 25h1v5h-1zM25 18h5v1h-5zM26 6h1v4h-1zM26 22h1v5h-1zM22 26h5v1h-5zM5 26h5v1H5zM24 8h1v17h-1zM8 24h17v1H8z" />
+      <path fill="#000" d="M10 9h12v14H10z" />
+      <path fill="#00ff00" d="M12 11h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z" />
+    </>
+  ),
   // Deux croches reliées, pour le raccourci du lecteur de musique.
   music: (
     <>

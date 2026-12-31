@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
-  analysisMessage, analysisMs, balance, currentFile, decide, feedbackMessage, nextFile, openFile, suggestedAction, summary,
+  analysisMessage, analysisMs, currentFile, decide, feedbackMessage, filesIn, nextFile, openFile, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../../game";
 import type { ContentProps } from "../../desktop/types";
@@ -31,7 +31,7 @@ export function Inspector({ open }: ContentProps) {
   latestNext.current = next;
   const root = useRef<HTMLDivElement>(null);
   const suggested = suggestedAction(game);
-  const { processed, remaining } = summary(game);
+  const { remaining } = summary(game);
 
   // Les lettres soulignées marchent partout dans la fenêtre, barre de titre comprise.
   useEffect(() => {
@@ -71,10 +71,10 @@ export function Inspector({ open }: ContentProps) {
             <Button guide="next" label={next.label} disabled={game.phase !== "waiting" && !finished} onClick={next.run} />
           </div>
         </div>
-        <Upgrades game={game} />
+        <Upgrades game={game} open={open} />
       </div>
       <div className="inspector-status">
-        <span>{fill(t.processed, { count: count(processed) })}</span>
+        <span>{fill(t.processed, { count: count(game.processed) })}</span>
         <span>{fill(t.remaining, { count: count(remaining) })}</span>
         <span className="inspector-money">{fill(t.money, { money: count(game.money) })}</span>
       </div>
@@ -138,7 +138,7 @@ function Analysis({ game, suggested }: { game: GameState; suggested: FileAction 
           <p>{t.folderDoneDetail}</p>
         </div>
       )}
-      {game.phase === "finished" && <p className="inspector-result">{fill(t.finished, { count: count(balance.demoFiles) })}</p>}
+      {game.phase === "finished" && <p className="inspector-result">{fill(t.finished, { count: count(filesIn(game.disk)) })}</p>}
     </section>
   );
 }

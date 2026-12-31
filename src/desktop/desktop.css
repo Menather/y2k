@@ -5,6 +5,8 @@
 
 .icons { display: flex; flex-flow: column wrap; align-content: flex-start; gap: 8px; width: max-content; height: 100%; padding: 12px 8px; }
 .desktop-icon { display: grid; justify-items: center; align-content: start; gap: 5px; width: 120px; min-height: 84px; padding: 4px 2px; color: #fff; }
+/* Écran bas : les huit icônes tiennent encore dans une seule colonne. */
+@media (max-height: 800px) { .icons { gap: 0; padding-top: 6px; } .desktop-icon { min-height: 80px; gap: 3px; } }
 .desktop-icon span { padding: 1px 3px; border: 1px dotted transparent; }
 .desktop-icon:focus { outline: 0; }
 .desktop-icon:focus span { background: var(--navy); border-color: #ffff80; }
@@ -42,6 +44,7 @@
 .message-buttons { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; }
 
 .boot { display: grid; place-content: center; justify-items: center; gap: 28px; height: 100vh; background: #000; color: #fff; font-size: 26px; cursor: default; user-select: none; }
+.boot-date { font-size: 18px; color: #c0c0c0; }
 .boot-bar { width: 340px; height: 18px; padding: 3px; border: 1px solid var(--shadow); }
 .boot-bar div { height: 100%; background: repeating-linear-gradient(90deg, #1084d0 0 10px, transparent 10px 12px); animation: boot steps(27) both; }
 @keyframes boot { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
