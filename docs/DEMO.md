@@ -134,8 +134,9 @@ Le joueur garde tout. Les fichiers sont rangés dans 60 dossiers, par service. N
 3. DAT_FILE_ANALYSIS_v1.0, trois blocs à poser, fait ces trois choses. Le journal dit le type retrouvé : « Renamed to JPG ».
 4. Quelques DAT ne ressemblent à rien de connu. Comme l'annonce le script, ils sont laissés au joueur, qui les valide. Ils remplacent les DOC à deux chiffres, absents de ce disque.
 5. Vingt améliorations de scripts, dont un sixième script à la fois, et sept de la paie à la main, 20 % chacune.
+6. Six dernières améliorations de la paie à la main, 10 % chacune, pour que le joueur rapide ait aussi de quoi acheter. Un joueur plus lent ne les achète pas toutes ici : elles restent en vente sur le disque suivant.
 
-Durée simulée : 22 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fichiers à la main. Un achat toutes les 40 secondes environ jusqu'à la 17e minute, puis toutes les 1 à 3 minutes, le dernier 2 à 3 minutes avant la fin.
+Durée simulée : 23 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fichiers à la main. Un achat toutes les 40 secondes environ jusqu'à la 17e minute, puis au plus 3 à 4 minutes entre deux achats, le dernier dans la dernière minute.
 
 # Au programme
 

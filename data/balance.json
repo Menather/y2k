@@ -50,7 +50,13 @@
     { "id": "waxSeal", "cost": 5500, "handPay": 0.2, "disk": 5 },
     { "id": "photo", "cost": 5000, "handPay": 0.2, "disk": 5 },
     { "id": "waitingList", "cost": 4500, "handPay": 0.2, "disk": 5 },
-    { "id": "monocle", "cost": 5000, "handPay": 0.2, "disk": 5 }
+    { "id": "monocle", "cost": 5000, "handPay": 0.2, "disk": 5 },
+    { "id": "fanClub", "cost": 7000, "handPay": 0.1, "disk": 5 },
+    { "id": "chandelier", "cost": 6000, "handPay": 0.1, "disk": 5 },
+    { "id": "butler", "cost": 4000, "handPay": 0.1, "disk": 5 },
+    { "id": "marbleDesk", "cost": 4500, "handPay": 0.1, "disk": 5 },
+    { "id": "rope", "cost": 10000, "handPay": 0.1, "disk": 5 },
+    { "id": "street", "cost": 14000, "handPay": 0.1, "disk": 5 }
   ],
   "disks": [
     {

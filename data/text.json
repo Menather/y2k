@@ -207,7 +207,13 @@
         "waxSeal": { "name": "Wax seal", "effect": "Files processed by hand pay {percent}% more. Nobody dares to break it and check." },
         "photo": { "name": "Signed photograph", "effect": "Files processed by hand pay {percent}% more. It comes with every file. We used someone better looking." },
         "waitingList": { "name": "Waiting list", "effect": "Files processed by hand pay {percent}% more. People pay more for what they cannot have yet." },
-        "monocle": { "name": "Monocle", "effect": "Files processed by hand pay {percent}% more. You still look at only one file at a time, but it shows." }
+        "monocle": { "name": "Monocle", "effect": "Files processed by hand pay {percent}% more. You still look at only one file at a time, but it shows." },
+        "fanClub": { "name": "Fan club", "effect": "Files processed by hand pay {percent}% more. It has two members. One of them is you." },
+        "chandelier": { "name": "Office chandelier", "effect": "Files processed by hand pay {percent}% more. The client can see it from the invoice." },
+        "butler": { "name": "Butler", "effect": "Files processed by hand pay {percent}% more. He brings you each file on a tray. He earns more than you do." },
+        "marbleDesk": { "name": "Marble desk", "effect": "Files processed by hand pay {percent}% more. The floor below has been warned." },
+        "rope": { "name": "Velvet rope", "effect": "Files processed by hand pay {percent}% more. Visitors may watch you work. They may not touch." },
+        "street": { "name": "Street name", "effect": "Files processed by hand pay {percent}% more. A street now has your name. It is a dead end." }
       }
     }
   },

@@ -517,7 +517,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   const kept = (list) => list.filter(({ disk = 1 }) => disk < 5).map(({ id }) => id);
   const repaired = (id) => ({ blocks: text.autoexec.scripts[id].blocks.map(() => 0), refused: text.autoexec.scripts[id].blocks.map(() => []), saved: true, files: 1 });
   await change(() => ({
-    phase: "waiting", fileId: null, money: 99999,
+    phase: "waiting", fileId: null, money: 199999,
     scripts: Object.fromEntries(kept(balance.autoexec.scripts).map((id) => [id, repaired(id)])),
     upgrades: ["ram", "inspector", "mouse", ...kept(balance.manualUpgrades), ...kept(balance.autoexec.upgrades)],
   }));
@@ -546,7 +546,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.keyboard.press("b");
   await shot("dat-upgrade");
   await page.locator("#icon-inspector").dblclick();
-  for (const [bought, following] of [["Business cards", "Velvet cushion"], ["Velvet cushion", "Foreign accent"], ["Foreign accent", "Wax seal"], ["Wax seal", "Signed photograph"], ["Signed photograph", "Waiting list"], ["Waiting list", "Monocle"]]) {
+  for (const [bought, following] of [["Business cards", "Velvet cushion"], ["Velvet cushion", "Foreign accent"], ["Foreign accent", "Wax seal"], ["Wax seal", "Signed photograph"], ["Signed photograph", "Waiting list"], ["Waiting list", "Monocle"], ["Monocle", "Fan club"], ["Fan club", "Office chandelier"], ["Office chandelier", "Butler"], ["Butler", "Marble desk"], ["Marble desk", "Velvet rope"], ["Velvet rope", "Street name"]]) {
     await page.getByRole("button", { name: new RegExp(`^Buy ${bought}`) }).click();
     await page.getByText(following, { exact: true }).waitFor();
     await shot(`dat-hand-${following.toLowerCase().replaceAll(" ", "-")}`);

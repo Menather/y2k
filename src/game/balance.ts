@@ -8,7 +8,8 @@ export type Problem = "none" | "twoDigitYear" | "damaged" | "duplicate" | "forma
 export type InspectorUpgradeId = "ram" | "inspector" | "mouse" | ManualUpgradeId;
 export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter"
   | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited"
-  | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle";
+  | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle"
+  | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
