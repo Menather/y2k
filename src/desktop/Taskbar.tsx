@@ -51,6 +51,10 @@ function MuteButton() {
 export function Taskbar({ apps, state, open, dispatch }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const startButton = useRef<HTMLButtonElement>(null);
+  // Sur téléphone, la barre défile : le programme en cours y reste visible.
+  useEffect(() => {
+    if (state.activeId) document.getElementById(`task-${state.activeId}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [state.activeId]);
   const menuApps = [...apps.filter((a) => a.place === "both"), ...apps.filter((a) => a.place === "menuEnd")];
 
   return (

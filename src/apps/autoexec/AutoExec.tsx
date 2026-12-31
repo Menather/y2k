@@ -7,7 +7,9 @@ import {
 } from "../../game";
 import { autoexecText as t, clock, count, fill } from "../../text";
 import { Button, keyOf } from "../inspector/Button";
+import { usePhone } from "../../phone";
 import { act, useGame, useGameClock } from "../session";
+import { showTab, Tabs, useTab } from "../Tabs";
 import "./autoexec.css";
 import { Crashed } from "./Crashed";
 import { Folders } from "./Folders";
@@ -25,7 +27,17 @@ const isScript = (id: ItemId): id is ScriptId => scripts.some((script) => script
 export function AutoExec({ open }: ContentProps) {
   const game = useGame();
   useGameClock();
-  const [selected, setSelected] = useState<ItemId>(game.runs[0]?.script ?? "txt");
+  // Sur téléphone, les scripts, les améliorations et le script choisi ont chacun leur onglet.
+  const phone = usePhone();
+  const tab = useTab("autoexec");
+  const [picked, setSelected] = useState<ItemId>(game.runs[0]?.script ?? "txt");
+  const lastScript = useRef<ScriptId>("txt");
+  if (isScript(picked)) lastScript.current = picked;
+  const selected = !phone
+    ? picked
+    : tab !== "upgrades"
+      ? lastScript.current
+      : isScript(picked) ? nextUpgrade(game) ?? upgrades.at(-1)!.id : picked;
   const [folder, setFolder] = useState(() => {
     const wanted = game.runs[0]?.folder ?? game.folder;
     return canChoose(game, wanted) ? wanted : fileAt(game.seed, firstFileOf(game.disk)).path;
@@ -48,6 +60,7 @@ export function AutoExec({ open }: ContentProps) {
   const select = (item: ItemId) => {
     setSelected(item);
     setView(null);
+    if (phone && isScript(item)) showTab("autoexec", "run");
   };
 
   const listed = scripts.filter((script) => game.scripts[script.id] || script.id === nextScript(game));
@@ -101,9 +114,22 @@ export function AutoExec({ open }: ContentProps) {
     if (document.activeElement === document.body && root.current?.closest(".window.active")) root.current.focus();
   });
 
+  const script = nextScript(game);
+  const upgrade = nextUpgrade(game);
   return (
+    <>
+    {phone && (
+      <Tabs
+        app="autoexec"
+        tabs={[
+          { id: "scripts", signal: script !== undefined && canBuyScript(game, script) },
+          { id: "upgrades", signal: upgrade !== undefined && canBuy(game, upgrade) },
+          { id: "run" },
+        ]}
+      />
+    )}
     <div
-      className="autoexec"
+      className={`autoexec${phone ? ` tab-${tab}` : ""}`}
       ref={root}
       tabIndex={-1}
       data-autofocus
@@ -125,11 +151,11 @@ export function AutoExec({ open }: ContentProps) {
             if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
           }}
         >
-          <h2>{t.scriptsTitle}</h2>
-          {listed.map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
-          <h2>{t.upgradesTitle}</h2>
+          {!phone && <h2>{t.scriptsTitle}</h2>}
+          {(!phone || tab === "scripts") && listed.map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
+          {!phone && <h2>{t.upgradesTitle}</h2>}
           {/* À vendre en premier, puis la dernière achetée : la suite reste visible sans faire défiler. */}
-          {upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).reverse().map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
+          {(!phone || tab === "upgrades") && upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).reverse().map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
         </nav>
         <div className="autoexec-center" data-guide="autoexec">
           <p className="autoexec-hint" role="status">{view === "crashed" ? t.hints.crashed : hintOf(game, selected, folder, picking)}</p>
@@ -138,6 +164,7 @@ export function AutoExec({ open }: ContentProps) {
               game={game}
               choose={(file) => {
                 act((current) => openFile(current, file));
+                showTab("inspector", "file");
                 open("inspector");
               }}
             />
@@ -170,6 +197,7 @@ export function AutoExec({ open }: ContentProps) {
         <span>{fill(t.fee, { fee: `${Math.round(fee * 100)}%` })}</span>
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,10 +1,12 @@
 import { Icon } from "../../desktop/icons";
 import type { ContentProps } from "../../desktop/types";
 import { desktopText as t, fill } from "../../text";
+import { usePhone } from "../../phone";
 import { ISSUES } from "../links";
 import "./about.css";
 
 export function About({ close }: ContentProps) {
+  const phone = usePhone();
   return (
     <div className="about">
       <div className="about-head">
@@ -19,15 +21,15 @@ export function About({ close }: ContentProps) {
           </p>
         </div>
       </div>
-      <p>{t.about.keyboard}</p>
-      <dl className="about-keys sunken">
+      {!phone && <p>{t.about.keyboard}</p>}
+      {!phone && <dl className="about-keys sunken">
         {t.about.keys.map(([key, use]) => (
           <div key={key}>
             <dt>{key}</dt>
             <dd>{use}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       <div className="about-foot">
         <button type="button" className="push" onClick={close} data-autofocus>{t.ok}</button>
       </div>

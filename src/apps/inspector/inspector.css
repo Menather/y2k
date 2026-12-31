@@ -61,3 +61,28 @@
 .inspector-status { display: flex; gap: 3px; margin-top: 10px; }
 .inspector-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
 .inspector-status .inspector-money { font-weight: bold; }
+
+/* Téléphone : le fichier d'un côté, les améliorations de l'autre, et les trois boutons sous le pouce. */
+.phone .inspector { display: flex; flex-direction: column; padding: 8px; }
+.phone .inspector-columns { flex: 1; min-height: 0; }
+.phone .inspector-main { gap: 7px; }
+.phone .inspector-file { flex: none; gap: 10px; height: 46px; }
+.phone .inspector-file > .icon { width: 42px; height: 46px; }
+.phone .inspector-name { overflow: hidden; font-size: 17px; text-overflow: ellipsis; }
+.phone .inspector-file dl { display: flex; gap: 12px; font-size: 14px; white-space: nowrap; }
+.phone .inspector-file :is(dt, dd:nth-of-type(1)) { display: none; }
+.phone .inspector-analysis { flex: none; height: 116px; padding: 4px 10px; }
+.phone .inspector-found { gap: 10px; }
+.phone .inspector-found p { font-size: 14px; line-height: 1.25; }
+.phone .inspector-found .inspector-result { font-size: 17px; }
+.phone .inspector-actions { flex: none; gap: 6px; }
+.phone .inspector-actions .push { min-width: 0; min-height: 54px; padding: 3px; font-size: 17px; }
+.phone .inspector-next { flex: none; gap: 8px; height: 50px; }
+.phone .inspector-next .push { min-height: 46px; }
+.phone .inspector-feedback { font-size: 14px; line-height: 1.2; }
+.phone .inspector-status { margin-top: 8px; }
+.phone .inspector-status span { padding: 5px 6px; font-size: 14px; text-align: center; white-space: nowrap; }
+.phone .inspector-processed { display: none; }
+.phone .upgrades { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; box-shadow: none; overflow: auto; }
+.phone .upgrades .push { min-width: 110px; }
+.phone .upgrade-name { font-size: 17px; }

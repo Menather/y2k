@@ -2,18 +2,21 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
 import { doneSet, fileAt, filesLeft, findFolder, foldersOf, heldByGuide, openFile, openFolder, type Folder } from "../../game";
+import { opens, usePhone } from "../../phone";
 import { count, explorerText as t, fill, guideText, inspectorText, messagesText } from "../../text";
 import { FileIcon } from "../inspector/FileIcon";
+import { showTab } from "../Tabs";
 import { act, useGame, useGameClock } from "../session";
 import "./explorer.css";
 import { DoneIcon, DriveIcon, FolderIcon, UpIcon } from "./icons";
 
 const address = (path: string): string => (!path.includes("\\") ? `${path}\\` : path);
 
-/** L'arborescence des fichiers à traiter. Un double-clic ouvre un dossier ici, ou un fichier dans File Inspector. */
+/** L'arborescence des fichiers à traiter. Un double-clic, ou un appui sur téléphone, ouvre un dossier ici, ou un fichier dans File Inspector. */
 export function Explorer({ open }: ContentProps) {
   const game = useGame();
   useGameClock();
+  const phone = usePhone();
   const { folder: path, done } = game;
   const processedFiles = doneSet(done);
   const [notice, setNotice] = useState<string | null>(null);
@@ -38,8 +41,14 @@ export function Explorer({ open }: ContentProps) {
     }
     setNotice(null);
     act((current) => openFile(current, id));
+    showTab("inspector", "file");
     open("inspector");
   };
+
+  // Sur téléphone, un dossier se parcourt souvent jusqu'en bas : le suivant se montre depuis le début.
+  useLayoutEffect(() => {
+    if (phone) list.current!.parentElement!.scrollTop = 0;
+  }, [path]);
 
   // La ligne ouverte au clavier a disparu avec l'ancien dossier : le clavier passe à la première utile.
   useEffect(() => {
@@ -195,8 +204,7 @@ function Row({ icon, name, size, type, status, done, first, guide, run }: RowPro
       data-autofocus={first || undefined}
       data-guide={guide}
       onDoubleClick={run}
-      // Un « clic » sans souris vient du clavier ou d'un lecteur d'écran : il ouvre tout de suite.
-      onClick={(event) => event.detail === 0 && run()}
+      onClick={(event) => opens(event) && run()}
     >
       <span>{icon}<span className="explorer-name">{name}</span></span>
       <span>{size}</span>

@@ -67,3 +67,20 @@
 .preview-body::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5'%3E%3Cpath d='M4 0h1v1h1v1h1v1h1v1H1V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
 .preview-body::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5'%3E%3Cpath d='M1 1h7v1H7v1H6v1H5v1H4V4H3V3H2V2H1z'/%3E%3C/svg%3E"); }
 @supports not selector(::-webkit-scrollbar) { .preview-body { scrollbar-color: var(--face) #e8e8e8; } }
+
+/* Téléphone : l'aperçu prend la place qui reste, et défile dans les deux sens. */
+.phone .preview { flex: 1; height: auto; min-height: 90px; }
+.phone .preview-body:not(.preview-empty, .preview-picture) { overflow: auto; }
+.phone .preview-page { margin: 6px 10px 0; padding: 10px 14px; }
+.phone .preview-sheet :is(th, td) { padding: 0 5px; font-size: 13px; }
+.phone .preview-sheet th:first-child { width: 24px; }
+.phone .preview-picture svg { height: 100%; max-height: 164px; max-width: 100%; min-height: 0; }
+.phone .preview-picture:has(.preview-metadata) { grid-template-columns: 1fr 140px; padding-right: 6px; }
+.phone .preview-picture .preview-metadata { width: 140px; padding: 6px 8px; font-size: 13px; }
+/* Ce que le fichier dit de lui-même passe au-dessus du reste, sur deux colonnes : c'est là que se voit le problème. */
+.phone :is(.preview-program, .preview-data, .preview-archive, .preview-library) .preview-metadata { display: grid; grid-template: auto auto / auto auto; grid-auto-flow: column; width: auto; margin: 6px; padding: 5px 8px; font-size: 13px; }
+.phone :is(.preview-program, .preview-data, .preview-archive, .preview-library) .preview-metadata dd { margin: 0; justify-self: start; }
+.phone :is(.preview-program, .preview-data, .preview-archive, .preview-library) { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.phone :is(.preview-program, .preview-data, .preview-archive, .preview-library) .preview-metadata { order: -1; }
+.phone :is(.preview-program, .preview-data) pre { font-size: 11px; }
+.phone .preview-body::-webkit-scrollbar { height: 0; }

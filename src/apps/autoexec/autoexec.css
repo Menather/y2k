@@ -84,3 +84,39 @@
 .autoexec-status span { flex: 1; padding: 4px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); white-space: nowrap; }
 .autoexec-status span:first-child { flex: 2; }
 .autoexec-status .autoexec-money { font-weight: bold; }
+
+/* Téléphone : un onglet pour les scripts, un pour les améliorations, un pour le script choisi. */
+.phone .autoexec { gap: 7px; padding: 8px; }
+.phone .autoexec-panes { flex: 1; }
+.phone .autoexec-bar { flex-wrap: wrap; }
+.phone .autoexec-bar .push { flex: 1; min-width: 0; padding-inline: 4px; }
+.phone .autoexec-bar .autoexec-folder { order: -1; flex: 1 0 100%; margin: 0; padding-inline: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone .autoexec-bar .autoexec-crashed { flex: 1.9; margin: 0; }
+.phone .autoexec:not(.tab-run) :is(.autoexec-bar, .log, .autoexec-progress, .autoexec-hint), .phone .tab-scripts .autoexec-center, .phone .tab-run .autoexec-list { display: none; }
+.phone .tab-upgrades .autoexec-panes { flex-direction: column; }
+.phone .tab-upgrades .autoexec-center { flex: none; }
+.phone .offer { padding: 16px; }
+.phone .autoexec-list { flex: 1; min-height: 0; }
+.phone .autoexec-list button { min-height: 47px; padding: 4px 8px; border-bottom: 1px solid #e4e4e4; line-height: 1.2; }
+.phone .autoexec-list span { font-size: 16px; }
+.phone .autoexec-list small { font-size: 14px; }
+.phone .autoexec-hint { height: auto; min-height: 21px; white-space: normal; }
+.phone .repair-code { padding: 6px 8px; font-size: 14px; }
+.phone .repair-blocks > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 5px; }
+.phone .repair-blocks > div > b { grid-column: 1 / -1; width: auto; font-size: 14px; }
+.phone .repair-blocks .push { min-width: 0; padding-inline: 2px; font-size: 14px; }
+.phone .mosaic-legend { display: none; }
+.phone .folders-row { grid-template-columns: minmax(0, 1fr) 112px; height: 44px; border-bottom: 1px solid #e4e4e4; }
+.phone .folders-row > span { min-width: 0; padding: 0 6px; overflow: hidden; white-space: nowrap; }
+.phone .folders:not(.crashed) .folders-row > span:nth-child(3) { display: none; }
+.phone .folders-header { height: 28px; border: 0; font-size: 14px; }
+.phone .crashed .folders-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); font-size: 14px; }
+.phone .log { flex: none; height: 78px; padding: 4px 6px; font-size: 12px; }
+.phone .autoexec-status span { flex: 1 1 auto; padding: 5px 6px; font-size: 14px; text-align: center; }
+.phone .autoexec-status span:last-child { display: none; }
+/* Pendant une réparation, le script prend la place du journal et de la barre. Sur un écran très bas, le tout défile. */
+.phone .autoexec:has(.repair) :is(.log, .autoexec-progress) { display: none; }
+.phone .repair { overflow: auto; }
+.phone .repair-code { flex: 1 0 108px; line-height: 19px; }
+.phone .repair-blocks { flex: none; padding: 4px 8px 8px; }
+.phone .repair-code .hole { height: 19px; line-height: 19px; }

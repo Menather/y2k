@@ -16,3 +16,8 @@
 .guide-ring { position: absolute; border: 3px solid #ffe000; outline: 1px solid #000; box-shadow: inset 0 0 0 1px #000; animation: guide-ring 0.5s step-end 3; }
 @keyframes guide-ring { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .guide-ring { animation: none; } }
+
+.phone .guide-bubble { width: calc(100% - 20px); font-size: 16px; line-height: 1.3; }
+.phone .guide-bubble.lost { right: 10px; bottom: 62px; }
+.phone .guide-buttons { flex-wrap: wrap; }
+.phone .guide-buttons .push { flex: 1 0 auto; padding-inline: 6px; }

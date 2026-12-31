@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { currentFile, filePreview, type ByteRow, type GameState, type Line, type Metadata as Sizes, type NeededFile, type PackedFile, type Preview } from "../../game";
+import { onPhone } from "../../phone";
 import { fill, inspectorText } from "../../text";
 import { Picture } from "./Picture";
 import "./preview.css";
@@ -13,10 +14,20 @@ export function FilePreview({ game }: { game: GameState }) {
   const body = useRef<HTMLDivElement>(null);
   // Chaque fichier se montre depuis le début.
   useEffect(() => {
-    if (body.current) body.current.scrollTop = 0;
+    body.current?.scrollTo(0, 0);
   }, [file?.id]);
+  // Sur téléphone, l'aperçu est petit : l'analyse finie, il va jusqu'au problème.
+  const analyzed = game.phase === "deciding";
+  useEffect(() => {
+    const pane = body.current!;
+    const found = analyzed && onPhone() && pane.querySelector("mark, .bad");
+    if (!found) return;
+    const [frame, box] = [pane.getBoundingClientRect(), found.getBoundingClientRect()];
+    pane.scrollTop += box.top - frame.top - Math.max(0, (frame.height - box.height) / 2);
+    if (box.right > frame.right) pane.scrollLeft += Math.min(box.right - frame.right + 24, box.left - frame.left - 60);
+  }, [file?.id, analyzed]);
   return (
-    <section className={`preview raised${game.phase === "deciding" ? " preview-analyzed" : ""}`} aria-label={t.title}>
+    <section className={`preview raised${analyzed ? " preview-analyzed" : ""}`} aria-label={t.title}>
       <p className="preview-bar"><b>{t.title}</b> {preview && subtitle(preview)}</p>
       <div className={`preview-body sunken preview-${preview?.kind ?? "empty"}`} ref={body} tabIndex={preview ? 0 : -1}>
         {preview && <Content preview={preview} />}

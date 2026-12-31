@@ -81,6 +81,7 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie
-- [ ] Interface adaptée au téléphone
+- [x] Interface adaptée au téléphone tenu debout
+- [ ] Partie du directeur créatif sur un vrai téléphone : son, confort
 
 Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

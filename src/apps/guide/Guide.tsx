@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { answerGuide, balance, fileAt, guideStep, openFolder, skipGuide, type GameState, type GuideStep } from "../../game";
 import { count, fill, guideText as t, messagesText } from "../../text";
+import { onPhone, usePhone } from "../../phone";
 import { act, useGame } from "../session";
+import { showTab } from "../Tabs";
 import "./guide.css";
 import { Portrait } from "./Portrait";
 
@@ -52,10 +54,10 @@ function sceneOf(step: GuideStep): Scene {
   }
 }
 
-function speech(step: GuideStep): string {
+function speech(step: GuideStep, phone: boolean): string {
   switch (step.id) {
+    case "open": return phone ? t.openPhone : t.open[0];
     case "decide": return t.decide[step.problem];
-    case "open":
     case "wrong":
     case "hole":
     case "wrongBlock":
@@ -66,6 +68,12 @@ function speech(step: GuideStep): string {
     case "next": return t.next[Math.min(step.n, t.next.length) - 1];
     default: return t[step.id].text;
   }
+}
+
+/** Sur téléphone, l'onglet où se trouve la cible. */
+function showTabOf({ app, target }: Scene): void {
+  if (app === "inspector") showTab(app, target === "upgrades" ? "upgrades" : "file");
+  if (app === "autoexec") showTab(app, target === "shop" ? "scripts" : "run");
 }
 
 interface Box { left: number; top: number; width: number; height: number }
@@ -94,6 +102,8 @@ function place({ target, ring, room }: Scene, bubble: HTMLElement): Placement | 
     .find((candidate) => !bubble.contains(candidate));
   // Rien à cet endroit : la cible est hors de l'écran, mais sa fenêtre n'est pas cachée.
   if (above && !element.closest(".window")!.contains(above)) return null;
+
+  if (onPhone()) return placeOnPhone(box, ring, element.closest(".window")!.getBoundingClientRect(), bubble);
 
   const { offsetWidth: width, offsetHeight: height } = bubble;
   const inside = (value: number, size: number, screen: number) => Math.round(Math.max(GAP, Math.min(value, screen - size - GAP)));
@@ -132,6 +142,21 @@ function place({ target, ring, room }: Scene, bubble: HTMLElement): Placement | 
   };
 }
 
+/** Sur téléphone, la bulle prend la largeur : sous la cible s'il y a la place, sinon au-dessus, sinon en bas de la fenêtre. */
+function placeOnPhone(box: DOMRect, ring: boolean, frame: DOMRect, bubble: HTMLElement): Placement {
+  const { offsetWidth: width, offsetHeight: height } = bubble;
+  const x = (window.innerWidth - width) / 2;
+  const below = box.bottom + GAP + RING;
+  const above = box.top - height - GAP - RING;
+  const side = below + height <= window.innerHeight ? "top" : above >= 0 ? "bottom" : null;
+  return {
+    x,
+    y: Math.round(!ring || !side ? frame.bottom - height - GAP : side === "top" ? below : above),
+    ring: ring ? { left: box.left, top: box.top, width: box.width, height: box.height } : null,
+    tail: ring && side ? { side, at: Math.max(16, Math.min(box.left + box.width / 2 - x, width - 16)) } : null,
+  };
+}
+
 /** Le responsable, à côté du joueur, le temps du tutoriel. */
 export function Guide({ open }: { open: (id: string) => void }) {
   const game = useGame();
@@ -140,7 +165,13 @@ export function Guide({ open }: { open: (id: string) => void }) {
 }
 
 function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: (id: string) => void }) {
+  const phone = usePhone();
   const scene = sceneOf(step);
+  // L'arborescence n'est pas montrée sur téléphone : la liste des dossiers la remplace.
+  if (phone && scene.target === "tree") scene.target = "files";
+  useLayoutEffect(() => {
+    if (phone) showTabOf(scene);
+  }, [phone, scene.app, scene.target]);
   const bubble = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | "lost" | null>(null);
   const lost = placement === "lost";
@@ -178,6 +209,7 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
   };
   const show = () => {
     if (step.id === "welcome" || step.id === "open") act((current) => openFolder(current, fileAt(game.seed, 1).path));
+    if (phone) showTabOf(scene);
     open(scene.app);
     // Le bouton part tout de suite, pour ne pas reprendre le clavier à la fenêtre qui revient.
     setPlacement(null);
@@ -198,7 +230,7 @@ function Bubble({ game, step, open }: { game: GameState; step: GuideStep; open: 
         <Portrait />
         <div>
           <b>{VALUES.manager}</b>
-          <p role="status">{lost ? t.lost.text : fill(speech(step), VALUES)}</p>
+          <p role="status">{lost ? t.lost.text : fill(speech(step, phone), VALUES)}</p>
         </div>
         {lost ? (
           <div className="guide-buttons"><button type="button" className="push" onClick={show}>{t.lost.button}</button></div>

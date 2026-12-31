@@ -11,6 +11,7 @@ export const messagesText = text.messages;
 export const reportText = text.report;
 export const settingsText = text.settings;
 export const startOverText = text.startOver;
+export const tabsText = text.tabs;
 
 /** Un nombre à l'écran : 1,000,000. */
 export const count = (value: number): string => value.toLocaleString("en-US");
