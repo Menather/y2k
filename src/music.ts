@@ -34,6 +34,8 @@ let source: { node: AudioBufferSourceNode; fade: GainNode; startedAt: number } |
 let offset = 0; // position dans le morceau quand rien ne tourne, ou au départ de `source`
 let job = 0;
 let loadingTrack: number | null = null;
+let deskReady = false; // rien ne joue pendant l'écran de démarrage
+let stoppedByPlayer = player.status === "stopped";
 
 function readPlayer(): Player {
   const fresh: Player = { list: all, current: 0, status: "playing", loading: false, ...data.player };
@@ -44,7 +46,7 @@ function readPlayer(): Player {
     return {
       list,
       current: list.includes(saved.current!) ? saved.current! : list[0]!,
-      status: saved.status === "playing" ? "playing" : "stopped",
+      status: saved.status === "stopped" ? "stopped" : "playing",
       loading: false,
       volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 100 ? saved.volume : fresh.volume,
       shuffle: saved.shuffle === true,
@@ -58,7 +60,8 @@ function readPlayer(): Player {
 function change(next: Partial<Player>): void {
   player = { ...player, ...next };
   try {
-    localStorage.setItem(MUSIC_KEY, JSON.stringify({ ...player, loading: undefined }));
+    // Seul le bouton Stop vaut pour la prochaine fois : une pause ou un morceau fini ne rend pas le jeu muet pour toujours.
+    localStorage.setItem(MUSIC_KEY, JSON.stringify({ ...player, status: stoppedByPlayer ? "stopped" : "playing", loading: undefined }));
   } catch {
     // Stockage refusé : les réglages valent jusqu'à la fermeture de la page.
   }
@@ -122,10 +125,10 @@ function silence(): void {
 /** Fait tourner le morceau en cours depuis `offset`. Le calcule d'abord s'il le faut. */
 function spin(): void {
   silence();
-  if (!canPlay()) return; // reprendra au premier geste
+  if (tape?.track !== player.current) return load();
+  if (!deskReady || !canPlay()) return; // reprendra au premier geste
   try {
     const { context, analyser } = openOutput();
-    if (tape?.track !== player.current) return load(context);
     const node = new AudioBufferSourceNode(context, { buffer: tape.buffer, loop: player.repeat });
     const fade = new GainNode(context, { gain: 0 });
     const now = context.currentTime;
@@ -135,15 +138,16 @@ function spin(): void {
     node.start(0, offset);
     source = { node, fade, startedAt: now };
     node.onended = () => {
-      if (source?.node === node) stop();
+      if (source?.node === node) halt();
     };
   } catch {
     // Pas de son sur cet ordinateur : le jeu continue sans.
-    change({ status: "stopped", loading: false });
+    change({ status: "stopped" });
   }
 }
 
-function load(context: AudioContext): void {
+/** Calcule le morceau en cours. Ne demande aucun geste du joueur : seul le jouer en demande un. */
+function load(): void {
   const track = player.current;
   if (loadingTrack === track) return;
   loadingTrack = track;
@@ -159,11 +163,15 @@ function load(context: AudioContext): void {
     while (!step.done && performance.now() < until);
     if (!step.done) return void setTimeout(work);
     const { left, right } = step.value;
-    const buffer = context.createBuffer(2, left.length, data.sampleRate);
-    buffer.copyToChannel(left, 0);
-    buffer.copyToChannel(right, 1);
-    tape = { track, buffer };
     loadingTrack = null;
+    try {
+      const buffer = new AudioBuffer({ numberOfChannels: 2, length: left.length, sampleRate: data.sampleRate });
+      buffer.copyToChannel(left, 0);
+      buffer.copyToChannel(right, 1);
+      tape = { track, buffer };
+    } catch {
+      return change({ status: "stopped", loading: false }); // pas de son sur cet ordinateur
+    }
     change({ loading: false });
     if (player.status === "playing") spin();
   };
@@ -176,6 +184,7 @@ export function play(track = player.current): void {
     silence();
     offset = 0;
   }
+  stoppedByPlayer = false;
   change({ current: track, status: "playing" });
   spin();
 }
@@ -188,7 +197,13 @@ export function pause(): void {
   change({ status: "paused" });
 }
 
+/** Le bouton Stop : la musique ne démarrera pas non plus la prochaine fois. */
 export function stop(): void {
+  stoppedByPlayer = true;
+  halt();
+}
+
+function halt(): void {
   silence();
   offset = 0;
   change({ status: "stopped" });
@@ -239,7 +254,7 @@ export function remove(track: number): boolean {
   if (player.list.length === 1) return false;
   if (track === player.current) {
     // Le joueur n'a pas choisi le suivant : il attend, sans démarrer.
-    stop();
+    halt();
     skip(1);
   }
   change({ list: player.list.filter((other) => other !== track) });
@@ -250,8 +265,14 @@ export const sort = (by: "title" | "time"): void =>
   change({ list: [...player.list].sort((a, b) => (by === "title" ? tracks[a]!.title.localeCompare(tracks[b]!.title) : seconds[a]! - seconds[b]!)) });
 export const resetList = (): void => change({ list: all });
 
+/** Calcule la musique pendant l'écran de démarrage, pour qu'elle parte dès le premier geste. */
+export function prepareMusic(): void {
+  if (player.status === "playing") load();
+}
+
 /** La musique est de fond : elle démarre avec le bureau, dès que le navigateur l'accepte, sauf si le joueur l'avait arrêtée. */
 export function startWithComputer(): () => void {
+  deskReady = true;
   const begin = () => {
     if (!canPlay()) return;
     forget();

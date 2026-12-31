@@ -6,6 +6,7 @@ import { Story } from "./apps/Story";
 import { Boot } from "./desktop/Boot";
 import { Desktop } from "./desktop/Desktop";
 import { balance } from "./game";
+import { prepareMusic } from "./music";
 import "./style.css";
 
 function Computer() {
@@ -17,4 +18,5 @@ function Computer() {
 // Une nouvelle partie redémarre l'ordinateur : fenêtres fermées, écran de démarrage.
 const Game = () => <Computer key={useRun()} />;
 
+prepareMusic();
 createRoot(document.getElementById("root")!).render(<Game />);
