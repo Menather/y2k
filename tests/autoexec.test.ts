@@ -10,7 +10,7 @@ import { holesOf } from "../src/game/autoexec";
 import { doneOf, everythingDone, nothingDoneOn } from "../src/game/folders";
 import { startSearches } from "../src/game/interns";
 import { idsOf } from "./done";
-import { SAVE_KEY } from "../src/game/save";
+import { REFUSED_KEY, SAVE_KEY } from "../src/game/save";
 import { play, PLAYERS } from "./autoplayer";
 
 const stored = new Map<string, string>();
@@ -664,7 +664,7 @@ test("sur K:, trois stagiaires de plus s'embauchent un par un, déjà formés, e
   saveGame(taught);
   expect(loadGame()).toEqual(taught);
   stored.set(SAVE_KEY, JSON.stringify({ version: 7, state: { ...two, interns: { ...two.interns, second: { ...two.interns.second, upgrades: ["typing"] } } } }));
-  expect(loadGame()).toMatchObject({ disk: 0, processed: 0 });
+  expect(loadGame()).toEqual(two);
 
   // Toute l'équipe au travail : un service chacun.
   const team = (["third", "fourth"] as const).reduce(hire, two);
@@ -794,6 +794,47 @@ test("la recherche d'un autre dossier mène d'abord aux fichiers plantés", () =
   const searching: GameState = { ...start, folder: here.path, done: doneOf(2, here.files), processed: 1050 + here.size, byScripts: here.size, crashed: [crashed], searchLeftMs: 100 };
   expect(advance(searching, 100).fileId).toBe(crashed);
   expect(advance({ ...searching, crashed: [] }, 100).fileId).not.toBe(crashed);
+});
+
+test("un équilibrage plus rapide ou un achat disparu ne coûte que ce qui a changé, pas la partie", () => {
+  const { fileMs } = balance.autoexec;
+  const running = advance(runScript(fill(free, "txt", 0), "txt", LOGS), 100);
+  saveGame(running);
+  const before = fileMs.TXT;
+  try {
+    fileMs.TXT = before * 0.9;
+    // Une liste d'achats neuve : les durées se calculent une fois par liste.
+    const loaded = loadGame();
+    expect(loaded).toEqual({ ...running, runs: [{ ...running.runs[0], leftMs: scriptMs(loaded, running.runs[0].fileId) }] });
+    expect(loaded.runs[0].leftMs).toBeLessThan(running.runs[0].leftMs);
+  } finally {
+    fileMs.TXT = before;
+  }
+
+  // Toute une équipe au travail, sur K:. Brad perd une leçon, Tiffany le script qu'elle faisait tourner.
+  const repaired = Object.fromEntries(balance.autoexec.scripts.map(({ id }) => [id, { blocks: Array(holesOf(id)).fill(0), refused: Array(holesOf(id)).fill([]), saved: true, files: 1 }]));
+  const start: GameState = { ...skipGuide(startNextDisk({ ...rich, disk: 7, phase: "finished", processed: 153_550, money: 9_999_999, scripts: repaired })) };
+  const busy = advance((["first", "second", "third", "fourth"] as const).reduce(hire, start), 95_000);
+  const [second, fourth] = [busy.interns.second!, busy.interns.fourth!];
+  expect([second.order, fourth.order]).not.toContain(null);
+  const change = (state: unknown) => stored.set(SAVE_KEY, JSON.stringify({ version: 7, state }));
+  change({
+    ...busy,
+    upgrades: [...busy.upgrades, "gone"],
+    scripts: { ...busy.scripts, gone: repaired.txt },
+    runs: busy.runs.map((run) => (run.intern === "second" ? { ...run, script: "gone" } : run)),
+    log: [...busy.log, { kind: "nothing", script: "gone" }],
+    interns: { ...busy.interns, gone: second, fourth: { ...fourth, upgrades: ["gone"], order: { ...fourth.order, waiting: [...fourth.order!.waiting, "gone"] }, chat: [...fourth.chat, { kind: "trained", upgrade: "gone", n: 99 }] } },
+  });
+  const after = loadGame();
+  expect(after).toEqual({
+    ...busy,
+    runs: busy.runs.filter(({ intern }) => intern !== "second"),
+    // Sans son script, elle cherche un autre dossier au lieu de rester sans rien faire.
+    interns: { ...busy.interns, second: { ...second, order: null, searchLeftMs: balance.interns.list[1].searchMs } },
+  });
+  expect(stored.has(REFUSED_KEY)).toBe(false);
+  expect(advance(after, 60_000).processed).toBeGreaterThan(after.processed);
 });
 
 test("une partie sur un disque que cette version n'a pas reprend au bilan du dernier disque, sans rien perdre", () => {
