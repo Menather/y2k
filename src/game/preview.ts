@@ -65,7 +65,9 @@ export function filePreview(seed: number, file: GameFile): Preview {
   const damage = ["damaged", "formatting", "metadata", "header", "dependency"].includes(problem) ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
   // Un document ne raconte rien d'après le jour du disque. Une feuille de calcul, elle, a des échéances à venir.
   const lastDay = extension === "XLS" ? null : dayOf(diskOf(file.sourceId));
-  const write = writer(random, problem === "twoDigitYear", lastDay);
+  // Les archives d'une année sont de cette année.
+  const archived = Number(/\\(19\d\d)$/.exec(file.path)?.[1]) || null;
+  const write = writer(random, problem === "twoDigitYear", lastDay, archived);
 
   switch (extension) {
     case "TXT": {
@@ -160,7 +162,7 @@ interface SheetModel {
 const modelOf = <T>(models: Record<string, T>, subject: string): T => models[subject];
 
 /** Remplit les trous : {date}, {risk} (une date de 2000), {person}, {department}, {10-99}, ou une valeur donnée. */
-function writer(random: Random, twoDigitYears: boolean, lastDay: number | null) {
+function writer(random: Random, twoDigitYears: boolean, lastDay: number | null, archived: number | null) {
   const date = (years: [number, number]) => dateIn(random, years, twoDigitYears, lastDay);
   return (model: string, values: Record<string, string> = {}): Line =>
     model.split(/(\{[\w-]+\})/).filter(Boolean).map((part) => {
@@ -171,7 +173,7 @@ function writer(random: Random, twoDigitYears: boolean, lastDay: number | null) 
     });
 
   function fillHole(hole: string): string {
-    if (hole === "date") return date([1997, 1999]);
+    if (hole === "date") return date(archived ? [archived, archived] : [1997, 1999]);
     // « Clark, Linda » dans une feuille, « Linda Clark » dans une phrase.
     if (hole === "person") return pick(random, people).split(", ").reverse().join(" ");
     if (hole === "department") return pick(random, departments);

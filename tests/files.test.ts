@@ -136,6 +136,21 @@ test("aucun document n'est daté d'après le jour de son disque", () => {
   for (const file of filesOn(1999, 2)) check(1999, file, 9);
 });
 
+test("dans un dossier d'archives, toutes les dates sont de son année", () => {
+  const seen = new Set<string>();
+  const check = (seed: number, file: GameFile) => {
+    const year = /\\(19\d\d)$/.exec(file.path)?.[1];
+    if (!year || file.extension === "EXE") return;
+    for (const date of datesIn(seed, file)) {
+      expect(date[0], file.name).toBe(Number(year));
+      seen.add(file.path);
+    }
+  };
+  runs.slice(0, 200).forEach((files, index) => files.forEach((file) => check(index * 7919, file)));
+  for (const file of filesOn(1999, 2)) check(1999, file);
+  expect([...seen].sort()).toEqual(["C:\\ARCHIVE\\1997", "C:\\ARCHIVE\\1998", "E:\\ARCHIVES\\1994", "E:\\ARCHIVES\\1995", "E:\\ARCHIVES\\1996", "E:\\ARCHIVES\\1997"]);
+});
+
 test("chaque photo de data/text.json a son dessin", () => {
   // Sans lui, ouvrir la photo viderait l'écran : le dessin s'ajoute dans src/apps/inspector/Picture.tsx.
   const names = Object.keys({ ...text.game.files.JPG, ...text.game.extraPictures });
