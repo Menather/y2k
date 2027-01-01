@@ -110,10 +110,19 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Retour en arrière d'une version sans perdre la partie
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 14 : le disque M:
+
+- [x] Passage de L: à M:, 496 400 fichiers dans 330 dossiers, sur un disque sept fois plus lent
+- [x] Une dernière leçon pour chaque stagiaire, seize améliorations de scripts et six de la paie à la main, durée simulée de 83 minutes
+- [x] Fichiers plantés proposés dans File Inspector, un clic pour les traiter à la suite
+- [x] Explorateur qui reste fluide avec 330 dossiers, et démarrage sans numéroter le million de fichiers
+- [x] Bilan à « 50 files remaining »
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie
 - [x] Interface adaptée au téléphone tenu debout
 - [ ] Partie du directeur créatif sur un vrai téléphone : son, confort
 
-Ensuite : les disques suivants, de plus en plus gros, puis la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.
+Ensuite : la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

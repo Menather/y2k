@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
-import { fileAt, filesLeft, findFolder, foldersOf, heldByGuide, isDone, openFile, openFolder, type Folder } from "../../game";
+import { fileAt, filesLeft, findFolder, foldersOf, heldByGuide, isDone, openFile, openFolder, type Extension, type Folder } from "../../game";
 import { opens, usePhone } from "../../phone";
 import { count, explorerText as t, fill, guideText, inspectorText, messagesText } from "../../text";
 import { FileIcon } from "../inspector/FileIcon";
@@ -25,10 +25,10 @@ export function Explorer({ open }: ContentProps) {
   const folder = findFolder(path)!;
   const subfolders = folders.filter((candidate) => candidate.parent === path);
 
-  const show = (next: string) => {
+  const show = useCallback((next: string) => {
     setNotice(null);
     act((current) => openFolder(current, next));
-  };
+  }, []);
   const up = () => folder.parent !== null && show(folder.parent);
 
   const openRow = (id: number, name: string) => {
@@ -43,6 +43,11 @@ export function Explorer({ open }: ContentProps) {
     showTab("inspector", "file");
     open("inspector");
   };
+
+  // Toujours la même fonction pour les lignes, qui ne se redessinent alors que si elles changent.
+  const latestRun = useRef<(target: Target) => void>(() => {});
+  latestRun.current = ({ path: target, id, name }) => (id === undefined ? show(target) : openRow(id, name));
+  const run = useCallback((target: Target) => latestRun.current(target), []);
 
   // Sur téléphone, un dossier se parcourt souvent jusqu'en bas : le suivant se montre depuis le début.
   useLayoutEffect(() => {
@@ -74,6 +79,28 @@ export function Explorer({ open }: ContentProps) {
   const firstFolder = subfolders.find((candidate) => filesLeft(done, candidate.path) > 0)?.path;
   const firstFile = folder.files.find((id) => !isDone(done, id));
   const nothingLeft = firstFolder === undefined && firstFile === undefined;
+  // Les fichiers d'un dossier se relisent seulement si l'un d'eux vient d'être traité, ouvert ou planté.
+  const left = filesLeft(done, path);
+  const files = useMemo(() => folder.files.map((id) => {
+    const file = fileAt(game.seed, id);
+    const processed = isDone(done, id);
+    return (
+      <Row
+        key={id}
+        path={path}
+        id={id}
+        extension={file.extension}
+        name={file.name}
+        size={fill(inspectorText.sizeValue, { size: count(file.sizeKb) })}
+        type={inspectorText.types[file.extension]}
+        status={processed ? t.processed : id === game.fileId ? t.open : game.crashed.includes(id) ? t.crashed : ""}
+        done={processed}
+        first={firstFolder === undefined && id === firstFile}
+        guide={id === 1 ? "file" : undefined}
+        run={run}
+      />
+    );
+  }), [path, left, game.seed, game.fileId, game.crashed, firstFile]);
 
   return (
     <div
@@ -111,40 +138,23 @@ export function Explorer({ open }: ContentProps) {
               return (
                 <Row
                   key={sub.path}
-                  icon={<FolderIcon />}
+                  path={sub.path}
                   name={sub.name}
                   size=""
                   type={t.folderType}
                   status={left ? fill(t.left, { count: count(left) }) : t.folderDone}
                   done={left === 0}
                   first={sub.path === firstFolder}
-                  run={() => show(sub.path)}
+                  run={run}
                 />
               );
             })}
-            {folder.files.map((id) => {
-              const file = fileAt(game.seed, id);
-              const processed = isDone(done, id);
-              return (
-                <Row
-                  key={id}
-                  icon={<FileIcon extension={file.extension} size={20} />}
-                  name={file.name}
-                  size={fill(inspectorText.sizeValue, { size: count(file.sizeKb) })}
-                  type={inspectorText.types[file.extension]}
-                  status={processed ? t.processed : id === game.fileId ? t.open : game.crashed.includes(id) ? t.crashed : ""}
-                  done={processed}
-                  first={firstFolder === undefined && id === firstFile}
-                  guide={id === 1 ? "file" : undefined}
-                  run={() => openRow(id, file.name)}
-                />
-              );
-            })}
+            {files}
           </div>
         </div>
       </div>
       <div className="explorer-status">
-        <span role="status">{notice ?? fill(t.leftHere, { count: count(filesLeft(done, path)) })}</span>
+        <span role="status">{notice ?? fill(t.leftHere, { count: count(left) })}</span>
         <span>{fill(t.leftTotal, { drive, count: count(filesLeft(done, drive)) })}</span>
       </div>
     </div>
@@ -152,8 +162,13 @@ export function Explorer({ open }: ContentProps) {
 }
 
 const parentOf = (folder: Folder): Folder | undefined => (folder.parent === null ? undefined : findFolder(folder.parent));
-const isLastChild = (folder: Folder, folders: readonly Folder[]): boolean =>
-  folders.filter(({ parent }) => parent === folder.parent).at(-1) === folder;
+const isLastChild = (folder: Folder, folders: readonly Folder[]): boolean => {
+  let last = lastChildren.get(folders);
+  if (!last) lastChildren.set(folders, (last = new Set(new Map(folders.map((child) => [child.parent, child])).values())));
+  return last.has(folder);
+};
+/** Le dernier enfant de chaque dossier d'un disque, cherché une seule fois. */
+const lastChildren = new WeakMap<readonly Folder[], Set<Folder>>();
 
 /** Les pointillés devant un dossier, de la racine vers lui : un trait passe s'il reste un voisin plus bas. */
 function branches(folder: Folder, folders: readonly Folder[]): string[] {
@@ -166,7 +181,8 @@ function branches(folder: Folder, folders: readonly Folder[]): string[] {
   return shapes;
 }
 
-function TreeRow({ folder, folders, left, current, show }: { folder: Folder; folders: readonly Folder[]; left: number; current: boolean; show: (path: string) => void }) {
+// Le dernier disque a près de 400 dossiers : seules les lignes qui changent se redessinent.
+const TreeRow = memo(function TreeRow({ folder, folders, left, current, show }: { folder: Folder; folders: readonly Folder[]; left: number; current: boolean; show: (path: string) => void }) {
   return (
     <button
       type="button"
@@ -180,11 +196,18 @@ function TreeRow({ folder, folders, left, current, show }: { folder: Folder; fol
       {left ? <b>({left})</b> : <><DoneIcon /><span className="spoken">{t.folderDone}</span></>}
     </button>
   );
+});
+
+/** Ce que montre une ligne : un fichier, avec son numéro, ou un dossier. */
+interface Target {
+  path: string;
+  name: string;
+  id?: number;
 }
 
-interface RowProps {
-  icon: ReactNode;
-  name: string;
+interface RowProps extends Target {
+  /** Le type d'un fichier. Sans lui : un dossier. */
+  extension?: Extension;
   size: string;
   type: string;
   status: string;
@@ -192,23 +215,25 @@ interface RowProps {
   first: boolean;
   /** Nom que cherche le tutoriel pour entourer cette ligne. */
   guide?: string;
-  run: () => void;
+  run: (target: Target) => void;
 }
 
-function Row({ icon, name, size, type, status, done, first, guide, run }: RowProps) {
+// Un dossier a jusqu'à 1 600 fichiers, et l'équipe en traite sans arrêt.
+const Row = memo(function Row({ path, id, name, extension, size, type, status, done, first, guide, run }: RowProps) {
+  const open = () => run({ path, id, name });
   return (
     <button
       type="button"
       className={`explorer-row${done ? " done" : ""}`}
       data-autofocus={first || undefined}
       data-guide={guide}
-      onDoubleClick={run}
-      onClick={(event) => opens(event) && run()}
+      onDoubleClick={open}
+      onClick={(event) => opens(event) && open()}
     >
-      <span>{icon}<span className="explorer-name">{name}</span></span>
+      <span>{extension ? <FileIcon extension={extension} size={20} /> : <FolderIcon />}<span className="explorer-name">{name}</span></span>
       <span>{size}</span>
       <span>{type}</span>
       <span>{done && <DoneIcon />}{status}</span>
     </button>
   );
-}
+});

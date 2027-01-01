@@ -40,6 +40,7 @@
 .upgrade-effect { min-height: 2.7em; }
 .upgrades li .icon { grid-row: 1 / 4; margin-top: 6px; }
 .upgrades li div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.upgrades .single .push { min-width: 86px; }
 .upgrades { display: flex; flex-direction: column; }
 /* Après le tutoriel, une seule à la fois : grise, puis en gras avec le prix en vert dès qu'elle est achetable. */
 .upgrades .single:not(.available) :is(.upgrade-name, .upgrade-effect, b) { color: #606060; font-weight: normal; }

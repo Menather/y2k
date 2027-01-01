@@ -189,6 +189,17 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await page.waitForTimeout(600);
     await shot("big-mosaic");
     await press("Minimize");
+    // Le disque M: : la carte des fichiers plantés, dans l'onglet des améliorations, ouvre le premier.
+    const crashes = filesUnder("M:\\MOLES\\MAPS").slice(10, 12);
+    await change((state) => ({ disk: 10, folder: "M:\\ODD_SOCKS\\LEFT", processed: 503550, readMail: "eve", money: 0, done: [], runs: [], crashed: crashes, interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 0 }])) }));
+    while (await page.locator(".window.active").count()) await press("Minimize");
+    await page.locator("#icon-inspector").tap();
+    await tab("Upgrades");
+    await shot("crashed-card");
+    await page.getByRole("button", { name: "Process Crashed files" }).tap();
+    await page.locator(".inspector-file", { hasText: "M:\\MOLES\\MAPS" }).waitFor();
+    await shot("crashed-file");
+    await press("Minimize");
     // Chaque programme tient en largeur, avec sa fermeture à portée.
     for (const id of ["inspector", "explorer", "chat", "autoexec", "messages", "amp", "settings", "about"]) {
       await page.locator(`#icon-${id}`).tap();
@@ -930,7 +941,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await shot(`crew-offer-${id}`);
     await page.keyboard.press("h");
     await page.locator(".chat-contacts button", { hasText: name }).locator("small", { hasText: "Looking" }).waitFor();
-    for (const lesson of upgrades) {
+    for (const lesson of upgrades.filter(({ disk = 0 }) => disk < 10)) {
       await page.locator(".chat-lesson", { hasText: text.chat.upgrades[lesson.id].name }).waitFor();
       const box = await page.locator(".chat-training").evaluate((panel) => panel.scrollHeight - panel.clientHeight);
       if (box > 0) errors.push(`la leçon ${lesson.id} dépasse de ${box} px en ${width} x ${height}`);
@@ -989,7 +1000,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await shot(`lineup-offer-${id}`);
     await page.keyboard.press("h");
     await page.locator(".chat-contacts button", { hasText: name }).locator("small", { hasText: "Looking" }).waitFor();
-    for (const lesson of upgrades) {
+    for (const lesson of upgrades.filter(({ disk = 0 }) => disk < 10)) {
       await page.locator(".chat-lesson", { hasText: text.chat.upgrades[lesson.id].name }).waitFor();
       const box = await page.locator(".chat-training").evaluate((panel) => panel.scrollHeight - panel.clientHeight);
       if (box > 0) errors.push(`la leçon ${lesson.id} dépasse de ${box} px en ${width} x ${height}`);
@@ -1024,6 +1035,67 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("lineup-report");
   if (!(await page.locator(".report").innerText()).includes("496,450")) errors.push("le bilan du disque L: ne dit pas 496,450 fichiers restants");
+  // Le vendredi : le disque M:, que l'équipe finit, et les fichiers plantés proposés dans File Inspector.
+  await press("Come back on Friday");
+  await start();
+  await guided("moving", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-armchair");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque M:");
+  if ((await save()).state.disk !== 10) errors.push("le disque M: ne suit pas le disque L:");
+  await page.locator("#icon-messages").dblclick();
+  await page.locator(".mail").waitFor();
+  await shot("eve-mail");
+  const crashes = filesUnder("M:\\MOLES\\MAPS").slice(10, 13);
+  await change((state) => ({ money: 30000000, readMail: "eve", crashed: crashes, runs: [], interns: Object.fromEntries(balance.interns.list.map(({ id, upgrades }) => [id, { ...state.interns[id], upgrades: upgrades.filter(({ disk = 0 }) => disk < 10).map((lesson) => lesson.id), order: null, searchLeftMs: 2000 }])), upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 10).map(({ id }) => id)] }));
+  await page.locator("#icon-chat").dblclick();
+  for (const { id, upgrades } of balance.interns.list) {
+    const lesson = upgrades.at(-1);
+    await page.locator(".chat-contacts button", { hasText: text.chat.names[id] }).click();
+    await page.locator(".chat-lesson", { hasText: text.chat.upgrades[lesson.id].name }).waitFor();
+    const box = await page.locator(".chat-training").evaluate((panel) => panel.scrollHeight - panel.clientHeight);
+    if (box > 0) errors.push(`la leçon ${lesson.id} dépasse de ${box} px en ${width} x ${height}`);
+    await shot(`eve-lesson-${id}`);
+    await page.keyboard.press("b");
+    await page.locator(".chat-lesson").waitFor({ state: "detached" });
+  }
+  await page.locator(".chat-contacts small", { hasText: "Busy" }).nth(6).waitFor({ timeout: 20000 });
+  await shot("eve-at-work");
+  await page.locator("#icon-inspector").dblclick();
+  for (const { id } of balance.manualUpgrades.filter(({ disk }) => disk === 10)) {
+    const { name } = text.inspector.upgrades.items[id];
+    await page.locator(".upgrades li.single", { hasText: name }).waitFor();
+    await shot(`eve-hand-${id}`);
+    await page.getByRole("button", { name: new RegExp(`^Buy ${name}`) }).click();
+  }
+  // Sans rien à acheter dans AutoExec 2000, la carte mène aux fichiers plantés, qui s'enchaînent d'un dossier à l'autre.
+  await change((state) => ({ money: 0, runs: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 2000 }])), upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].map(({ id }) => id)] }));
+  if (!(await page.locator(".window.active .upgrades").count())) await page.locator("#icon-inspector").dblclick();
+  await page.locator(".upgrades li", { hasText: "Scripts crashed on" }).waitFor();
+  await checkFits("File Inspector, fichiers plantés");
+  await shot("eve-crashed");
+  await page.getByRole("button", { name: "Process Crashed files" }).click();
+  await page.locator(".inspector-file", { hasText: "M:\\MOLES\\MAPS" }).waitFor();
+  await page.locator(".inspector-found").waitFor();
+  const opened = (await save()).state.fileId;
+  if (!crashes.includes(opened)) errors.push(`la carte ouvre ${opened} au lieu d'un fichier planté`);
+  await page.locator(".inspector-actions .suggested").click();
+  await page.waitForTimeout(200);
+  if (!crashes.includes((await save()).state.fileId)) errors.push("le fichier planté suivant ne s'ouvre pas");
+  // Le dernier fichier du disque M:, et du jeu pour l'instant.
+  await change((state) => {
+    const done = Array.from({ length: 496399 }, (_, index) => index + 503551);
+    return { folder: "M:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 999949, byScripts: 495300, fees: 760000, earned: 10400000, right: 1088, runs: [], crashed: [], log: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 0 }])), lastDecision: { fileId: 503551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("eve-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("eve-report");
+  if (!/^50 files remaining/m.test(await page.locator(".report").innerText())) errors.push("le bilan du disque M: ne dit pas 50 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

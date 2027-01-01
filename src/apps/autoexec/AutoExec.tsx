@@ -128,7 +128,7 @@ export function AutoExec({ open }: ContentProps) {
         <Button guide="run" label={start.label} disabled={!start.enabled} onClick={start.run} />
         <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
         <Button guide="folder" className={`autoexec-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: run?.folder ?? folder })} disabled={!pick.enabled} onClick={pick.run} />
-        <Button className={`autoexec-crashed${view === "crashed" ? " pressed" : ""}`} label={fill(crashes.label, { count: count(crashed.length) })} disabled={!crashes.enabled} onClick={crashes.run} />
+        <Button className={`autoexec-crashed${crashes.enabled ? " waiting" : ""}${view === "crashed" ? " pressed" : ""}`} label={fill(crashes.label, { count: count(crashed.length) })} disabled={!crashes.enabled} onClick={crashes.run} />
       </div>
       <div className="autoexec-panes">
         <nav

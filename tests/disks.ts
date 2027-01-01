@@ -17,6 +17,7 @@ const DISKS = [
   { name: "J:", processed: 75_000, remaining: 846_450, extras: 9 },
   { name: "K:", processed: 125_000, remaining: 721_450, extras: 9 },
   { name: "L:", processed: 225_000, remaining: 496_450, extras: 9 },
+  { name: "M:", processed: 496_400, remaining: 50, extras: 9 },
 ];
 const shop: { id: keyof DiskPlay["bought"]; cost: number; disk?: number }[] = [...balance.interns.list, ...balance.interns.list.flatMap(({ disk, upgrades }) => upgrades.map((upgrade) => ({ disk, ...upgrade }))), ...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
@@ -55,10 +56,10 @@ export function playEveryDisk(player: Player, half: keyof typeof HALVES): void {
   }
 }
 
-/** Les disques se finissent aussi sans aucune amélioration. */
+/** Les disques se finissent aussi sans aucune amélioration. Le dernier y demanderait des mois de jeu, et six minutes de calcul : il a les mêmes règles que L:. */
 export function playWithoutUpgrades(): void {
   let { end } = play(3, PLAYERS[1]);
-  for (const { name, processed } of DISKS) {
+  for (const { name, processed } of DISKS.slice(0, -1)) {
     const game = playDisk(end, PLAYERS[1], { withUpgrades: false });
     console.log(`Disque ${name} sans amélioration : ${minutes(game.playedMs)} min`);
     expect(game.processed).toBe(processed);

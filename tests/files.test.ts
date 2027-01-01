@@ -407,6 +407,36 @@ test("le disque L: a 225 000 fichiers de tous les types dans 150 dossiers, chaqu
   expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
 }, 30_000);
 
+test("le disque M: a 496 400 fichiers de tous les types dans 330 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[9].folders.length).toBe(text.game.disks[9].length);
+  expect(foldersOf(10).filter((folder) => folder.files.length > 0)).toHaveLength(330);
+  // La mosaïque et les stagiaires prennent un service entier : pas plus de 8 000 fichiers environ.
+  expect(Math.max(...foldersOf(10).filter(({ depth }) => depth === 1).map(({ path }) => filesLeft(none, path)))).toBeLessThan(8000);
+  expect(filesLeft(none, "M:")).toBe(496_400);
+  const first = firstFileOf(10);
+  expect(first + 496_400 - 1).toBe(balance.campaignFiles - 50);
+  const names = new Set<string>();
+  const counts = new Map<string, number>();
+  // Un par un, sans garder un demi-million de fichiers.
+  for (let id = first; id < first + 496_400; id++) {
+    const file = fileAt(1999, id);
+    names.add(file.name);
+    for (const key of [file.extension, `${file.extension} ${file.problem}`]) counts.set(key, (counts.get(key) ?? 0) + 1);
+    const source = file.copyOf ? fileAt(1999, file.sourceId) : undefined;
+    const good = file.path === folderOf(id) && (!file.copyOf || (source?.name === file.copyOf && source.correctAction === "validate" && source.path === file.path));
+    if (!good) throw new Error(`${file.path}\\${file.name}`);
+  }
+  expect(names.size).toBe(496_400);
+  for (const type of Object.keys(balance.families)) {
+    expect(counts.get(type)! / 496_400, type).toBeGreaterThan(0.04);
+    expect(counts.get(type)! / 496_400, type).toBeLessThan(0.5);
+  }
+  // Ce que le joueur seul sait faire, en plus des plantages : quelques DAT, et aucun DOC à deux chiffres.
+  expect(counts.get("DAT unknown")).toBeGreaterThan(5);
+  expect(counts.get("DAT unknown")).toBeLessThan(60);
+  expect(counts.has("DOC twoDigitYear")).toBe(false);
+}, 60_000);
+
 test("le type et le problème d'un fichier se lisent sans le garder, et disent la même chose que lui", () => {
   for (const seed of [3, 4, 3]) {
     for (const disk of [0, 4, 9]) {

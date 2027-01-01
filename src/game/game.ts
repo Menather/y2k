@@ -15,15 +15,15 @@ import { advanceSearches, internSearchMs, isBusy, rescaleRuns, startSearches, ty
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded", "recruits", "stupefied", "volunteers", "thunderstruck"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded", "recruits", "stupefied", "volunteers", "thunderstruck", "eve", "tearful"] as const;
 export type MailId = (typeof MAILS)[number];
 /** Pour chaque disque après le tutoriel : le message de son arrivée, puis celui de sa fin. */
-const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"], ["recruits", "stupefied"], ["volunteers", "thunderstruck"]];
+const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"], ["recruits", "stupefied"], ["volunteers", "thunderstruck"], ["eve", "tearful"]];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers ; sur le huitième, K: et les nouveaux stagiaires ; sur le neuvième, L: et les derniers. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers ; sur le huitième, K: et les nouveaux stagiaires ; sur le neuvième, L: et les derniers ; sur le dixième, M: et le fauteuil d'où les regarder. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
@@ -36,9 +36,10 @@ export const GUIDES = {
   holidays: ["gift", "lesson"],
   recruits: ["ferry", "crew"],
   volunteers: ["hike", "lineup"],
+  eve: ["moving", "armchair"],
 } as const;
 /** Ce que le responsable peut dire sur un disque. */
-export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays, GUIDES.recruits, GUIDES.volunteers][disk] ?? [];
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays, GUIDES.recruits, GUIDES.volunteers, GUIDES.eve][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
@@ -168,13 +169,18 @@ export function nextFile(state: GameState): number | null {
   return left.find((id) => id > (last ?? 0)) ?? left[0] ?? null;
 }
 
-/** Le prochain fichier à traiter dans un autre dossier : les dossiers se suivent comme dans l'explorateur, en boucle. */
+/** Le prochain fichier à traiter ailleurs : d'abord ceux qu'un script a plantés, puis les dossiers, qui se suivent comme dans l'explorateur, en boucle. */
 function fileElsewhere(state: GameState): number | null {
+  const [crashed] = crashedLeft(state);
+  if (crashed !== undefined) return crashed;
   const last = state.lastDecision?.fileId;
   const folders = foldersOf(state.disk);
   const here = folders.findIndex(({ path }) => path === (last === undefined ? state.folder : folderOf(last)));
-  const files = [...folders.slice(here + 1), ...folders.slice(0, here + 1)].flatMap((folder) => folder.files);
-  return files.find((id) => !isDone(state.done, id)) ?? null;
+  for (const { files } of [...folders.slice(here + 1), ...folders.slice(0, here + 1)]) {
+    const left = files.find((id) => !isDone(state.done, id));
+    if (left !== undefined) return left;
+  }
+  return null;
 }
 
 /** Le dossier est fini : la recherche commence, si le joueur l'a achetée. */
