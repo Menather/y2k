@@ -42,6 +42,11 @@
       "message": "{app} is not installed on this workstation.",
       "detail": "Please contact the IT department. The IT department is not installed either."
     },
+    "notSaved": {
+      "title": "Not saved",
+      "message": "Your work cannot be saved.",
+      "detail": "This browser does not let the game keep files. You can keep working, but everything will be lost when you close this page."
+    },
     "shutDown": {
       "message": "It is not safe to turn off your computer.",
       "detail": "There is still work to do. There will be work to do for quite some time.",

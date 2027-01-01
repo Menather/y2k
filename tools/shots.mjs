@@ -218,6 +218,29 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await shot("blocked");
   });
 }));
+// Un navigateur qui refuse de garder la partie : le joueur est prévenu, une seule fois, et peut continuer.
+const refusing = (async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(8000);
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("refusé", "QuotaExceededError"); }; });
+  await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
+  await page.locator(".boot").click();
+  await page.getByRole("button", { name: "Login", exact: true }).click();
+  await page.getByRole("button", { name: "Skip training" }).click();
+  const warning = page.locator(".window.active", { hasText: text.desktop.notSaved.message });
+  await warning.waitFor();
+  await page.screenshot({ path: "build/shots/1280x720-not-saved.png" });
+  await page.keyboard.press("Enter");
+  await warning.waitFor({ state: "detached" });
+  await page.locator(".explorer-list [data-autofocus]").dblclick();
+  await page.locator(".inspector-found").waitFor();
+  await page.keyboard.press("v");
+  await page.getByText("Files processed: 1").waitFor();
+  if (await warning.count()) errors.push("l'avertissement de sauvegarde revient une deuxième fois");
+  await page.close();
+})().catch((error) => errors.push(`sauvegarde refusée : ${error.message}`));
 // Une page par taille, chacune avec son propre stockage, toutes en même temps.
 await Promise.all(SIZES.map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
@@ -1140,6 +1163,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.close();
 }));
 await phones;
+await refusing;
 await browser.close();
 await server.close();
 if (errors.length) {

@@ -28,12 +28,18 @@ function replace(next: GameState): void {
 const SAVE_EVERY_MS = 1000;
 let savedAt = -SAVE_EVERY_MS;
 let unsaved = false;
+/** Le navigateur a refusé une sauvegarde. Le joueur n'est prévenu qu'une fois par ouverture de la page. */
+let refusal: "none" | "new" | "told" = "none";
+
+function save(): void {
+  if (!saveGame(state) && refusal === "none") refusal = "new";
+}
 
 function keep(canWait: boolean): void {
   unsaved = canWait && performance.now() - savedAt < SAVE_EVERY_MS;
   // Un autre onglet a écrit entre-temps : sa partie est la plus récente, celle-ci ne l'écrase pas.
   if (unsaved || catchUp()) return;
-  saveGame(state);
+  save();
   savedAt = performance.now();
 }
 
@@ -133,6 +139,14 @@ export function useGameClock(on = true): void {
   }, [on]);
 }
 
+/** Vrai tant que le joueur ne sait pas que sa partie n'est pas gardée. */
+export const useRefusal = (): boolean => useSyncExternalStore(subscribe, () => refusal === "new");
+
+export function tellRefusal(): void {
+  refusal = "told";
+  listeners.forEach((listener) => listener());
+}
+
 /** Applique une règle de src/game/ à la partie en cours, et sauvegarde. */
 export function act(rule: (current: GameState) => GameState): void {
   const { seed, fileId } = state;
@@ -150,7 +164,7 @@ export const useDisk = (): GameState["disk"] => useSyncExternalStore(subscribe, 
 export function comeBack(): void {
   catchUp();
   state = startNextDisk(state);
-  saveGame(state);
+  save();
   run++;
   listeners.forEach((listener) => listener());
 }
@@ -158,7 +172,7 @@ export function comeBack(): void {
 export function startOver(): void {
   state = resetGame();
   // Gardée tout de suite : un autre onglet la reprend, au lieu de continuer l'ancienne.
-  saveGame(state);
+  save();
   run++;
   listeners.forEach((listener) => listener());
 }
