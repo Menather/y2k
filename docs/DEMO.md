@@ -14,7 +14,7 @@ Durée visée : 5 à 10 minutes. Navigateur sur ordinateur, à partir de 1280 ×
 
 Les 50 fichiers sont rangés dans une arborescence, sur le disque C:, de 3 à 6 fichiers par dossier. MillenniOS Explorer la montre.
 
-1. Le joueur commence dans le dossier le plus profond, avec les trois fichiers d'apprentissage. Il peut aller où il veut.
+1. Le joueur commence dans le dossier le plus profond, avec les quatre fichiers d'apprentissage. Il peut aller où il veut.
 2. Un double-clic ouvre un fichier dans File Inspector. Le suivant du même dossier s'ouvre ensuite depuis File Inspector.
 3. Un dossier fini est coché, et l'explorateur remonte jusqu'au premier dossier où il reste du travail.
 4. Chaque dossier affiche le nombre de fichiers à traiter, sous-dossiers compris. Le disque est fini quand tout est coché.
