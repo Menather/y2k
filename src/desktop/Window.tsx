@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type PointerEvent } from "react";
 import { usePhone } from "../phone";
 import { desktopText as t, fill } from "../text";
 import { Icon } from "./icons";
@@ -24,11 +24,18 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, STEP],
 };
 
+/** Hauteur de la fenêtre avec tout son contenu, même quand elle défile. 0 si elle est réduite. */
+export function fullHeight(frame: HTMLElement): number {
+  const body = frame.querySelector(".window-body")!;
+  return frame.offsetHeight + (frame.classList.contains("tall") ? body.scrollHeight - body.clientHeight : 0);
+}
+
 export function Window({ app, state, area, active, dispatch, open }: Props) {
   const { id, x, y } = state;
   // Sur téléphone, un programme prend tout l'écran et une boîte de message reste au centre : rien ne se déplace.
   const phone = usePhone();
   const maximized = state.maximized || (phone && !app.dialog);
+  const tall = !maximized && state.height > area.height;
   const title = app.title ?? app.name;
   const frame = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -38,6 +45,14 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
   const [keyMove, setKeyMove] = useState<{ x: number; y: number } | null>(null);
   const close = () => dispatch({ type: "close", id });
   const toggle = () => dispatch({ type: "toggleMaximize", id });
+
+  // Le contenu peut grandir sans que le bureau le sache : la fenêtre se mesure à chaque changement.
+  useEffect(() => {
+    if (maximized) return;
+    const observer = new ResizeObserver(() => dispatch({ type: "measure", id, height: fullHeight(frame.current!) }));
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, [id, maximized, dispatch]);
 
   // Le menu reste à l'écran même quand la fenêtre en sort à moitié.
   const popup = {
@@ -78,7 +93,7 @@ export function Window({ app, state, area, active, dispatch, open }: Props) {
       aria-label={title}
       tabIndex={-1}
       hidden={state.minimized}
-      className={`window raised${active ? " active" : ""}${maximized ? " maximized" : ""}${keyMove ? " moving" : ""}`}
+      className={`window raised${active ? " active" : ""}${maximized ? " maximized" : ""}${tall ? " tall" : ""}${keyMove ? " moving" : ""}`}
       style={maximized ? { zIndex: state.z } : { left: x, top: y, width: state.width, zIndex: state.z }}
       onFocus={() => dispatch({ type: "focus", id })}
       onPointerDown={() => {

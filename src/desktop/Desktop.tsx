@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 import { moveFocus } from "./Menu";
 import { Taskbar } from "./Taskbar";
 import type { DesktopApp } from "./types";
-import { Window } from "./Window";
+import { fullHeight, Window } from "./Window";
 import { initialState, reduce } from "./windows";
 
 const TASKBAR = 38; // même hauteur que --taskbar dans desktop.css
@@ -32,7 +32,7 @@ export function Desktop({ apps, Background }: Props) {
   // Une nouvelle fenêtre trouve sa place avant d'apparaître : il faut d'abord connaître les hauteurs.
   useLayoutEffect(() => {
     if (state.windows.every((w) => w.placed)) return;
-    const heights = state.windows.map(({ id }) => [id, document.getElementById(`window-${id}`)?.offsetHeight ?? 0]);
+    const heights = state.windows.map(({ id }) => [id, fullHeight(document.getElementById(`window-${id}`)!)]);
     dispatch({ type: "place", heights: Object.fromEntries(heights) });
   }, [state.windows]);
 
