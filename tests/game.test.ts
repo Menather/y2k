@@ -85,6 +85,35 @@ test("la démo s'arrête au 50e fichier, même avec la souris", () => {
   }
 });
 
+test("sur chaque graine, les 50 fichiers sont là, valides, avec une seule bonne action, et la démo se finit", () => {
+  const actions: FileAction[] = ["validate", "correct", "delete"];
+  const tree = foldersOf(0);
+  for (let seed = 0; seed < 40; seed++) {
+    // La moitié des parties passe le tutoriel : ses fichiers se traitent alors comme les autres.
+    let state = seed % 2 ? skipGuide(newGame(seed * 7919)) : newGame(seed * 7919);
+    const seen = new Set<number>();
+    while (state.phase !== "finished") {
+      state = ready(state);
+      const file = currentFile(state)!;
+      const family = balance.families[file.extension];
+      expect(seen.has(file.id)).toBe(false);
+      seen.add(file.id);
+      expect(tree.find(({ path }) => path === file.path)?.files).toContain(file.id);
+      expect(file.name).toMatch(/^[^\\/:*?"<>|]+\.[a-z]{3}$/);
+      expect(file.sizeKb).toBeGreaterThanOrEqual(family.sizeKb[0]);
+      expect(file.sizeKb).toBeLessThanOrEqual(family.sizeKb[1]);
+      const tries = actions.map((action) => decide(state, action));
+      // Une seule est juste, et aucune ne bloque : même une erreur fait avancer.
+      expect(tries.filter((next) => next.lastDecision!.right)).toHaveLength(1);
+      for (const next of tries) expect(next.processed).toBe(state.processed + 1);
+      // Une partie sur quatre se trompe à chaque fichier : elle doit finir aussi.
+      state = tries.find((next) => next.lastDecision!.right === (seed % 4 !== 3))!;
+    }
+    expect([...seen].sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, index) => index + 1));
+    expect(summary(state)).toMatchObject({ processed: 50, right: seed % 4 !== 3 ? 50 : 0, remaining: 999_950 });
+  }
+});
+
 test("les messages arrivent au début, au 40e fichier et au dernier, et se lisent une fois", () => {
   let state = newGame(1999);
   const arrivals: [number, string][] = [];
