@@ -39,7 +39,8 @@ function sceneOf(step: GuideStep): Scene {
     case "intern":
     case "lesson":
     case "crew":
-    case "lineup": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "lineup":
+    case "armchair": return { app: "explorer", target: "files", ring: false, room: "below" };
     case "delivery":
     case "shipment":
     case "handover":
@@ -48,6 +49,7 @@ function sceneOf(step: GuideStep): Scene {
     case "gift":
     case "ferry":
     case "hike":
+    case "moving":
     case "drive": return { app: "explorer", target: "tree", ring: true, room: "below" };
     case "hole":
     case "wrongBlock": return { ...autoexec, target: "blocks" };

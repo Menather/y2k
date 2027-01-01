@@ -13,7 +13,8 @@ export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "bis
   | "carpet" | "arms" | "perfume" | "bodyguard" | "paparazzi" | "statue"
   | "crown" | "biography" | "postage" | "fountain" | "orchestra" | "museum"
   | "autograph" | "waxFigure" | "anthem" | "parade" | "bridge" | "planet"
-  | "holiday" | "constellation" | "timeZone" | "themePark" | "element" | "weekday";
+  | "holiday" | "constellation" | "timeZone" | "themePark" | "element" | "weekday"
+  | "season" | "newLetter" | "newColor" | "ocean" | "law" | "millennium";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
@@ -31,7 +32,9 @@ export type AutoUpgradeId =
   | "initials" | "zipLine" | "blink" | "pie" | "espresso" | "spoilers" | "slide" | "suitcase" | "hats"
   | "handshake" | "bookmarks" | "wheelbarrow" | "rod" | "dominoes" | "drum" | "cpu9"
   | "silentLetters" | "dumbwaiter" | "squint" | "toes" | "cannon" | "lastWord" | "skis" | "origami" | "chauffeur"
-  | "knock" | "dustJackets" | "baton" | "stethoscope" | "escalator" | "windUp" | "cpu10";
+  | "knock" | "dustJackets" | "baton" | "stethoscope" | "escalator" | "windUp" | "cpu10"
+  | "telepathy" | "champagne" | "redEye" | "thumb" | "catapult" | "yesNo" | "pogo" | "corset" | "greenLights"
+  | "diplomatic" | "overdue" | "magnet" | "coin" | "overtaking" | "hourglass" | "cpu11";
 /** Les stagiaires, et leurs améliorations, vendues dans leur discussion. Chacun a les siennes. */
 export type InternId = "first" | "second" | "third" | "fourth" | "fifth" | "sixth" | "seventh";
 export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "busPass" | "lunch" | "promise" | "letter" | "senior"
@@ -41,7 +44,8 @@ export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "bus
   | "whistle" | "runningShoes" | "proteinBars" | "scoreboard" | "teamBus" | "trophy"
   | "tarot" | "crystalBall" | "incense" | "horoscopes" | "pendulum" | "thirdEye"
   | "tinfoil" | "secretMap" | "cans" | "codeName" | "tunnel" | "bunker"
-  | "tennisBall" | "lamppost" | "treats" | "necktie" | "squeakyMouse" | "leash";
+  | "tennisBall" | "lamppost" | "treats" | "necktie" | "squeakyMouse" | "leash"
+  | "partyHat" | "resolutions" | "farewellDate" | "countdown" | "almanac" | "parachute" | "earmuffs";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
 export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll" | "dat";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */

@@ -1,8 +1,9 @@
-import { balance, buy, canBuy, canHire, canTrain, internsOn, isSearching, nextManual, orderProgress, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
+import { balance, buy, canBuy, canHire, canTrain, crashedLeft, heldByGuide, internsOn, isSearching, nextManual, openFile, orderProgress, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
 import { Icon } from "../../desktop/icons";
 import { chatText, clock, count, desktopText, fill, inspectorText } from "../../text";
 import { affordable } from "../autoexec/shop";
 import { act } from "../session";
+import { showTab } from "../Tabs";
 import { Button } from "./Button";
 import { UpgradeIcon } from "./icons";
 
@@ -73,9 +74,17 @@ function Card({ game, upgrade }: { game: GameState; upgrade: Upgrade<InspectorUp
   );
 }
 
+interface AppCardProps {
+  app: "autoexec" | "chat";
+  name?: string;
+  text: string;
+  available: boolean;
+  action?: string;
+  run: () => void;
+}
+
 /** Une autre application où le joueur peut agir : la carte le prévient quand il a de quoi. */
-function AppCard({ app, text, available, open }: { app: "autoexec" | "chat"; text: string; available: boolean; open: (id: string) => void }) {
-  const name = desktopText.apps[app];
+function AppCard({ app, name = desktopText.apps[app], text, available, action = t.autoexec.open, run }: AppCardProps) {
   return (
     <li className={available ? "available" : undefined}>
       <Icon name={app} size={32} />
@@ -83,16 +92,28 @@ function AppCard({ app, text, available, open }: { app: "autoexec" | "chat"; tex
       <p className="upgrade-effect">{text}</p>
       <div>
         <span />
-        <Button label={t.autoexec.open} ariaLabel={`${t.autoexec.open} ${name}`} disabled={false} onClick={() => open(app)} />
+        <Button label={action} ariaLabel={`${action} ${name}`} disabled={false} onClick={run} />
       </div>
     </li>
   );
 }
 
-/** Après le tutoriel, les scripts s'achètent dans AutoExec 2000. */
+/** Les fichiers sur lesquels un script a planté, sans celui que le joueur a déjà ouvert. */
+const crashedIn = (game: GameState): number[] => crashedLeft(game).filter((id) => id !== game.fileId && !heldByGuide(game, id));
+
+/** Après le tutoriel, les scripts s'achètent dans AutoExec 2000. Sans rien à y acheter, la carte mène aux fichiers plantés : un clic ouvre le premier, et les autres suivent. */
 function AutoExecCard({ game, open }: { game: GameState; open: (id: string) => void }) {
   const available = affordable(game);
-  return <AppCard app="autoexec" text={available ? t.autoexec.affordable : t.autoexec.nothing} available={available} open={open} />;
+  const crashed = crashedIn(game);
+  if (!available && crashed.length > 0) {
+    const text = crashed.length === 1 ? t.crashed.one : fill(t.crashed.many, { count: count(crashed.length) });
+    const process = () => {
+      act((current) => openFile(current, crashed[0]));
+      showTab("inspector", "file");
+    };
+    return <AppCard app="autoexec" name={t.crashed.name} text={text} available action={t.crashed.open} run={process} />;
+  }
+  return <AppCard app="autoexec" text={available ? t.autoexec.affordable : t.autoexec.nothing} available={available} run={() => open("autoexec")} />;
 }
 
 /** Ce que fait le stagiaire qui a le plus besoin du joueur : celui qui attend, sinon celui qu'on peut former ou embaucher. */
@@ -107,5 +128,5 @@ function ChatCard({ game, open }: { game: GameState; open: (id: string) => void 
     return { rank: 1, text: fill(progress ? c.busy : c.searching, { intern: name, time: clock(progress?.leftMs ?? game.interns[id].searchLeftMs) }) };
   });
   const { rank, text } = all.reduce((best, state) => (state.rank > best.rank ? state : best));
-  return <AppCard app="chat" text={text} available={rank > 1} open={open} />;
+  return <AppCard app="chat" text={text} available={rank > 1} run={() => open("chat")} />;
 }

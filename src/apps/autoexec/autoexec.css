@@ -5,6 +5,7 @@
 .autoexec-bar { display: flex; gap: 6px; }
 .autoexec-bar .push { min-width: 76px; }
 .autoexec-bar .autoexec-crashed { margin-left: auto; }
+.autoexec-bar .waiting { font-weight: bold; }
 .autoexec-bar .autoexec-folder { margin-left: 10px; min-width: 300px; text-align: left; }
 
 /* Hauteur fixe : rien ne bouge d'un script à l'autre. */

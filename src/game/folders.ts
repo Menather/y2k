@@ -9,7 +9,10 @@ export interface Folder {
   /** 0 pour la racine. */
   depth: number;
   /** Numéros des fichiers rangés ici, sans ceux des sous-dossiers. */
-  files: readonly number[];
+  readonly files: readonly number[];
+  /** Combien, et à partir de quel numéro : ils se suivent sans trou. */
+  size: number;
+  first: number;
 }
 
 const parentOf = (path: string): string | null => (path.includes("\\") ? path.slice(0, path.lastIndexOf("\\")) : null);
@@ -35,25 +38,32 @@ const trees: readonly (readonly Folder[])[] = [
 ];
 
 function buildFolders(paths: string[], sizes: number[], firstId: number): Folder[] {
-  const files = new Map<string, number[]>();
-  let id = firstId;
+  const places = new Map<string, { first: number; size: number }>();
+  let first = firstId;
   paths.forEach((path, index) => {
-    for (let parent = parentOf(path); parent; parent = parentOf(parent)) if (!files.has(parent)) files.set(parent, []);
-    files.set(path, Array.from({ length: sizes[index] }, () => id++));
+    for (let parent = parentOf(path); parent; parent = parentOf(parent)) if (!places.has(parent)) places.set(parent, { first: 0, size: 0 });
+    places.set(path, { first, size: sizes[index] });
+    first += sizes[index];
   });
-  return [...files.keys()].sort().map((path) => ({
-    path,
-    name: path.slice(path.lastIndexOf("\\") + 1),
-    parent: parentOf(path),
-    depth: path.split("\\").length - 1,
-    files: files.get(path)!,
-  }));
+  return [...places.keys()].sort().map((path) => {
+    const place = places.get(path)!;
+    // La liste ne se fait qu'à la première lecture : au démarrage, ce serait un million de numéros, surtout pour d'autres disques.
+    let files: readonly number[] | undefined;
+    return {
+      path,
+      name: path.slice(path.lastIndexOf("\\") + 1),
+      parent: parentOf(path),
+      depth: path.split("\\").length - 1,
+      ...place,
+      get files() { return (files ??= Array.from({ length: place.size }, (_, index) => place.first + index)); },
+    };
+  });
 }
 
 const all = trees.flat();
 const byPath = new Map(all.map((folder) => [folder.path, folder]));
 /** Les dossiers qui contiennent des fichiers, dans l'ordre des numéros : chacun en a une suite sans trou. */
-const filled = all.filter(({ files }) => files.length > 0).sort((a, b) => a.files[0] - b.files[0]);
+const filled = all.filter(({ size }) => size > 0).sort((a, b) => a.first - b.first);
 
 export function diskOf(id: number): Disk {
   let disk = balance.disks.length;
@@ -75,7 +85,7 @@ function holderOf(id: number): string {
   let [low, high] = [0, filled.length - 1];
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (filled[middle].files[0] <= id) low = middle;
+    if (filled[middle].first <= id) low = middle;
     else high = middle - 1;
   }
   return filled[low].path;

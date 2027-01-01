@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers), le septième (J:, lundi 27 décembre, 75 000 fichiers), le huitième (K:, mercredi 29 décembre, 125 000 fichiers) et le neuvième (L:, jeudi 30 décembre, 225 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers), le septième (J:, lundi 27 décembre, 75 000 fichiers), le huitième (K:, mercredi 29 décembre, 125 000 fichiers), le neuvième (L:, jeudi 30 décembre, 225 000 fichiers) et le dixième (M:, vendredi 31 décembre, 496 400 fichiers). Il reste alors 50 fichiers, pour la disquette finale. Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -197,6 +197,22 @@ Le joueur garde tout. Les fichiers sont rangés dans 150 dossiers, par service d
 
 Durée simulée : 37 à 53 minutes, 45 pour un joueur moyen, dont environ 600 fichiers à la main, 40 lancements et 3 dossiers confiés. Crystal dans la première minute, Gary vers la 9e, Biscuit vers la 21e, un achat toutes les 55 secondes environ, le dernier 5 minutes avant la fin.
 
+# Le dixième disque : M:, 496 400 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 330 dossiers, par service de 7 500 fichiers environ. Ni nouveau type de fichier, ni nouveau stagiaire : on regarde l'équipe finir, et on traite les plantages. L'attente est voulue.
+
+1. Mr Sylvester présente le disque, puis le fauteuil d'où regarder, en deux bulles.
+2. Le disque tourne lentement, comme les gens importants : tous les scripts y prennent sept fois plus de temps.
+3. Une dernière leçon pour chacun des sept stagiaires, 10 % plus vite. Seize améliorations de scripts, 2 % chacune, et six de la paie à la main, 2 % chacune et de plus en plus chères, pour les joueurs rapides.
+4. Un plantage par minute environ. Dans File Inspector, quand il n'y a rien à acheter dans AutoExec 2000, sa carte devient « Crashed files » : un clic ouvre le premier fichier planté, et les autres suivent. Cela vaut pour tous les disques, comme la règle suivante.
+5. La recherche automatique d'un autre dossier mène d'abord aux fichiers plantés.
+6. Ce qu'aucun script ne sait faire se limite aux plantages et à quelques DAT inconnus, environ 100 fichiers en tout.
+7. Au bilan, « 50 files remaining ». Mr Sylvester les garde dans un tiroir fermé à clé : la disquette n'est pas encore jouable. Le bilan propose de donner son avis ou de recommencer.
+
+Durée simulée : 80 à 87 minutes, 83 pour un joueur moyen, dont environ 1 250 fichiers à la main et 47 lancements. Un achat toutes les 2 minutes environ jusqu'à la 40e, puis toutes les 5 à 10 minutes.
+
+Jeu complet, du tutoriel à M: : 5 h 20 à 5 h 35 pour un joueur moyen, 4 h 35 pour un joueur rapide, 6 h 10 pour un joueur lent, sans compter la lecture des messages.
+
 # Sur téléphone
 
 Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne change pas.
@@ -223,7 +239,7 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 
 # Pas encore, ou jamais
 
-Pas encore : le dernier disque et la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
+Pas encore : la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
 
 # Réussite
 

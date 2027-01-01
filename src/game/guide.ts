@@ -7,7 +7,7 @@ export type GuideStep =
   | { id: "welcome" | "upgrades" | "goodbye" }
   | { id: "open" | "analysis" | "next" | "wrong"; n: number }
   | { id: "decide"; problem: TutorialProblem }
-  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" | "handover" | "dll" | "crate" | "dat" | "convoy" | "intern" | "gift" | "lesson" | "ferry" | "crew" | "hike" | "lineup" }
+  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" | "handover" | "dll" | "crate" | "dat" | "convoy" | "intern" | "gift" | "lesson" | "ferry" | "crew" | "hike" | "lineup" | "moving" | "armchair" }
   // Le premier script : poser le bloc, en essayer un autre, enregistrer, lancer, attendre.
   | { id: "hole" | "wrongBlock" | "save" | "run" | "running" };
 
@@ -63,6 +63,8 @@ export function answerGuide(state: GameState): GameState {
     case "crew": return { ...state, guide: null };
     case "hike": return { ...state, guide: "lineup" };
     case "lineup": return { ...state, guide: null };
+    case "moving": return { ...state, guide: "armchair" };
+    case "armchair": return { ...state, guide: null };
     default: return state;
   }
 }
