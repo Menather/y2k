@@ -58,6 +58,8 @@ export function AutoExec({ open }: ContentProps) {
   // Un script à réparer se lance toujours seul : ses blocs sont peut-être faux.
   const group = id && !isRepaired(game.scripts[id]) ? [] : scripts.map((script) => script.id).filter((script) => ticked.includes(script));
   const grouped = group.length > 0;
+  // Pas plus de cases cochées que de scripts autorisés ensemble.
+  const full = ticked.length >= maxRuns(game);
   const starting = grouped ? runScripts(game, group, folder).runs.slice(game.runs.length).map(({ script }) => script) : [];
   const choose = (path: string) => {
     setFolder(path);
@@ -153,7 +155,7 @@ export function AutoExec({ open }: ContentProps) {
             return (
               <div key={script} className="tick-row">
                 {item}
-                {isRepaired(game.scripts[script]) && <Tick label={fill(t.check, { script: t.scripts[script].name })} checked={ticked.includes(script)} toggle={() => setTicked(toggled(ticked, script))} />}
+                {isRepaired(game.scripts[script]) && <Tick label={fill(t.check, { script: t.scripts[script].name })} checked={ticked.includes(script)} blocked={full && !ticked.includes(script) ? fill(t.checkFull, { count: String(maxRuns(game)) }) : undefined} toggle={() => setTicked(toggled(ticked, script))} />}
               </div>
             );
           })}

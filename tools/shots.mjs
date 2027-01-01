@@ -1019,6 +1019,12 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   const sent = Object.values((await save()).state.interns).map(({ order }) => order?.folder);
   if (sent[3] || new Set(sent.slice(0, 3).filter(Boolean)).size !== 3) errors.push(`les stagiaires cochés ne partent pas chacun dans son dossier : ${sent}`);
   await page.locator("#icon-autoexec").dblclick();
+  // Sept licences : sept cases, pas une de plus.
+  for (const box of await page.getByRole("checkbox", { name: /_v/ }).all()) await box.click({ force: true });
+  await shot("checked-scripts-full");
+  const ticks = page.locator(".autoexec-list input:checked");
+  if ((await ticks.count()) !== 7) errors.push(`${await ticks.count()} scripts cochés au lieu de 7`);
+  while (await ticks.count()) await ticks.first().click();
   for (const name of ["DLL_DEP", "ZIP_HEADER", "FILE_APPROVAL"]) await page.getByRole("checkbox", { name: new RegExp(name) }).click();
   await page.keyboard.press("f");
   await shot("checked-scripts-folders");
