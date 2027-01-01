@@ -4,7 +4,7 @@ import {
   guideStep, heldByGuide, loadGame, newGame, nextScript, nextManual, nextUpgrade, nextFile, openFile, openFolder, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript, stopSearch,
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
-import { canGive, canHire, canOrder, canTrain, giveOrder, filesUnder, hire, isBusy, isDone, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
+import { canGive, canHire, canOrder, canTrain, giveOrder, giveOrders, filesUnder, hire, isBusy, isDone, nextTraining, orderProgress, ownRuns, runScripts, stopOrder, suggestFolder, train, workIn } from "../src/game";
 import { internsOn, scriptMs } from "../src/game";
 import { holesOf } from "../src/game/autoexec";
 import { doneOf, everythingDone, nothingDoneOn } from "../src/game/folders";
@@ -618,6 +618,24 @@ test("sur J:, le stagiaire apprend à trouver seul son prochain dossier, puis de
   balance.disks[J - 1].crashShare = crashShares[J - 1];
 });
 
+test("des scripts cochés partent ensemble sur un dossier, tant qu'il y a de la place", () => {
+  const ids = ["txt", "doc", "xls", "jpg"] as const;
+  const repaired = Object.fromEntries(ids.map((id) => [id, { saved: true, files: 1, blocks: Array(holesOf(id)).fill(0), refused: Array(holesOf(id)).fill([]) }]));
+  const ready: GameState = { ...rich, scripts: repaired, upgrades: [...rich.upgrades, "subfolders", "secondScript", "thirdScript"] };
+  const names = (state: GameState) => state.runs.map(({ script }) => script);
+  const department = foldersOf(1).find(({ path, files, parent }) => parent !== null && files.length === 0 && ids.every((id) => targetsLeft(ready, id, path) > 0))!.path;
+  const running = runScripts(ready, ids, department);
+  expect(names(running)).toEqual(["txt", "doc", "xls"]);
+  expect(new Set(running.runs.map(({ fileId }) => fileId)).size).toBe(3);
+  // Déjà en route, ou plus de place : rien ne change, et le journal ne dit rien.
+  expect(runScripts(running, ids, department)).toBe(running);
+  // Celui qui n'a rien à faire ici laisse sa place au suivant.
+  const noText = { ...ready, done: doneOf(1, filesUnder(department).filter((id) => fileAt(1999, id).extension === "TXT")) };
+  expect(targetsLeft(noText, "txt", department)).toBe(0);
+  expect(names(runScripts(noText, ids, department))).toEqual(["doc", "xls", "jpg"]);
+  expect(runScripts(ready, [], department)).toBe(ready);
+});
+
 test("sur K:, trois stagiaires de plus s'embauchent un par un, déjà formés, et se partagent le disque", () => {
   const K = 8;
   balance.disks[K - 1].crashShare = 0;
@@ -668,6 +686,17 @@ test("sur K:, trois stagiaires de plus s'embauchent un par un, déjà formés, e
 
   // Toute l'équipe au travail : un service chacun.
   const team = (["third", "fourth"] as const).reduce(hire, two);
+  // Cochés, ils partent d'un coup : chacun son service, ou tous le même si le joueur l'a choisi.
+  const places = (state: GameState) => Object.values(state.interns).map(({ order }) => order?.folder);
+  const sent = giveOrders(team, ["second", "third", "fourth"], null);
+  expect(places(sent)[0]).toBeUndefined();
+  expect(new Set(places(sent).slice(1)).size).toBe(3);
+  expect(sent.runs).toHaveLength(3);
+  expect(places(giveOrders(team, ["second", "third"], "K:\\CHESS"))).toEqual([undefined, "K:\\CHESS", "K:\\CHESS", undefined]);
+  // Celui qui travaille garde son dossier, et un candidat ne reçoit rien.
+  expect(places(giveOrders(sent, ["first", "second"], null)).slice(1)).toEqual(places(sent).slice(1));
+  expect(giveOrders(sent, ["second"], "K:\\CHESS")).toBe(sent);
+  expect(giveOrders(two, ["third"], null)).toBe(two);
   expect(internsOn(team)).toEqual(["first", "second", "third", "fourth"]);
   const busy = advance(startSearches(team), 91_000);
   const folders = Object.values(busy.interns).map(({ order }) => order!.folder);

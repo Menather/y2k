@@ -19,10 +19,11 @@ interface Props {
   onClose: (backToButton: boolean) => void;
 }
 
-/** Déplace le clavier dans une liste de boutons. Renvoie vrai si la touche a servi. */
+/** Déplace le clavier dans une liste de boutons, ou d'une case à cocher à l'autre. Renvoie vrai si la touche a servi. */
 export function moveFocus(key: string, list: HTMLElement): boolean {
-  const buttons = [...list.querySelectorAll("button")];
-  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const current = document.activeElement as HTMLElement;
+  const buttons = [...list.querySelectorAll<HTMLElement>(current instanceof HTMLInputElement ? "input" : "button")];
+  const at = buttons.indexOf(current);
   const target = {
     ArrowDown: (at + 1) % buttons.length,
     ArrowUp: (at - 1 + buttons.length) % buttons.length,

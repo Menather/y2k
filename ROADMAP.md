@@ -124,6 +124,7 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie
 - [x] Interface adaptée au téléphone tenu debout
 - [x] Corrections de l'audit de la 0.20.0 : sauvegardes, mise en veille, écrans bas, messages, onglets, licences
+- [x] Cases à cocher, pour lancer plusieurs scripts ou envoyer plusieurs stagiaires d'un coup
 - [ ] Partie du directeur créatif sur un vrai téléphone : son, confort
 
 Ensuite : la disquette finale. Le jeu complet, sur itch.io, doit durer au moins 5 heures.

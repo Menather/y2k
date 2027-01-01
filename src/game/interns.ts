@@ -164,6 +164,14 @@ export function giveOrder(state: GameState, id: InternId, folder: string): GameS
   return startOrder(say(say(state, id, { kind: "order", folder }), id, { kind: "accepted", folder }), id, folder);
 }
 
+/** Confie ce dossier à plusieurs stagiaires, ou, sans dossier, un dossier libre à chacun. Ceux qui ont déjà du travail le gardent. */
+export const giveOrders = (state: GameState, ids: readonly InternId[], folder: string | null): GameState =>
+  ids.reduce((next, id) => {
+    if (next.interns[id]?.order !== null) return next;
+    const path = folder ?? suggestFolder(next, id);
+    return path === null ? next : giveOrder(next, id, path);
+  }, state);
+
 function startOrder(state: GameState, id: InternId, folder: string): GameState {
   const waiting = repaired(state).filter((script) => targetsLeft(state, script, folder) > 0);
   const order: Order = { folder, waiting, visited: 0, files: 0, earned: 0, fee: 0 };

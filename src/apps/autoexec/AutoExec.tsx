@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
 import {
-  answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, nextScript, nextUpgrade, openFile, ownRuns, progressOf, runScript, saveScript, scriptMs, stopScript,
+  answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, countFree, crashedLeft, heldByGuide, isRepaired, isRunning, maxRuns, nextScript, nextUpgrade, openFile, ownRuns, progressOf, runScript, runScripts, saveScript, scriptMs, stopScript,
   fileAt, firstFileOf, targetsLeft, type AutoUpgradeId, type GameState, type Run, type ScriptId,
 } from "../../game";
 import { autoexecText as t, clock, count, fill } from "../../text";
@@ -11,6 +11,7 @@ import { usePhone } from "../../phone";
 import { act, useGame, useGameClock } from "../session";
 import { useShortcuts } from "../shortcuts";
 import { showTab, Tabs, useTab } from "../Tabs";
+import { Tick, toggled } from "../Tick";
 import "./autoexec.css";
 import { Crashed } from "./Crashed";
 import { Folders } from "./Folders";
@@ -47,11 +48,17 @@ export function AutoExec({ open }: ContentProps) {
   // Liste ouverte au centre, à la place du script ou de la mosaïque.
   const [view, setView] = useState<"folders" | "crashed" | null>(null);
   const picking = view === "folders";
+  // Les scripts cochés partent ensemble. Ils le restent ensuite : le dossier suivant ne demande pas de tout recocher.
+  const [ticked, setTicked] = useState<readonly ScriptId[]>([]);
   const root = useRef<HTMLDivElement>(null);
 
   const id = isScript(selected) && game.scripts[selected] ? selected : null;
   const run = id && runs.find((candidate) => candidate.script === id);
   const progress = run && progressOf(game, run);
+  // Un script à réparer se lance toujours seul : ses blocs sont peut-être faux.
+  const group = id && !isRepaired(game.scripts[id]) ? [] : scripts.map((script) => script.id).filter((script) => ticked.includes(script));
+  const grouped = group.length > 0;
+  const starting = grouped ? runScripts(game, group, folder).runs.slice(game.runs.length).map(({ script }) => script) : [];
   const choose = (path: string) => {
     setFolder(path);
     // Le joueur a changé de dossier tout seul : le responsable n'a plus à l'expliquer.
@@ -71,15 +78,17 @@ export function AutoExec({ open }: ContentProps) {
   const commands = [
     { label: t.save, enabled: id !== null && canSave(game, id), run: () => act((current) => saveScript(current, id!)) },
     {
-      label: t.run,
-      enabled: id !== null && canRun(game, id, folder),
+      label: grouped ? fill(t.runChecked, { count: String(starting.length || group.length) }) : t.run,
+      enabled: grouped ? starting.length > 0 : id !== null && canRun(game, id, folder),
       run: () => {
         setView(null);
-        act((current) => runScript(current, id!, folder));
+        // L'avancement montré est celui d'un script qui vient de partir.
+        if (grouped && !starting.some((script) => script === id)) setSelected(starting[0]);
+        act((current) => (grouped ? runScripts(current, group, folder) : runScript(current, id!, folder)));
       },
     },
     { label: t.stop, enabled: Boolean(run), run: () => act((current) => stopScript(current, id!)) },
-    { label: t.folder, enabled: id !== null, run: () => setView(picking ? null : "folders") },
+    { label: t.folder, enabled: id !== null || grouped, run: () => setView(picking ? null : "folders") },
     {
       label: t.crashedFiles,
       enabled: crashed.length > 0 && !heldByGuide(game, crashed[0]),
@@ -127,7 +136,7 @@ export function AutoExec({ open }: ContentProps) {
         <Button guide="save" label={save.label} disabled={!save.enabled} onClick={save.run} />
         <Button guide="run" label={start.label} disabled={!start.enabled} onClick={start.run} />
         <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
-        <Button guide="folder" className={`autoexec-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: run?.folder ?? folder })} disabled={!pick.enabled} onClick={pick.run} />
+        <Button guide="folder" className={`autoexec-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: (!grouped && run?.folder) || folder })} disabled={!pick.enabled} onClick={pick.run} />
         <Button className={`autoexec-crashed${crashes.enabled ? " waiting" : ""}${view === "crashed" ? " pressed" : ""}`} label={fill(crashes.label, { count: count(crashed.length) })} disabled={!crashes.enabled} onClick={crashes.run} />
       </div>
       <div className="autoexec-panes">
@@ -138,13 +147,22 @@ export function AutoExec({ open }: ContentProps) {
           }}
         >
           {!phone && <h2>{t.scriptsTitle}</h2>}
-          {(!phone || tab === "scripts") && listed.map((script) => <Item key={script.id} game={game} id={script.id} selected={selected} select={select} />)}
+          {(!phone || tab === "scripts") && listed.map(({ id: script }) => {
+            const item = <Item key={script} game={game} id={script} selected={selected} select={select} />;
+            if (maxRuns(game) === 1) return item;
+            return (
+              <div key={script} className="tick-row">
+                {item}
+                {isRepaired(game.scripts[script]) && <Tick label={fill(t.check, { script: t.scripts[script].name })} checked={ticked.includes(script)} toggle={() => setTicked(toggled(ticked, script))} />}
+              </div>
+            );
+          })}
           {!phone && <h2>{t.upgradesTitle}</h2>}
           {/* À vendre en premier, puis la dernière achetée : la suite reste visible sans faire défiler. */}
           {(!phone || tab === "upgrades") && upgrades.filter((upgrade) => game.upgrades.includes(upgrade.id) || upgrade.id === nextUpgrade(game)).reverse().map((upgrade) => <Item key={upgrade.id} game={game} id={upgrade.id} selected={selected} select={select} />)}
         </nav>
         <div className="autoexec-center" data-guide="autoexec">
-          <p className="autoexec-hint" role="status">{view === "crashed" ? t.hints.crashed : hintOf(game, selected, folder, picking)}</p>
+          <p className="autoexec-hint" role="status">{view === "crashed" ? t.hints.crashed : grouped && isScript(selected) && !picking ? groupHint(game, group, starting, folder) : hintOf(game, selected, folder, picking)}</p>
           {view === "crashed" ? (
             <Crashed
               game={game}
@@ -154,8 +172,8 @@ export function AutoExec({ open }: ContentProps) {
                 open("inspector");
               }}
             />
-          ) : picking && id ? (
-            <Folders game={game} title={t.pickFolder} columns={t.columns} allowed={(path) => canChoose(game, path)} found={(path) => targetsLeft(game, id, path)} folder={folder} choose={choose} />
+          ) : picking && (id || grouped) ? (
+            <Folders game={game} title={t.pickFolder} columns={grouped ? { ...t.columns, script: t.forChecked } : t.columns} allowed={(path) => canChoose(game, path)} found={(path) => (grouped ? countFree(game, group, path) : targetsLeft(game, id!, path))} folder={folder} choose={choose} />
           ) : id && (run || isRepaired(game.scripts[id])) ? (
             <Mosaic
               seed={game.seed}
@@ -190,6 +208,14 @@ export function AutoExec({ open }: ContentProps) {
 /** Remplissage de la barre, fichier en cours compris. */
 const barOf = (game: GameState, { visited, fileId, leftMs }: Run, total: number): number =>
   (100 * (visited + 1 - Math.min(1, leftMs / scriptMs(game, fileId)))) / total;
+
+function groupHint(game: GameState, group: readonly ScriptId[], starting: readonly ScriptId[], folder: string): string {
+  const h = t.hints;
+  if (game.phase === "finished") return h.finished;
+  if (starting.length > 0) return fill(h.checked, { ready: String(starting.length), checked: String(group.length), count: count(countFree(game, starting, folder)) });
+  if (ownRuns(game).some((run) => run.folder === folder && group.includes(run.script))) return h.running;
+  return countFree(game, group, folder) === 0 ? h.checkedEmpty : h.busy;
+}
 
 function hintOf(game: GameState, item: ItemId, folder: string, picking: boolean): string {
   const h = t.hints;
