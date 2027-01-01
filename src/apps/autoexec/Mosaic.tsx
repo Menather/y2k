@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { doneSet, extensionsOn, fileAt, filesUnder, type Disk } from "../../game";
 import { autoexecText as t, fill } from "../../text";
-import { treemap } from "./treemap";
+import { treemap, type Tile } from "./treemap";
 
 // Proportions de la zone ; la mosaïque s'étire ensuite avec la fenêtre.
 const WIDTH = 200;
@@ -17,6 +17,17 @@ interface Props {
   current: string;
 }
 
+/** Une case ne se redessine que si son aspect change : un service en a des milliers. */
+const TileBox = memo(function TileBox({ tile: { x, y, width, height }, name, look }: { tile: Tile; name: string; look: string }) {
+  return (
+    <i
+      title={name}
+      className={look}
+      style={{ left: `${(x / WIDTH) * 100}%`, top: `${(y / HEIGHT) * 100}%`, width: `${(width / WIDTH) * 100}%`, height: `${(height / HEIGHT) * 100}%` }}
+    />
+  );
+});
+
 /** Les fichiers d'un dossier, une case chacun, colorée selon son type puis grise une fois traitée. */
 export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, current }: Props) {
   const tiles = useMemo(() => {
@@ -30,14 +41,15 @@ export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, 
     <div className="mosaic">
       <div className="mosaic-tiles sunken" role="img" aria-label={fill(t.map, { folder })}>
         <div>
-          {tiles.map(({ id, x, y, width, height }) => {
+          {tiles.map((tile) => {
+            const { id } = tile;
             const file = fileAt(seed, id);
             return (
-              <i
+              <TileBox
                 key={id}
-                title={file.name}
-                className={`${processed.has(id) ? "gray" : crashed.includes(id) ? "crash" : file.extension}${running.includes(id) ? " current" : ""}`}
-                style={{ left: `${(x / WIDTH) * 100}%`, top: `${(y / HEIGHT) * 100}%`, width: `${(width / WIDTH) * 100}%`, height: `${(height / HEIGHT) * 100}%` }}
+                tile={tile}
+                name={file.name}
+                look={`${processed.has(id) ? "gray" : crashed.includes(id) ? "crash" : file.extension}${running.includes(id) ? " current" : ""}`}
               />
             );
           })}

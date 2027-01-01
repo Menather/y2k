@@ -1,7 +1,8 @@
-import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
-import { balance, type Disk, type FileAction, type ScriptId, type InspectorUpgradeId, type Upgrade, type UpgradeId } from "./balance";
+import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { balance, type Disk, type FileAction, type InternId, type ScriptId, type InspectorUpgradeId, type Upgrade, type UpgradeId } from "./balance";
 import { fileAt, type GameFile } from "./files";
 import { addDone, climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
+import { rescaleRuns, type InternState } from "./interns";
 
 /**
  * - `waiting` : aucun fichier ouvert, le joueur en choisit un.
@@ -12,15 +13,15 @@ import { addDone, climb, doneSet, filesIn, filesLeft, findFolder, firstFileOf, f
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted"] as const;
 export type MailId = (typeof MAILS)[number];
 /** Pour chaque disque après le tutoriel : le message de son arrivée, puis celui de sa fin. */
-const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"]];
+const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"]];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
@@ -29,9 +30,10 @@ export const GUIDES = {
   programs: ["shipment", "exe"],
   libraries: ["handover", "dll"],
   mysteries: ["crate", "dat"],
+  reinforcements: ["convoy", "intern"],
 } as const;
 /** Ce que le responsable peut dire sur un disque. */
-export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries][disk] ?? [];
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
@@ -77,6 +79,8 @@ export interface GameState {
   readonly scripts: { readonly [Id in ScriptId]?: ScriptState };
   readonly runs: readonly Run[];
   readonly log: readonly LogEntry[];
+  /** Les stagiaires embauchés. */
+  readonly interns: { readonly [Id in InternId]?: InternState };
 }
 
 /** Le bilan du disque. */
@@ -118,6 +122,7 @@ export function newGame(seed: number): GameState {
     scripts: {},
     runs: [],
     log: [],
+    interns: {},
   };
 }
 
@@ -129,12 +134,12 @@ export const canContinue = (state: GameState): boolean => state.phase === "finis
  */
 export function startNextDisk(state: GameState): GameState {
   if (!canContinue(state)) return state;
-  const { seed, processed, upgrades, money, scripts } = state;
+  const { seed, processed, upgrades, money, scripts, interns } = state;
   const disk = state.disk + 1;
   const fresh = { ...newGame(seed), disk, processed, upgrades, folder: folderOf(firstFileOf(disk)) };
   return state.disk === 0
     ? { ...fresh, guide: "monday", scripts: { txt: newScript("txt") } }
-    : { ...fresh, guide: guidesOn(disk)[0] ?? null, money, scripts };
+    : { ...fresh, guide: guidesOn(disk)[0] ?? null, money, scripts, interns };
 }
 
 /** Fichier ouvert, ou `null` s'il n'y en a pas. */
@@ -271,7 +276,7 @@ export function buy(state: GameState, id: UpgradeId): GameState {
   const faster = {
     ...next,
     analysisLeftMs: Math.min(next.analysisLeftMs, analysisMs(next)),
-    runs: next.runs.map((run) => ({ ...run, leftMs: Math.round((run.leftMs * scriptMs(next, run.fileId)) / scriptMs(state, run.fileId)) })),
+    runs: rescaleRuns(state, next),
   };
   const { autoOpenNext, searchMs: search } = findUpgrade(id);
   if (search) return next.searchLeftMs > 0 ? { ...faster, searchLeftMs: Math.min(next.searchLeftMs, search) } : startSearch(faster);

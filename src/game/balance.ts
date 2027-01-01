@@ -9,7 +9,8 @@ export type InspectorUpgradeId = "ram" | "inspector" | "mouse" | ManualUpgradeId
 export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "biscuits" | "monitor" | "chair" | "scooter"
   | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited"
   | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle"
-  | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street";
+  | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street"
+  | "carpet" | "arms" | "perfume" | "bodyguard" | "paparazzi" | "statue";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
@@ -19,7 +20,12 @@ export type AutoUpgradeId =
   | "wax" | "telegram" | "downhill" | "thumbnails" | "libraryCard" | "flash" | "decimals" | "window" | "shredder" | "strap" | "elastic"
   | "librarian" | "wristband" | "signer" | "fifthScript" | "smallFont" | "glue" | "carpool" | "cpu5"
   | "slippers" | "vowels" | "sunglasses" | "revolving" | "fingers" | "paperKnife" | "crowbar" | "guestBook" | "ladder" | "sixthScript"
-  | "labelMaker" | "iceRink" | "magnifier" | "express" | "tinOpener" | "snifferDog" | "elevator" | "fortune" | "loudClock" | "cpu6";
+  | "labelMaker" | "iceRink" | "magnifier" | "express" | "tinOpener" | "snifferDog" | "elevator" | "fortune" | "loudClock" | "cpu6"
+  | "abbreviations" | "schedule" | "groupPhoto" | "estimates" | "fireDrill" | "lastPage" | "seventhScript" | "heavyAccountant" | "bobsleigh"
+  | "lieDetector" | "trolley" | "openPlan" | "stickers" | "corridor" | "pistol" | "cpu7";
+/** Les stagiaires, et leurs améliorations, vendues dans leur discussion. */
+export type InternId = "first";
+export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "busPass" | "lunch" | "promise" | "letter" | "senior";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
 export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll" | "dat";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
@@ -71,6 +77,22 @@ export interface Script {
   disk?: Disk;
 }
 
+export interface Intern {
+  id: InternId;
+  cost: number;
+  /** Premier disque où il s'embauche. */
+  disk: Disk;
+}
+
+export interface InternUpgrade {
+  id: InternUpgradeId;
+  cost: number;
+  /** Gain de vitesse, qui se multiplie avec les autres. */
+  faster?: number;
+  /** Il prend un service entier. */
+  subfolders?: boolean;
+}
+
 export interface Balance {
   demoFiles: number;
   campaignFiles: number;
@@ -114,6 +136,15 @@ export interface Balance {
     logLines: number;
     scripts: Script[];
     upgrades: Upgrade<AutoUpgradeId>[];
+  };
+  interns: {
+    /** Vitesse d'un stagiaire sans amélioration : 0.5, deux fois plus lent que le joueur. */
+    speed: number;
+    /** Lignes gardées par une discussion. */
+    chatLines: number;
+    list: Intern[];
+    /** Les mêmes pour chaque stagiaire, vendues une par une, dans cet ordre. */
+    upgrades: InternUpgrade[];
   };
 }
 

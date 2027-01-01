@@ -99,13 +99,28 @@ export function addDone(done: readonly number[], id: number): readonly number[] 
     sets.delete(done);
     sets.set(next, set.add(id));
   }
+  // De même pour ce qui reste dans chaque dossier : un fichier de moins, de son dossier à la racine.
+  const counts = lefts.get(done);
+  if (counts) {
+    lefts.delete(done);
+    for (let path = byFile.get(id) ?? null; path; path = parentOf(path)) if (counts.has(path)) counts.set(path, counts.get(path)! - 1);
+    lefts.set(next, counts);
+  }
   return next;
 }
 
+const lefts = new WeakMap<readonly number[], Map<string, number>>();
+
 /** Nombre de fichiers à traiter dans un dossier et tout ce qu'il contient. */
 export function filesLeft(done: readonly number[], path: string): number {
-  const set = doneSet(done);
-  return filesUnder(path).filter((id) => !set.has(id)).length;
+  let counts = lefts.get(done);
+  if (!counts) lefts.set(done, (counts = new Map()));
+  let left = counts.get(path);
+  if (left === undefined) {
+    const set = doneSet(done);
+    counts.set(path, (left = filesUnder(path).filter((id) => !set.has(id)).length));
+  }
+  return left;
 }
 
 /** Remonte depuis un dossier fini jusqu'au premier où il reste du travail, ou jusqu'à la racine. */

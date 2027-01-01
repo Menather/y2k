@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
 import {
-  answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, nextScript, nextUpgrade, openFile, progressOf, runScript, saveScript, scriptMs, stopScript,
+  answerGuide, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, canSave, crashedLeft, heldByGuide, isRepaired, isRunning, nextScript, nextUpgrade, openFile, ownRuns, progressOf, runScript, saveScript, scriptMs, stopScript,
   fileAt, firstFileOf, targetsLeft, type AutoUpgradeId, type GameState, type Run, type ScriptId,
 } from "../../game";
 import { autoexecText as t, clock, count, fill } from "../../text";
-import { Button, keyOf } from "../inspector/Button";
+import { Button } from "../inspector/Button";
 import { usePhone } from "../../phone";
 import { act, useGame, useGameClock } from "../session";
+import { useShortcuts } from "../shortcuts";
 import { showTab, Tabs, useTab } from "../Tabs";
 import "./autoexec.css";
 import { Crashed } from "./Crashed";
@@ -27,10 +28,11 @@ const isScript = (id: ItemId): id is ScriptId => scripts.some((script) => script
 export function AutoExec({ open }: ContentProps) {
   const game = useGame();
   useGameClock();
+  const runs = ownRuns(game);
   // Sur téléphone, les scripts, les améliorations et le script choisi ont chacun leur onglet.
   const phone = usePhone();
   const tab = useTab("autoexec");
-  const [picked, setSelected] = useState<ItemId>(game.runs[0]?.script ?? "txt");
+  const [picked, setSelected] = useState<ItemId>(runs[0]?.script ?? "txt");
   const lastScript = useRef<ScriptId>("txt");
   if (isScript(picked)) lastScript.current = picked;
   const selected = !phone
@@ -39,7 +41,7 @@ export function AutoExec({ open }: ContentProps) {
       ? lastScript.current
       : isScript(picked) ? nextUpgrade(game) ?? upgrades.at(-1)!.id : picked;
   const [folder, setFolder] = useState(() => {
-    const wanted = game.runs[0]?.folder ?? game.folder;
+    const wanted = runs[0]?.folder ?? game.folder;
     return canChoose(game, wanted) ? wanted : fileAt(game.seed, firstFileOf(game.disk)).path;
   });
   // Liste ouverte au centre, à la place du script ou de la mosaïque.
@@ -48,7 +50,7 @@ export function AutoExec({ open }: ContentProps) {
   const root = useRef<HTMLDivElement>(null);
 
   const id = isScript(selected) && game.scripts[selected] ? selected : null;
-  const run = id && game.runs.find((candidate) => candidate.script === id);
+  const run = id && runs.find((candidate) => candidate.script === id);
   const progress = run && progressOf(game, run);
   const choose = (path: string) => {
     setFolder(path);
@@ -96,23 +98,7 @@ export function AutoExec({ open }: ContentProps) {
   ];
   const [save, start, stop, pick, crashes, purchase] = commands;
 
-  // Les lettres soulignées marchent partout dans la fenêtre, barre de titre comprise.
-  const latest = useRef(commands);
-  latest.current = commands;
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (!root.current?.closest("[role=dialog]")?.contains(event.target as Node)) return;
-      const command = latest.current.find(({ label }) => keyOf(label) === event.key.toLowerCase());
-      if (command?.enabled) command.run();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
-  // Le bouton qui avait le clavier a pu disparaître avec sa vue.
-  useEffect(() => {
-    if (document.activeElement === document.body && root.current?.closest(".window.active")) root.current.focus();
-  });
+  useShortcuts(root, commands);
 
   const script = nextScript(game);
   const upgrade = nextUpgrade(game);
@@ -169,7 +155,7 @@ export function AutoExec({ open }: ContentProps) {
               }}
             />
           ) : picking && id ? (
-            <Folders game={game} id={id} folder={folder} choose={choose} />
+            <Folders game={game} title={t.pickFolder} columns={t.columns} allowed={(path) => canChoose(game, path)} found={(path) => targetsLeft(game, id, path)} folder={folder} choose={choose} />
           ) : id && (run || isRepaired(game.scripts[id])) ? (
             <Mosaic
               seed={game.seed}
@@ -230,7 +216,7 @@ function statusOf(game: GameState, id: ItemId): string {
   }
   const script = game.scripts[id];
   if (!script) return fill(canBuyScript(game, id) ? s.affordable : s.price, { cost });
-  const run = game.runs.find((candidate) => candidate.script === id);
+  const run = ownRuns(game).find((candidate) => candidate.script === id);
   if (run) return fill(s.running, { time: clock(progressOf(game, run).leftMs) });
   const missing = script.blocks.filter((block) => block === null).length;
   if (missing) return missing === 1 ? s.missingOne : fill(s.missing, { count: String(missing) });

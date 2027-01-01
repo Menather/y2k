@@ -1,0 +1,181 @@
+import { feeOn, freeTargets, isRepaired, nextTarget, scriptMs, targetsLeft, type Progress, type Run } from "./autoexec";
+import { balance, type Intern, type InternId, type InternUpgrade, type InternUpgradeId, type ScriptId } from "./balance";
+import { findFolder, foldersOf } from "./folders";
+import type { GameState } from "./game";
+
+// Les stagiaires : le joueur confie un dossier, le stagiaire y passe tous les scripts réparés, l'un après l'autre.
+// Chacun a ses améliorations, sa commande en cours et sa discussion. Mêmes règles que game.ts : chaque fonction rend
+// un nouvel état, et une action impossible rend l'état reçu.
+
+/** Un dossier confié. Le script en cours est parmi les lancements de la partie. */
+export interface Order {
+  readonly folder: string;
+  /** Scripts qui attendent leur tour. */
+  readonly waiting: readonly ScriptId[];
+  /** Totaux des scripts finis. */
+  readonly visited: number;
+  readonly files: number;
+  readonly earned: number;
+  readonly fee: number;
+}
+
+/** Une ligne de la discussion. `n` compte les lignes depuis l'embauche : il choisit entre plusieurs phrases. */
+export type ChatLine = { readonly n: number } & (
+  | { readonly kind: "hello" }
+  | { readonly kind: "order" | "accepted" | "stop"; readonly folder: string }
+  | { readonly kind: "crashed"; readonly fileId: number }
+  | { readonly kind: "finished" | "stopped"; readonly folder: string; readonly files: number; readonly earned: number; readonly fee: number }
+  | { readonly kind: "trained"; readonly upgrade: InternUpgradeId }
+);
+type NewLine = ChatLine extends infer Line ? (Line extends ChatLine ? Omit<Line, "n"> : never) : never;
+
+export interface InternState {
+  readonly upgrades: readonly InternUpgradeId[];
+  readonly order: Order | null;
+  readonly chat: readonly ChatLine[];
+}
+
+const findIntern = (id: InternId): Intern => balance.interns.list.find((intern) => intern.id === id)!;
+/** Les stagiaires de ce disque, embauchés ou à embaucher. */
+export const internsOn = (state: GameState): InternId[] =>
+  balance.interns.list.filter(({ disk }) => disk <= state.disk).map(({ id }) => id);
+
+export const canHire = (state: GameState, id: InternId): boolean =>
+  internsOn(state).includes(id) && !state.interns[id] && state.phase !== "finished" && state.money >= findIntern(id).cost;
+
+export function hire(state: GameState, id: InternId): GameState {
+  if (!canHire(state, id)) return state;
+  const hired = withIntern(state, id, { upgrades: [], order: null, chat: [] });
+  return say({ ...hired, money: state.money - findIntern(id).cost }, id, { kind: "hello" });
+}
+
+/** Ses améliorations se vendent une par une, comme les autres. */
+export const nextTraining = (state: GameState, id: InternId): InternUpgrade | undefined =>
+  state.interns[id] && balance.interns.upgrades.find((upgrade) => !state.interns[id]!.upgrades.includes(upgrade.id));
+
+export function canTrain(state: GameState, id: InternId): boolean {
+  const upgrade = nextTraining(state, id);
+  return upgrade !== undefined && state.phase !== "finished" && state.money >= upgrade.cost;
+}
+
+/** L'effet est immédiat, même sur le fichier en cours. */
+export function train(state: GameState, id: InternId): GameState {
+  if (!canTrain(state, id)) return state;
+  const upgrade = nextTraining(state, id)!;
+  const intern = state.interns[id]!;
+  const next = withIntern({ ...state, money: state.money - upgrade.cost }, id, { ...intern, upgrades: [...intern.upgrades, upgrade.id] });
+  return say({ ...next, runs: rescaleRuns(state, next) }, id, { kind: "trained", upgrade: upgrade.id });
+}
+
+/** Les lancements, avec un temps restant à la mesure des vitesses d'après l'achat. */
+export const rescaleRuns = (before: GameState, after: GameState): Run[] =>
+  after.runs.map((run) => ({
+    ...run,
+    leftMs: Math.round((run.leftMs * scriptMs(after, run.fileId, run.intern)) / scriptMs(before, run.fileId, run.intern)),
+  }));
+
+const ownedBy = ({ interns }: GameState, id: InternId): InternUpgrade[] =>
+  balance.interns.upgrades.filter((upgrade) => interns[id]?.upgrades.includes(upgrade.id));
+
+/** Sa vitesse, comparée à celle du joueur. */
+export const internSpeed = (state: GameState, id: InternId): number =>
+  ownedBy(state, id).reduce((speed, { faster = 0 }) => speed * (1 + faster), balance.interns.speed);
+
+/** Un dossier de fichiers, ou tout un service avec l'amélioration. Jamais le disque entier. */
+export function canGive(state: GameState, id: InternId, path: string): boolean {
+  const folder = findFolder(path);
+  if (!folder || folder.parent === null || !foldersOf(state.disk).includes(folder)) return false;
+  return folder.files.length > 0 || ownedBy(state, id).some((upgrade) => upgrade.subfolders);
+}
+
+/** Fichiers que les scripts réparés peuvent encore traiter dans un dossier. */
+export const workIn = (state: GameState, folder: string): number => freeTargets(state, repaired(state), folder).length;
+
+/** Le premier dossier où il a du travail, sans ceux d'un autre stagiaire. Un service entier, s'il sait le prendre. */
+export function suggestFolder(state: GameState, id: InternId): string | null {
+  const taken = Object.values(state.interns).flatMap(({ order }) => (order ? [order.folder] : []));
+  const free = ({ path }: { path: string }) =>
+    canGive(state, id, path) && !taken.some((other) => path === other || path.startsWith(`${other}\\`) || other.startsWith(`${path}\\`)) && workIn(state, path) > 0;
+  return foldersOf(state.disk).find(free)?.path ?? null;
+}
+
+export const canOrder = (state: GameState, id: InternId, folder: string): boolean =>
+  state.interns[id]?.order === null && state.phase !== "finished" && canGive(state, id, folder) && workIn(state, folder) > 0;
+
+export function giveOrder(state: GameState, id: InternId, folder: string): GameState {
+  if (!canOrder(state, id, folder)) return state;
+  const waiting = repaired(state).filter((script) => targetsLeft(state, script, folder) > 0);
+  const told = say(say(state, id, { kind: "order", folder }), id, { kind: "accepted", folder });
+  return startWaiting(withOrder(told, id, { folder, waiting, visited: 0, files: 0, earned: 0, fee: 0 }), state.runs.length, id);
+}
+
+/** Arrête le stagiaire. Ce qui est traité le reste. */
+export function stopOrder(state: GameState, id: InternId): GameState {
+  const run = runOf(state, id);
+  const order = state.interns[id]?.order;
+  if (!run || !order) return state;
+  const told = say({ ...state, runs: state.runs.filter((other) => other !== run) }, id, { kind: "stop", folder: order.folder });
+  return closeOrder(told, id, addRun(order, run), "stopped");
+}
+
+export function orderProgress(state: GameState, id: InternId): Progress | null {
+  const order = state.interns[id]?.order;
+  const run = runOf(state, id);
+  if (!order || !run) return null;
+  const left = freeTargets(state, repaired(state), order.folder);
+  const { visited, files } = addRun(order, run);
+  const leftMs = left.reduce((sum, file) => sum + (file === run.fileId ? run.leftMs : scriptMs(state, file, id)), 0);
+  return { visited, files, total: visited + left.length, leftMs };
+}
+
+/** Un script du stagiaire a planté : il le dit, et continue. */
+export const crashedOn = (state: GameState, id: InternId, fileId: number): GameState => say(state, id, { kind: "crashed", fileId });
+
+/** Un script de la commande a fini : le suivant prend la place `index` des lancements. */
+export const nextOfOrder = (state: GameState, index: number, run: Run, id: InternId): GameState =>
+  startWaiting(withOrder(state, id, addRun(state.interns[id]!.order!, run)), index, id);
+
+/** Le disque est fini : chaque commande aussi. */
+export const closeOrders = (state: GameState, runs: readonly Run[]): GameState =>
+  runs.reduce((current, run) => {
+    const order = run.intern && current.interns[run.intern]?.order;
+    return run.intern && order ? closeOrder(current, run.intern, addRun(order, run), "finished") : current;
+  }, state);
+
+/** Lance le script suivant de la commande à la place `index` des lancements, ou finit la commande. */
+function startWaiting(state: GameState, index: number, id: InternId): GameState {
+  const order = state.interns[id]!.order!;
+  const [script, ...waiting] = order.waiting;
+  const others = state.runs.filter((_, other) => other !== index);
+  if (script === undefined) return closeOrder({ ...state, runs: others }, id, order, "finished");
+  const next = withOrder(state, id, { ...order, waiting });
+  const fileId = nextTarget(state, script, order.folder, 0, others);
+  // Le joueur a tout pris entre-temps.
+  if (fileId === null) return startWaiting(next, index, id);
+  const run: Run = { script, intern: id, folder: order.folder, fileId, leftMs: scriptMs(state, fileId, id), visited: 0, files: 0, earned: 0 };
+  return { ...next, runs: [...state.runs.slice(0, index), run, ...state.runs.slice(index + 1)] };
+}
+
+const closeOrder = (state: GameState, id: InternId, { folder, files, earned, fee }: Order, kind: "finished" | "stopped"): GameState =>
+  say(withOrder(state, id, null), id, { kind, folder, files, earned, fee });
+
+const addRun = (order: Order, { visited, files, earned }: Run): Order => ({
+  ...order,
+  visited: order.visited + visited,
+  files: order.files + files,
+  earned: order.earned + earned,
+  fee: order.fee + feeOn(earned),
+});
+
+const repaired = (state: GameState): ScriptId[] =>
+  balance.autoexec.scripts.map(({ id }) => id).filter((id) => isRepaired(state.scripts[id]));
+const runOf = ({ runs }: GameState, id: InternId): Run | undefined => runs.find(({ intern }) => intern === id);
+
+const withIntern = (state: GameState, id: InternId, intern: InternState): GameState => ({ ...state, interns: { ...state.interns, [id]: intern } });
+const withOrder = (state: GameState, id: InternId, order: Order | null): GameState => withIntern(state, id, { ...state.interns[id]!, order });
+
+function say(state: GameState, id: InternId, line: NewLine): GameState {
+  const intern = state.interns[id]!;
+  const n = (intern.chat.at(-1)?.n ?? -1) + 1;
+  return withIntern(state, id, { ...intern, chat: [...intern.chat, { ...line, n } as ChatLine].slice(-balance.interns.chatLines) });
+}

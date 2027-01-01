@@ -43,6 +43,9 @@ function playChange(before: GameState, after: GameState): void {
     if (kind === "finished") play("validate");
     else if (kind === "error" || kind === "nothing") play("wrong");
   }
+  // Un stagiaire répond, mais pas à chaque dossier confié : le joueur est déjà devant la discussion.
+  const last = (game: GameState) => Object.values(game.interns).map(({ chat }) => chat.at(-1)!).map(({ kind, n }) => (kind === "accepted" ? "" : n)).join();
+  if (after.interns !== before.interns && last(after) !== last(before) && last(after).replaceAll(",", "") !== "") play("chat");
   if (currentMail(after) !== currentMail(before)) play("mail");
 }
 

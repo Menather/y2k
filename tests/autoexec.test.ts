@@ -4,6 +4,7 @@ import {
   guideStep, heldByGuide, loadGame, newGame, nextScript, nextManual, nextUpgrade, nextFile, openFile, openFolder, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript, stopSearch,
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
+import { canGive, canHire, canOrder, canTrain, giveOrder, hire, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
 import { holesOf } from "../src/game/autoexec";
 import { SAVE_KEY } from "../src/game/save";
 import { play, PLAYERS } from "./autoplayer";
@@ -423,6 +424,113 @@ test("après G:, le script des DAT supprime les vides, renomme et valide, mais l
   saveGame(running);
   expect(loadGame()).toEqual(running);
   balance.disks[4].crashShare = crashShares[4];
+});
+
+test("après H:, un stagiaire passe tous les scripts sur le dossier qu'on lui confie, seul et plus lentement", () => {
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 6);
+  const finished: GameState = {
+    ...rich, disk: 5, phase: "finished", done: foldersOf(5).flatMap(({ files }) => files), processed: 38_550, byScripts: 20_000, folder: "H:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { saved: true, files: 1, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+  };
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: 6, processed: 38_550, money: 300, guide: "convoy", interns: {}, folder: "I:\\CASTLE\\DUNGEON" });
+  expect(currentMail(start)).toBe("reinforcements");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "intern" });
+  expect([nextScript(start), nextManual(start), nextUpgrade(start)]).toEqual([undefined, "carpet", "abbreviations"]);
+  expect(canHire(start, "first")).toBe(false);
+  expect(canHire({ ...finished, phase: "waiting", money: 999_999 }, "first")).toBe(false);
+
+  balance.disks[5].crashShare = 0;
+  const DUNGEON = "I:\\CASTLE\\DUNGEON";
+  const hired = hire({ ...skipGuide(start), money: 999_999 }, "first");
+  expect(hired.money).toBe(999_999 - balance.interns.list[0].cost);
+  expect(hired.interns.first!.chat.map(({ kind }) => kind)).toEqual(["hello"]);
+  expect(hire(hired, "first")).toBe(hired);
+  // D'abord un dossier de fichiers, jamais un service ni le disque.
+  expect(["I:", "I:\\CASTLE", DUNGEON].map((path) => canGive(hired, "first", path))).toEqual([false, false, true]);
+  expect(giveOrder(hired, "first", "I:\\CASTLE")).toBe(hired);
+
+  // Un seul script à la fois, pendant que le joueur lance les siens.
+  const told = giveOrder(hired, "first", DUNGEON);
+  expect(told.runs).toHaveLength(1);
+  expect(told.interns.first!.order!.waiting).toHaveLength(9);
+  expect(canOrder(told, "first", "I:\\CASTLE\\MOAT")).toBe(false);
+  const both = runScript(told, "jpg", DUNGEON);
+  expect([both.runs.length, ownRuns(both).length]).toEqual([2, 1]);
+  expect(stopScript(both, "jpg").runs).toEqual(told.runs);
+  const half = advance(both, 2_000);
+  expect(orderProgress(half, "first")!.visited).toBeGreaterThan(3);
+  saveGame(half);
+  expect(loadGame()).toEqual(half);
+
+  // Il finit seul, et il ne laisse que ce qu'aucun script ne sait faire.
+  const work = workIn(hired, DUNGEON);
+  const alone = finish(told);
+  expect(alone).toMatchObject({ runs: [], byScripts: work });
+  expect(workIn(alone, DUNGEON)).toBe(0);
+  expect(alone.money - hired.money).toBe(alone.earned - alone.fees);
+  expect(alone.log).toEqual([]);
+  expect(alone.interns.first!.order).toBeNull();
+  expect(alone.interns.first!.chat.at(-1)).toMatchObject({ kind: "finished", files: work, earned: alone.earned, fee: alone.fees });
+  expect(suggestFolder(alone, "first")).toBe(suggestFolder(hired, "first"));
+  expect(canOrder(alone, "first", DUNGEON)).toBe(false);
+  // Le même travail par petits pas donne la même partie.
+  let steps = told;
+  while (steps.runs.length > 0) steps = advance(steps, 997);
+  expect({ ...steps, playedMs: 0 }).toEqual({ ...alone, playedMs: 0 });
+
+  // Arrêté, il garde ce qui est fait.
+  const stopped = stopOrder(half, "first");
+  expect([stopped.runs.length, stopped.byScripts]).toEqual([1, half.byScripts]);
+  expect(stopped.interns.first!.chat.slice(-2).map(({ kind }) => kind)).toEqual(["stop", "stopped"]);
+  expect(stopped.interns.first!.chat.at(-1)).toMatchObject({ files: orderProgress(half, "first")!.files });
+
+  // Ses leçons : la vitesse, tout de suite, puis les services entiers.
+  expect(nextTraining(hired, "first")!.id).toBe("typing");
+  const faster = train(half, "first");
+  expect(faster.runs.find(({ intern }) => intern)!.leftMs).toBeLessThanOrEqual(half.runs.find(({ intern }) => intern)!.leftMs);
+  expect(faster.runs.find(({ intern }) => !intern)).toEqual(half.runs.find(({ intern }) => !intern));
+  expect(canTrain({ ...half, money: 0 }, "first")).toBe(false);
+  const trained = balance.interns.upgrades.reduce((state) => train(state, "first"), hired);
+  expect(nextTraining(trained, "first")).toBeUndefined();
+  expect(["I:", "I:\\CASTLE"].map((path) => canGive(trained, "first", path))).toEqual([false, true]);
+  const department = advance(giveOrder(trained, "first", "I:\\CASTLE"), 30_000);
+  saveGame(department);
+  expect(loadGame()).toEqual(department);
+
+  // Un fichier planté reste au joueur, et il le raconte.
+  balance.disks[5].crashShare = 0.05;
+  const crashed = finish(told);
+  expect(crashed.crashed.length).toBeGreaterThan(5);
+  expect(crashed.byScripts + crashed.crashed.length).toBe(work);
+  expect(crashed.interns.first!.chat.filter(({ kind }) => kind === "crashed").length).toBe(crashed.crashed.length);
+  balance.disks[5].crashShare = crashShares[5];
+  // La discussion ne grandit pas sans fin.
+  let chatty = hired;
+  for (let index = 0; index < 40; index++) chatty = stopOrder(giveOrder(chatty, "first", DUNGEON), "first");
+  expect(chatty.interns.first!.chat).toHaveLength(balance.interns.chatLines);
+
+  // Le disque fini ferme sa commande.
+  const all = foldersOf(6).flatMap(({ files }) => files);
+  const last = all.find((id) => fileAt(1999, id).path === DUNGEON && fileAt(1999, id).problem === "none" && fileAt(1999, id).extension === "TXT")!;
+  const done = all.filter((id) => id !== last);
+  const ended = finish(giveOrder({ ...hired, done, processed: 38_550 + done.length, byScripts: done.length }, "first", DUNGEON));
+  expect(ended).toMatchObject({ phase: "finished", runs: [] });
+  expect(ended.interns.first!.order).toBeNull();
+  expect(ended.interns.first!.chat.at(-1)).toMatchObject({ kind: "finished", files: 1 });
+  saveGame(ended);
+  expect(loadGame()).toEqual(ended);
+
+  // Une partie de la 0.15.0 reprend, lancements compris.
+  const old = runScript({ ...skipGuide(start) }, "txt", DUNGEON);
+  const { interns: _, runs, ...rest } = old;
+  stored.set(SAVE_KEY, JSON.stringify({ version: 5, state: { ...rest, runs: runs.map(({ intern: __, ...run }) => run) } }));
+  expect(loadGame()).toEqual(old);
 });
 
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {

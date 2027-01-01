@@ -1,6 +1,6 @@
-import { balance, buy, canBuy, nextManual, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
+import { balance, buy, canBuy, canHire, canTrain, internsOn, nextManual, orderProgress, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
 import { Icon } from "../../desktop/icons";
-import { count, desktopText, fill, inspectorText } from "../../text";
+import { chatText, clock, count, desktopText, fill, inspectorText } from "../../text";
 import { affordable } from "../autoexec/shop";
 import { act } from "../session";
 import { Button } from "./Button";
@@ -15,7 +15,7 @@ const onSaleIn = (game: GameState) => (game.disk === 0 ? balance.upgrades : all.
 
 /** La boutique a quelque chose que le joueur peut payer : le signal de son onglet, sur téléphone. */
 export const canBuyHere = (game: GameState): boolean =>
-  onSaleIn(game).some(({ id }) => canBuy(game, id)) || (game.disk > 0 && affordable(game));
+  onSaleIn(game).some(({ id }) => canBuy(game, id)) || (game.disk > 0 && affordable(game)) || internsOn(game).some((id) => canHire(game, id) || canTrain(game, id));
 
 /** La boutique du travail à la main, à côté du fichier. Après le tutoriel, elle ne montre que le prochain achat. */
 export function Upgrades({ game, open }: { game: GameState; open: (id: string) => void }) {
@@ -28,6 +28,7 @@ export function Upgrades({ game, open }: { game: GameState; open: (id: string) =
       <ul>
         {onSale.map((upgrade) => <Card key={upgrade.id} game={game} upgrade={upgrade} />)}
         {game.disk > 0 && <AutoExecCard game={game} open={open} />}
+        {internsOn(game).length > 0 && <ChatCard game={game} open={open} />}
       </ul>
       {owned.length > 0 && (
         <div className="upgrades-owned">
@@ -72,18 +73,38 @@ function Card({ game, upgrade }: { game: GameState; upgrade: Upgrade<InspectorUp
   );
 }
 
-/** Après le tutoriel, les scripts s'achètent dans AutoExec 2000 : cette carte prévient quand il y a de quoi. */
-function AutoExecCard({ game, open }: { game: GameState; open: (id: string) => void }) {
-  const available = affordable(game);
+/** Une autre application où le joueur peut agir : la carte le prévient quand il a de quoi. */
+function AppCard({ app, text, available, open }: { app: "autoexec" | "chat"; text: string; available: boolean; open: (id: string) => void }) {
+  const name = desktopText.apps[app];
   return (
     <li className={available ? "available" : undefined}>
-      <Icon name="autoexec" size={32} />
-      <p className="upgrade-name">{desktopText.apps.autoexec}</p>
-      <p className="upgrade-effect">{available ? t.autoexec.affordable : t.autoexec.nothing}</p>
+      <Icon name={app} size={32} />
+      <p className="upgrade-name">{name}</p>
+      <p className="upgrade-effect">{text}</p>
       <div>
         <span />
-        <Button label={t.autoexec.open} ariaLabel={`${t.autoexec.open} ${desktopText.apps.autoexec}`} disabled={false} onClick={() => open("autoexec")} />
+        <Button label={t.autoexec.open} ariaLabel={`${t.autoexec.open} ${name}`} disabled={false} onClick={() => open(app)} />
       </div>
     </li>
   );
+}
+
+/** Après le tutoriel, les scripts s'achètent dans AutoExec 2000. */
+function AutoExecCard({ game, open }: { game: GameState; open: (id: string) => void }) {
+  const available = affordable(game);
+  return <AppCard app="autoexec" text={available ? t.autoexec.affordable : t.autoexec.nothing} available={available} open={open} />;
+}
+
+/** Ce que fait le stagiaire qui a le plus besoin du joueur : celui qui attend, sinon celui qu'on peut former ou embaucher. */
+function ChatCard({ game, open }: { game: GameState; open: (id: string) => void }) {
+  const c = chatText.card;
+  const all = internsOn(game).map((id) => {
+    const name = chatText.names[id];
+    const progress = orderProgress(game, id);
+    if (!game.interns[id]) return canHire(game, id) ? { rank: 2, text: fill(c.affordable, { intern: name }) } : { rank: 0, text: fill(c.forHire, { intern: name }) };
+    if (!progress) return { rank: game.phase === "finished" ? 1 : 3, text: fill(c.idle, { intern: name }) };
+    return canTrain(game, id) ? { rank: 2, text: fill(c.training, { intern: name }) } : { rank: 1, text: fill(c.busy, { intern: name, time: clock(progress.leftMs) }) };
+  });
+  const { rank, text } = all.reduce((best, state) => (state.rank > best.rank ? state : best));
+  return <AppCard app="chat" text={text} available={rank > 1} open={open} />;
 }

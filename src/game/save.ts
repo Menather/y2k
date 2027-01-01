@@ -1,10 +1,11 @@
-import { holesOf, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
-import { balance, type ScriptId } from "./balance";
+import { holesOf, isRepaired, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
+import { balance, type InternId, type ScriptId } from "./balance";
 import { climb, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
 import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type Decision, type GameState, type Phase } from "./game";
+import { canGive, type ChatLine, type InternState } from "./interns";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -33,13 +34,18 @@ export function loadGame(): GameState {
 function upgrade(version: unknown, state: Record<string, unknown>): unknown {
   switch (version) {
     case SAVE_VERSION: return state;
-    case 4: return withSearch(state);
-    case 3: return withSearch(withDisk(state));
-    case 2: return withSearch(withDisk(withGuide(state)));
-    case 1: return withSearch(withDisk(withGuide(fromVersion1(state))));
+    case 5: return withInterns(state);
+    case 4: return withInterns(withSearch(state));
+    case 3: return withInterns(withSearch(withDisk(state)));
+    case 2: return withInterns(withSearch(withDisk(withGuide(state))));
+    case 1: return withInterns(withSearch(withDisk(withGuide(fromVersion1(state)))));
     default: return null;
   }
 }
+
+/** Jusqu'à la 0.15.0, le joueur travaillait seul. */
+const withInterns = (state: Record<string, unknown> | null) =>
+  state && { ...state, interns: {}, runs: Array.isArray(state.runs) ? state.runs.map((run) => (isRecord(run) ? { ...run, intern: null } : run)) : state.runs };
 
 /** Jusqu'à la 0.10.0, File Inspector ne cherchait pas d'autre dossier. */
 const withSearch = (state: Record<string, unknown> | null) => state && { ...state, searchLeftMs: 0 };
@@ -96,7 +102,7 @@ const PHASES: readonly unknown[] = ["waiting", "analyzing", "deciding", "finishe
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  const { seed, disk, phase, processed, done, fileId, folder, right, money, earned, fees, byScripts, crashed, upgrades, analysisLeftMs, searchLeftMs, playedMs, lastDecision, readMail, guide, scripts, runs, log } = value;
+  const { seed, disk, phase, processed, done, fileId, folder, right, money, earned, fees, byScripts, crashed, upgrades, analysisLeftMs, searchLeftMs, playedMs, lastDecision, readMail, guide, scripts, runs, log, interns } = value;
   if (!isCount(disk) || !hasDisk(disk)) return false;
   const isFileId = (id: unknown): id is number => typeof id === "number" && isFileOf(disk, id);
   return (
@@ -124,6 +130,8 @@ function isGameState(value: unknown): value is GameState {
     isCount(right, byHand(value as unknown as GameState)) &&
     Array.isArray(runs) &&
     runs.every((run) => isRecord(run) && isFileId(run.fileId) && isRun(run, value as unknown as GameState)) &&
+    isRecord(interns) &&
+    Object.entries(interns).every(([id, intern]) => balance.interns.list.some((known) => known.id === id && known.disk <= disk) && isIntern(id as InternId, intern, value as unknown as GameState)) &&
     Array.isArray(log) &&
     log.every((entry) => isLogEntry(entry) && (!("fileId" in entry) || isFileId(entry.fileId))) &&
     isDuration(playedMs) &&
@@ -161,18 +169,59 @@ function isScript(id: ScriptId, value: unknown): value is ScriptState {
 
 function isRun(value: unknown, state: GameState): value is Run {
   if (!isRecord(value)) return false;
-  const { script, folder, leftMs, visited, files, earned } = value;
+  const { script, intern, folder, leftMs, visited, files, earned } = value;
   return (
     isScriptId(script) &&
+    (intern === null || (typeof intern === "string" && intern in state.interns)) &&
     state.scripts[script]?.saved === true &&
     typeof folder === "string" &&
     findFolder(folder) !== undefined &&
     isDuration(leftMs) &&
-    leftMs <= scriptMs(state, value.fileId as number) &&
+    leftMs <= scriptMs(state, value.fileId as number, intern as InternId | null) &&
     isCount(visited, filesIn(state.disk)) &&
     isCount(files, visited) &&
     isCount(earned)
   );
+}
+
+/** Un stagiaire a une commande et un seul script en cours, ou ni l'un ni l'autre. */
+function isIntern(id: InternId, value: unknown, state: GameState): value is InternState {
+  if (!isRecord(value)) return false;
+  const { upgrades, order, chat } = value;
+  if (!Array.isArray(upgrades) || new Set(upgrades).size !== upgrades.length || !upgrades.every((upgrade) => isTraining(upgrade))) return false;
+  if (!Array.isArray(chat) || !chat.every(isChatLine)) return false;
+  const runs = state.runs.filter(({ intern }) => intern === id);
+  if (order === null) return runs.length === 0;
+  return (
+    isRecord(order) &&
+    runs.length === 1 &&
+    typeof order.folder === "string" &&
+    order.folder === runs[0].folder &&
+    canGive(state, id, order.folder) &&
+    Array.isArray(order.waiting) &&
+    order.waiting.every((script) => isScriptId(script) && isRepaired(state.scripts[script])) &&
+    isCount(order.visited, filesIn(state.disk)) &&
+    isCount(order.files, order.visited) &&
+    isCount(order.earned) &&
+    isCount(order.fee)
+  );
+}
+
+const isTraining = (id: unknown): boolean => balance.interns.upgrades.some((upgrade) => upgrade.id === id);
+
+function isChatLine(value: unknown): value is ChatLine {
+  if (!isRecord(value) || !isCount(value.n)) return false;
+  switch (value.kind) {
+    case "hello": return true;
+    case "order":
+    case "accepted":
+    case "stop": return typeof value.folder === "string";
+    case "crashed": return isCount(value.fileId) && value.fileId > 0;
+    case "finished":
+    case "stopped": return typeof value.folder === "string" && isCount(value.files) && isCount(value.earned) && isCount(value.fee);
+    case "trained": return isTraining(value.upgrade);
+    default: return false;
+  }
 }
 
 function isLogEntry(value: unknown): value is LogEntry {

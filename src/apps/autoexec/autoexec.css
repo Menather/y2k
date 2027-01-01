@@ -43,7 +43,8 @@
 
 .mosaic { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .mosaic-tiles { flex: 1; min-height: 0; padding: 2px; }
-.mosaic-tiles > div { position: relative; height: 100%; background: #000; overflow: hidden; }
+/* Des milliers de cases : la page se calcule sans elles. */
+.mosaic-tiles > div { contain: strict; position: relative; height: 100%; background: #000; overflow: hidden; }
 .mosaic i { --c: 160 160 160; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, rgb(var(--c)), #fff 60%), rgb(var(--c)) 75%); }
 .mosaic-tiles i { position: absolute; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.6); }
 .mosaic .TXT { --c: 48 160 48; }
@@ -113,6 +114,7 @@
 .phone .crashed .folders-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); font-size: 14px; }
 .phone .log { flex: none; height: 78px; padding: 4px 6px; font-size: 12px; }
 .phone .autoexec-status span { flex: 1 1 auto; padding: 5px 6px; font-size: 14px; text-align: center; }
+.phone .autoexec-status span:first-child { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .phone .autoexec-status span:last-child { display: none; }
 /* Pendant une réparation, le script prend la place du journal et de la barre. Sur un écran très bas, le tout défile. */
 .phone .autoexec:has(.repair) :is(.log, .autoexec-progress) { display: none; }
