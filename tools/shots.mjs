@@ -919,7 +919,8 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator("#icon-messages").dblclick();
   await page.locator(".mail").waitFor();
   await shot("crew-mail");
-  await change(() => ({ money: 9999999, readMail: "recruits", upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 8).map(({ id }) => id)] }));
+  // Un stagiaire a pu commencer entre-temps, à l'ancienne vitesse : ils repartent tous de leur recherche.
+  await change((state) => ({ money: 9999999, readMail: "recruits", runs: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 2000 }])), upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 8).map(({ id }) => id)] }));
   await page.locator("#icon-chat").dblclick();
   // La messagerie s'ouvre sur le candidat ; une fois embauché, il cherche, et le suivant se présente.
   for (const { id, upgrades } of balance.interns.list.slice(1, 4)) {
@@ -977,7 +978,8 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator("#icon-messages").dblclick();
   await page.locator(".mail").waitFor();
   await shot("lineup-mail");
-  await change(() => ({ money: 9999999, readMail: "volunteers", upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 9).map(({ id }) => id)] }));
+  // Un stagiaire a pu commencer entre-temps, à l'ancienne vitesse : ils repartent tous de leur recherche.
+  await change((state) => ({ money: 9999999, readMail: "volunteers", runs: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 2000 }])), upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 9).map(({ id }) => id)] }));
   await page.locator("#icon-chat").dblclick();
   // La messagerie s'ouvre sur le candidat ; une fois embauché, il cherche, et le suivant se présente.
   for (const { id, upgrades } of balance.interns.list.slice(4)) {

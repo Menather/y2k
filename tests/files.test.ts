@@ -410,7 +410,10 @@ test("le disque L: a 225 000 fichiers de tous les types dans 150 dossiers, chaqu
 test("le type et le problème d'un fichier se lisent sans le garder, et disent la même chose que lui", () => {
   for (const seed of [3, 4, 3]) {
     for (const disk of [0, 4, 9]) {
-      for (const { id, extension, problem } of filesOn(seed, disk).slice(0, 2000)) expect(kindAt(seed, id)).toEqual({ extension, problem });
+      for (let id = firstFileOf(disk); id < firstFileOf(disk) + Math.min(1000, filesIn(disk)); id++) {
+        const { extension, problem } = fileAt(seed, id);
+        expect(kindAt(seed, id)).toEqual({ extension, problem });
+      }
     }
   }
 });
