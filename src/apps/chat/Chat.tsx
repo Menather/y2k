@@ -4,7 +4,7 @@ import {
   type ChatLine, type GameState, type InternId,
 } from "../../game";
 import { moveFocus } from "../../desktop/Menu";
-import { chatText as t, clock, count, fill } from "../../text";
+import { chatText as t, clock, count, fill, messagesText } from "../../text";
 import { Folders } from "../autoexec/Folders";
 import { Button } from "../inspector/Button";
 import { act, useGame, useGameClock } from "../session";
@@ -17,7 +17,7 @@ export function Chat() {
   const game = useGame();
   useGameClock();
   const contacts = internsOn(game);
-  const [id, setId] = useState<InternId>(contacts[0]);
+  const [id, setId] = useState<InternId>(() => contacts.find((contact) => needsPlayer(game, contact)) ?? contacts[0]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export function Chat() {
       <div className="chat-panes">
         <div className="chat-side">
           <nav
-            className="chat-contacts sunken"
+            className={`chat-contacts sunken${contacts.length > 2 ? " many" : ""}`}
             aria-label={t.interns}
             onKeyDown={(event) => {
               if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
@@ -76,8 +76,8 @@ export function Chat() {
             <h2>{t.interns}</h2>
             {contacts.map((contact) => (
               <button key={contact} type="button" aria-current={contact === id || undefined} onClick={() => { setId(contact); setChosen(null); setPicking(false); }}>
-                <Face away={!game.interns[contact]} />
-                <span>{t.names[contact]}</span>
+                <Face id={contact} away={!game.interns[contact]} />
+                <span>{t.names[contact]}{canAfford(game, contact) && <b role="img" aria-label={t.needsYou}>$</b>}</span>
                 <small>{statusOf(game, contact)}</small>
               </button>
             ))}
@@ -86,7 +86,7 @@ export function Chat() {
             <section className={`chat-training${purchase.enabled ? " available" : ""}`} aria-label={t.training}>
               <h2>{t.training}</h2>
               {training
-                ? <><p className="chat-lesson">{t.upgrades[training.id].name}</p><p>{fill(t.upgrades[training.id].effect, { intern: name, percent: String(Math.round((training.faster ?? 0) * 100)), before: seconds(internSearchMs(game, id)), after: seconds(training.searchMs ?? 0) })}</p></>
+                ? <><p className="chat-lesson">{t.upgrades[training.id].name}</p><p>{fill(t.upgrades[training.id].effect, { intern: name, manager: messagesText.manager, percent: String(Math.round((training.faster ?? 0) * 100)), before: seconds(internSearchMs(game, id)), after: seconds(training.searchMs ?? 0) })}</p></>
                 : <p>{fill(t.noTraining, { intern: name, count: count(intern.upgrades.length) })}</p>}
               {buyButton}
             </section>
@@ -111,9 +111,9 @@ export function Chat() {
             <Conversation game={game} id={id} lines={intern.chat} />
           ) : (
             <div className={`chat-offer sunken${purchase.enabled ? " available" : ""}`}>
-              <Face away={false} />
+              <Face id={id} away={false} />
               <p className="chat-lesson">{name}</p>
-              <p>{t.offers[id]}</p>
+              <p>{fill(t.offers[id], { search: seconds(internSearchMs(game, id)) })}</p>
               {buyButton}
             </div>
           )}
@@ -135,6 +135,11 @@ export function Chat() {
     </div>
   );
 }
+
+/** Il y a de quoi l'embaucher ou le former. */
+const canAfford = (game: GameState, id: InternId): boolean => canHire(game, id) || canTrain(game, id);
+/** Celui que montre la messagerie à son ouverture : il attend un dossier, ou un achat. */
+const needsPlayer = (game: GameState, id: InternId): boolean => canAfford(game, id) || (game.interns[id]?.order === null && !isSearching(game, id));
 
 const seconds = (ms: number): string => String(ms / 1000);
 
@@ -161,7 +166,7 @@ function Conversation({ game, id, lines }: { game: GameState; id: InternId; line
         return (
           <div key={line.n} className={mine ? "mine" : undefined}>
             {!same && <b>{mine ? t.youSay : fill(t.says, { name: intern })}</b>}
-            <p>{wordsOf(game.seed, line, intern)}</p>
+            <p>{wordsOf(game.seed, line, id)}</p>
           </div>
         );
       })}
@@ -171,18 +176,17 @@ function Conversation({ game, id, lines }: { game: GameState; id: InternId; line
 
 const isMine = ({ kind }: ChatLine): boolean => kind === "order" || kind === "stop" || kind === "wait";
 
-function wordsOf(seed: number, line: ChatLine, intern: string): string {
+function wordsOf(seed: number, line: ChatLine, id: InternId): string {
   if (line.kind === "trained") return t.upgrades[line.upgrade].line;
   // Une commande donne trois lignes, toujours dans le même ordre : sans ce mélange, les mêmes phrases reviendraient.
-  const choices = t.lines[line.kind];
+  const choices = line.kind === "order" || line.kind === "stop" || line.kind === "wait" ? t.playerLines[line.kind] : t.lines[id][line.kind];
   const model = choices[(line.n * 7 + Math.floor(line.n / 3)) % choices.length];
+  const folder = "folder" in line ? line.folder : "";
+  const names = { intern: t.names[id], manager: messagesText.manager, folder };
   switch (line.kind) {
-    case "hello": return fill(model, { intern });
-    case "crashed": return fill(model, { file: fileAt(seed, line.fileId).name });
+    case "crashed": return fill(model, { ...names, file: fileAt(seed, line.fileId).name });
     case "finished":
-    case "stopped": return fill(model, { folder: line.folder, files: count(line.files), net: count(line.earned - line.fee) });
-    case "wait":
-    case "waiting": return model;
-    default: return fill(model, { folder: line.folder });
+    case "stopped": return fill(model, { ...names, files: count(line.files), net: count(line.earned - line.fee) });
+    default: return fill(model, names);
   }
 }

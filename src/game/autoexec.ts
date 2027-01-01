@@ -69,14 +69,15 @@ export const feeOn = (earned: number): number => Math.round(earned * balance.aut
 
 const ownedUpgrades = (state: GameState) =>
   balance.autoexec.upgrades.filter(({ id }) => (state.upgrades as readonly AutoUpgradeId[]).includes(id));
-/** Durée d'un fichier dans un script, selon son type, les améliorations possédées et qui l'a lancé. */
+/** Durée d'un fichier dans un script, selon son type, les améliorations possédées, le disque et qui l'a lancé. */
 export const scriptMs = (state: GameState, fileId: number, intern: InternId | null = null): number => {
   const type = fileAt(state.seed, fileId).extension;
   // Le temps restant additionne des milliers de fichiers : chaque type ne se calcule qu'une fois par liste d'achats.
   let times = durations.get(state.upgrades);
   if (!times) durations.set(state.upgrades, (times = {}));
   const ms = (times[type] ??= Math.round(balance.autoexec.fileMs[type] / speedOf(state, type)));
-  return intern === null ? ms : Math.round(ms / internSpeed(state, intern));
+  const slow = ms * (balance.disks[state.disk - 1]?.slowness ?? 1);
+  return Math.round(intern === null ? slow : slow / internSpeed(state, intern));
 };
 const durations = new WeakMap<GameState["upgrades"], Partial<Record<Extension, number>>>();
 const speedOf = (state: GameState, type: Extension): number =>

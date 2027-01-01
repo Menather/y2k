@@ -14,8 +14,9 @@ const DISKS = [
   { name: "I:", processed: 40_000, remaining: 921_450, extras: 6 },
   // Sur J:, un joueur lent laisse aussi les trois dernières améliorations de scripts.
   { name: "J:", processed: 75_000, remaining: 846_450, extras: 9 },
+  { name: "K:", processed: 125_000, remaining: 721_450, extras: 9 },
 ];
-const shop: { id: keyof DiskPlay["bought"]; cost: number; disk?: number }[] = [...balance.interns.list, ...balance.interns.upgrades.map((upgrade) => ({ disk: 6, ...upgrade })), ...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
+const shop: { id: keyof DiskPlay["bought"]; cost: number; disk?: number }[] = [...balance.interns.list, ...balance.interns.list.flatMap(({ disk, upgrades }) => upgrades.map((upgrade) => ({ disk, ...upgrade }))), ...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
 export const TIMEOUT_MS = 240_000;
 

@@ -21,7 +21,8 @@ const parentOf = (path: string): string | null => (path.includes("\\") ? path.sl
 export const foldersOf = (disk: Disk): readonly Folder[] => trees[disk];
 export const filesIn = (disk: Disk): number => (disk === 0 ? balance.demoFiles : balance.disks[disk - 1].files);
 /** Numéro du premier fichier d'un disque : les disques se suivent sans trou. */
-export const firstFileOf = (disk: Disk): number => (disk === 0 ? 1 : firstFileOf(disk - 1) + filesIn(disk - 1));
+export const firstFileOf = (disk: Disk): number => firsts[disk];
+const firsts: readonly number[] = balance.disks.reduce((all, _, index) => [...all, all[index] + filesIn(index)], [1]);
 /** Les types de fichiers d'un disque. */
 export const extensionsOn = (disk: Disk): Extension[] => Object.keys(disk === 0 ? balance.families : balance.disks[disk - 1].weights) as Extension[];
 export const hasDisk = (disk: Disk): boolean => disk <= balance.disks.length;
@@ -51,7 +52,8 @@ function buildFolders(paths: string[], sizes: number[], firstId: number): Folder
 
 const all = trees.flat();
 const byPath = new Map(all.map((folder) => [folder.path, folder]));
-const byFile = new Map(all.flatMap(({ path, files }) => files.map((id) => [id, path])));
+/** Les dossiers qui contiennent des fichiers, dans l'ordre des numéros : chacun en a une suite sans trou. */
+const filled = all.filter(({ files }) => files.length > 0).sort((a, b) => a.files[0] - b.files[0]);
 
 export function diskOf(id: number): Disk {
   let disk = balance.disks.length;
@@ -65,7 +67,18 @@ export const findFolder = (path: string): Folder | undefined => byPath.get(path)
 export function folderOf(id: number): string {
   const disk = diskOf(id);
   const first = firstFileOf(disk);
-  return byFile.get(((id - first) % filesIn(disk)) + first)!;
+  return holderOf(((id - first) % filesIn(disk)) + first);
+}
+
+/** Le dernier dossier qui commence avant ce fichier, ou par lui. */
+function holderOf(id: number): string {
+  let [low, high] = [0, filled.length - 1];
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (filled[middle].files[0] <= id) low = middle;
+    else high = middle - 1;
+  }
+  return filled[low].path;
 }
 
 /** Numéros des fichiers d'un dossier et de tout ce qu'il contient, dans l'ordre. */
@@ -93,7 +106,7 @@ export function addDone(done: Done, id: number): Done {
   const counts = lefts.get(done);
   if (counts && next !== done) {
     lefts.delete(done);
-    for (let path = byFile.get(id) ?? null; path; path = parentOf(path)) if (counts.has(path)) counts.set(path, counts.get(path)! - 1);
+    for (let path: string | null = holderOf(id); path; path = parentOf(path)) if (counts.has(path)) counts.set(path, counts.get(path)! - 1);
     lefts.set(next, counts);
   }
   return next;

@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers) et le septième (J:, lundi 27 décembre, 75 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers), le septième (J:, lundi 27 décembre, 75 000 fichiers) et le huitième (K:, mercredi 29 décembre, 125 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -164,9 +164,24 @@ Le joueur garde tout. Les fichiers sont rangés dans 100 dossiers, par service. 
 4. Sa recherche se voit dans la discussion, avec son temps restant, et dans File Inspector. Elle continue fenêtres fermées, et dans un autre onglet. Sur un disque suivant, il s'y met dès l'arrivée.
 5. Six leçons, une sur deux, le rendent 15 % plus rapide.
 6. Seize améliorations de scripts, et six de la paie à la main, 10 % chacune. Un joueur moyen ou lent n'achète pas tout ici : le reste passe en vente sur le disque suivant. Toujours sept scripts à la fois.
-7. Un seul stagiaire : les suivants arrivent plus tard.
+7. Un seul stagiaire : les suivants arrivent sur K:.
 
 Durée simulée : 17 à 33 minutes, 23 pour un joueur moyen, dont environ 185 fichiers à la main, 90 lancements et seulement 4 dossiers confiés. « Initiative » dans la première minute, la dernière leçon de recherche vers la 15e, un achat toutes les 45 secondes environ.
+
+# Le huitième disque : K:, 125 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 125 dossiers, par service. Pas de nouveau type de fichier, mais une grande part de DLL. La nouveauté : une équipe. Trois stagiaires rejoignent Kevin. Leurs noms, leurs caractères et leurs leçons sont proposés au directeur créatif, pas encore validés.
+
+1. Mr Sylvester présente le disque, puis les candidats, en deux bulles.
+2. Le disque a pris l'eau : tous les scripts, ceux du joueur et ceux des stagiaires, y prennent deux fois plus de temps.
+3. Les candidats se présentent un par un dans MillenniChat : l'embauche du premier montre le suivant.
+4. Ils arrivent déjà formés : ils prennent un service entier, et trouvent seuls le suivant. Tiffany, très organisée, cherche 30 secondes. Walter, retraité revenu au bureau, est le plus lent et cherche 90 secondes. Brad, le sportif, est le plus rapide et cherche 60 secondes.
+5. Chacun a son visage, sa façon d'écrire et ses six leçons : quatre fois 25 % plus vite, et la recherche raccourcie, à 5 secondes environ à la fin. Walter a trois leçons de chaque.
+6. Deux stagiaires ne prennent jamais le même service, tant qu'il en reste un libre. Ensuite, ils aident un collègue dans le dossier où il reste le plus à faire.
+7. Dans la liste des contacts, un $ signale celui qu'il y a de quoi embaucher ou former. Un stagiaire qui enchaîne seul ses dossiers ne fait plus de bruit.
+8. Seize améliorations de scripts, et six de la paie à la main, 5 % chacune, de plus en plus chères : elles occupent les joueurs rapides, et restent en vente sur le disque suivant. Toujours sept scripts à la fois.
+
+Durée simulée : 21 à 40 minutes, 31 pour un joueur moyen, dont environ 350 fichiers à la main, 50 lancements et 3 dossiers confiés. Tiffany dans la première minute, Walter vers la 3e, Brad vers la 12e, puis un achat toutes les 40 secondes environ, le dernier dans la dernière minute.
 
 # Sur téléphone
 
@@ -178,7 +193,7 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 4. File Inspector a deux onglets, « File » et « Upgrades ». AutoExec 2000 en a trois, « Scripts », « Upgrades » et « Run ». Un $ sur un onglet : il y a de quoi y acheter.
 5. MillenniOS Explorer montre un dossier à la fois, sans l'arborescence.
 6. L'aperçu d'un fichier va tout seul jusqu'au problème, une fois l'analyse finie.
-7. MillenniChat montre le contact, la discussion, puis les boutons. Pas d'onglets.
+7. MillenniChat montre les contacts, la discussion, puis les boutons. Pas d'onglets. Dès trois contacts, leurs visages se rangent de front.
 8. Mr Sylvester parle sous ce qu'il montre, ou au-dessus, et ouvre le bon onglet.
 
 # Au programme
@@ -194,7 +209,7 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, d'autres stagiaires, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
+Pas encore : les disques suivants et leurs derniers stagiaires, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
 
 # Réussite
 

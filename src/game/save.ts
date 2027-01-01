@@ -3,7 +3,7 @@ import { balance, type InternId, type ScriptId } from "./balance";
 import { isDone, isDoneList, type Done } from "./done";
 import { climb, doneOf, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
 import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type Decision, type GameState, type Phase } from "./game";
-import { canGive, internSearchMs, type ChatLine, type InternState } from "./interns";
+import { canGive, findIntern, internSearchMs, type ChatLine, type InternState } from "./interns";
 
 export const SAVE_KEY = "y2k.save";
 const SAVE_VERSION = 7;
@@ -194,8 +194,8 @@ function isRun(value: unknown, state: GameState): value is Run {
 function isIntern(id: InternId, value: unknown, state: GameState): value is InternState {
   if (!isRecord(value)) return false;
   const { upgrades, order, chat, searchLeftMs } = value;
-  if (!Array.isArray(upgrades) || new Set(upgrades).size !== upgrades.length || !upgrades.every((upgrade) => isTraining(upgrade))) return false;
-  if (!Array.isArray(chat) || !chat.every(isChatLine)) return false;
+  if (!Array.isArray(upgrades) || new Set(upgrades).size !== upgrades.length || !upgrades.every((upgrade) => isTraining(id, upgrade))) return false;
+  if (!Array.isArray(chat) || !chat.every((line) => isChatLine(id, line))) return false;
   if (!isDuration(searchLeftMs) || searchLeftMs > (order === null ? internSearchMs(state, id) : 0)) return false;
   const runs = state.runs.filter(({ intern }) => intern === id);
   if (order === null) return runs.length === 0;
@@ -214,9 +214,9 @@ function isIntern(id: InternId, value: unknown, state: GameState): value is Inte
   );
 }
 
-const isTraining = (id: unknown): boolean => balance.interns.upgrades.some((upgrade) => upgrade.id === id);
+const isTraining = (intern: InternId, id: unknown): boolean => findIntern(intern).upgrades.some((upgrade) => upgrade.id === id);
 
-function isChatLine(value: unknown): value is ChatLine {
+function isChatLine(intern: InternId, value: unknown): value is ChatLine {
   if (!isRecord(value) || !isCount(value.n)) return false;
   switch (value.kind) {
     case "hello": return true;
@@ -229,7 +229,7 @@ function isChatLine(value: unknown): value is ChatLine {
     case "crashed": return isCount(value.fileId) && value.fileId > 0;
     case "finished":
     case "stopped": return typeof value.folder === "string" && isCount(value.files) && isCount(value.earned) && isCount(value.fee);
-    case "trained": return isTraining(value.upgrade);
+    case "trained": return isTraining(intern, value.upgrade);
     default: return false;
   }
 }

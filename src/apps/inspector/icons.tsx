@@ -287,6 +287,36 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#000" d="M9 1h2v1h3v1h3v1h2v3h-1v9h1v3H1v-3h1V7H1V4h2V3h3V2h3z" /><path fill="#f0e8d0" d="M9 2h2v1h3v1h3v2H3V4h3V3h3zM3 7h2v9H3zM7 7h2v9H7zM11 7h2v9h-2zM15 7h2v9h-2z" /><path fill="#b0a080" d="M2 17h16v1H2zM5 7h1v9H5zM9 7h1v9H9zM13 7h1v9h-1z" /><path fill="#ffc000" d="M9 3h2v2H9z" />
     </>
   ),
+  autograph: (
+    <>
+      <path fill="#000" d="M15 1h3v3h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H7V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2h1z" /><path fill="#0050a0" d="M15 2h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1V9H9V8h1V7h1V6h1V5h1V4h1V3h1z" /><path fill="#ffc000" d="M8 9h1v1h1v1H8z" /><path fill="#fff" d="M1 13h18v6H1z" /><path fill="#0050a0" d="M3 16h1v-2h1v3h1v-2h1v2h1v-1h2v1h1v-2h1v2h2v-1h2v1h-1v1H3z" />
+    </>
+  ),
+  waxFigure: (
+    <>
+      <path fill="#000" d="M7 1h6v1h1v6h-1v1h2v1h1v6h2v3H2v-3h2v-6h1V9h2V8H6V2h1z" /><path fill="#ffe0a0" d="M7 3h6v5H7zM9 8h2v1H9z" /><path fill="#604000" d="M7 2h6v1H7z" /><path fill="#000" d="M8 4h1v1H8zM11 4h1v1h-1zM8 6h4v1H8z" /><path fill="#0050a0" d="M5 10h10v6H5z" /><path fill="#ffc000" d="M3 17h14v1H3z" /><path fill="#ffe0a0" d="M13 8h1v3h-1zM12 12h1v2h-1z" />
+    </>
+  ),
+  anthem: (
+    <>
+      <path fill="#604000" d="M3 1h1v18H3z" /><path fill="#ffc000" d="M2 1h3v1H2z" /><path fill="#000" d="M4 2h14v10H4z" /><path fill="#d02020" d="M4 3h13v8H4z" /><path fill="#fff" d="M10 4h5v5h-2V6h-2v4H9V8h1z" />
+    </>
+  ),
+  parade: (
+    <>
+      <path fill="#000" d="M3 7h14v8H3z" /><path fill="#d02020" d="M4 8h12v6H4z" /><path fill="#fff" d="M4 8h12v1H4zM4 13h12v1H4z" /><path fill="#ffc000" d="M5 9h1v1h1v1h1v1h1v1H8v-1H7v-1H6v-1H5zM14 9h1v1h-1v1h-1v1h-1v1h-1v-1h1v-1h1v-1h1z" /><path fill="#604000" d="M2 1h1v1h1v1h1v1h1v1h1v1H6V5H5V4H4V3H3V2H2zM17 1h1v1h-1v1h-1v1h-1v1h-1v1h-1V5h1V4h1V3h1V2h1z" /><path fill="#00a820" d="M1 16h2v2H1zM9 17h2v2H9z" /><path fill="#ff70b0" d="M5 17h2v2H5zM17 16h2v2h-2z" /><path fill="#40a0ff" d="M13 17h2v2h-2z" />
+    </>
+  ),
+  bridge: (
+    <>
+      <path fill="#80c8ff" d="M0 15h20v4H0z" /><path fill="#fff" d="M2 16h4v1H2zM11 17h5v1h-5z" /><path fill="#a02020" d="M4 2h2v15H4zM14 2h2v15h-2zM0 11h20v2H0z" /><path fill="#601010" d="M0 13h20v1H0z" /><path fill="#a02020" d="M0 7h2v1H0zM2 5h1v2H2zM3 3h1v2H3zM6 4h1v2H6zM7 6h1v2H7zM8 8h4v1H8zM12 6h1v2h-1zM13 4h1v2h-1zM16 3h1v2h-1zM17 5h1v2h-1zM18 7h2v1h-2zM2 8h1v3H2zM8 9h1v2H8zM11 9h1v2h-1zM17 8h1v3h-1z" />
+    </>
+  ),
+  planet: (
+    <>
+      <path fill="#000" d="M7 3h6v1h2v2h1v2h3v3h-2v1h-1v2h-1v2h-2v1H7v-1H5v-2H4v-1H1v-3h2V8h1V6h1V4h2z" /><path fill="#9060d0" d="M7 4h6v2h2v7h-2v3H7v-2H5V6h2z" /><path fill="#c8a0ff" d="M7 5h3v1H8v2H6V6h1z" /><path fill="#ffc000" d="M2 11h3v1h4v-1h4v-1h3V9h2v1h-2v1h-2v1h-4v1H5v-1H2z" /><path fill="#fff" d="M1 2h1v1H1zM17 2h1v1h-1zM17 17h1v1h-1zM3 17h1v1H3z" />
+    </>
+  ),
   street: (
     <>
       <path fill="#404040" d="M9 1h2v18H9z" /><path fill="#000" d="M1 3h16l2 3-2 3H1z" /><path fill="#0050a0" d="M2 4h14l1 2-1 2H2z" /><path fill="#fff" d="M4 5h3v1H4zM8 5h2v1H8zM11 5h4v1h-4zM4 7h8V6H4z" /><path fill="#000" d="M5 11h10v5H5z" /><path fill="#fff" d="M6 12h8v3H6z" /><path fill="#d02020" d="M7 12h6v1H7zM9 13h2v2H9z" />

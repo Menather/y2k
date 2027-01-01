@@ -106,7 +106,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
   const interns = withUpgrades ? balance.interns.list : [];
   const shop: { id: keyof DiskPlay["bought"]; cost: number; can: () => boolean; buy: () => GameState }[] = [
     ...interns.map(({ id, cost }) => ({ id, cost, can: () => canHire(state, id), buy: () => hire(state, id) })),
-    ...interns.flatMap((intern) => balance.interns.upgrades.map(({ id, cost }) => ({ id, cost, can: () => nextTraining(state, intern.id)?.id === id && canTrain(state, intern.id), buy: () => train(state, intern.id) }))),
+    ...interns.flatMap((intern) => intern.upgrades.map(({ id, cost }) => ({ id, cost, can: () => nextTraining(state, intern.id)?.id === id && canTrain(state, intern.id), buy: () => train(state, intern.id) }))),
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
     ...(withUpgrades ? [...balance.manualUpgrades, ...upgrades] : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
   ].filter(({ id }) => !state.scripts[id as ScriptId] && !state.upgrades.includes(id as UpgradeId)).sort((a, b) => (scriptsFirst ? Number(isScriptId(b.id)) - Number(isScriptId(a.id)) : 0) || a.cost - b.cost);

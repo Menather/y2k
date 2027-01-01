@@ -11,7 +11,8 @@ export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "bis
   | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle"
   | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street"
   | "carpet" | "arms" | "perfume" | "bodyguard" | "paparazzi" | "statue"
-  | "crown" | "biography" | "postage" | "fountain" | "orchestra" | "museum";
+  | "crown" | "biography" | "postage" | "fountain" | "orchestra" | "museum"
+  | "autograph" | "waxFigure" | "anthem" | "parade" | "bridge" | "planet";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
@@ -25,11 +26,16 @@ export type AutoUpgradeId =
   | "abbreviations" | "schedule" | "groupPhoto" | "estimates" | "fireDrill" | "lastPage" | "seventhScript" | "heavyAccountant" | "bobsleigh"
   | "lieDetector" | "trolley" | "openPlan" | "stickers" | "corridor" | "pistol" | "cpu7"
   | "shorthand" | "conveyor" | "passport" | "calculator" | "trampoline" | "speedReading" | "rowing" | "grease" | "walkway"
-  | "fingerprints" | "apprentice" | "showers" | "xray" | "airplanes" | "metronome" | "cpu8";
-/** Les stagiaires, et leurs améliorations, vendues dans leur discussion. */
-export type InternId = "first";
+  | "fingerprints" | "apprentice" | "showers" | "xray" | "airplanes" | "metronome" | "cpu8"
+  | "initials" | "zipLine" | "blink" | "pie" | "espresso" | "spoilers" | "slide" | "suitcase" | "hats"
+  | "handshake" | "bookmarks" | "wheelbarrow" | "rod" | "dominoes" | "drum" | "cpu9";
+/** Les stagiaires, et leurs améliorations, vendues dans leur discussion. Chacun a les siennes. */
+export type InternId = "first" | "second" | "third" | "fourth";
 export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "busPass" | "lunch" | "promise" | "letter" | "senior"
-  | "initiative" | "secondMouse" | "floorPlan" | "wheels" | "compass" | "shortTie" | "arrows" | "sleepingBag" | "skates" | "deskPlant" | "firePole" | "month" | "memory";
+  | "initiative" | "secondMouse" | "floorPlan" | "wheels" | "compass" | "shortTie" | "arrows" | "sleepingBag" | "skates" | "deskPlant" | "firePole" | "month" | "memory"
+  | "highlighters" | "calendar" | "secondPhone" | "masterKey" | "jobTitle" | "management"
+  | "largeFont" | "tea" | "typewriter" | "blueprints" | "shortLetters" | "addressBook"
+  | "whistle" | "runningShoes" | "proteinBars" | "scoreboard" | "teamBus" | "trophy";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
 export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll" | "dat";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
@@ -86,6 +92,14 @@ export interface Intern {
   cost: number;
   /** Premier disque où il s'embauche. */
   disk: Disk;
+  /** Sa vitesse à l'embauche : 0.5, deux fois plus lent que le joueur. */
+  speed: number;
+  /** Il arrive en sachant chercher son prochain dossier, en autant de temps. */
+  searchMs?: number;
+  /** Il arrive en sachant prendre un service entier. */
+  subfolders?: boolean;
+  /** Ses leçons, vendues une par une, dans cet ordre. */
+  upgrades: InternUpgrade[];
 }
 
 export interface InternUpgrade {
@@ -133,6 +147,8 @@ export interface Balance {
     puzzlingShare?: number;
     /** Part des fichiers sur lesquels un script plante : ils restent à traiter à la main. */
     crashShare: number;
+    /** Un disque lent : chaque fichier y demande d'autant plus de temps aux scripts. 1.5, moitié plus long. Sans numéro : 1. */
+    slowness?: number;
   }[];
   autoexec: {
     /** Durée d'un fichier dans un script, selon son type, sans amélioration. */
@@ -146,13 +162,10 @@ export interface Balance {
     upgrades: Upgrade<AutoUpgradeId>[];
   };
   interns: {
-    /** Vitesse d'un stagiaire sans amélioration : 0.5, deux fois plus lent que le joueur. */
-    speed: number;
     /** Lignes gardées par une discussion. */
     chatLines: number;
+    /** Dans l'ordre des embauches. */
     list: Intern[];
-    /** Les mêmes pour chaque stagiaire, vendues une par une, dans cet ordre. */
-    upgrades: InternUpgrade[];
   };
 }
 
