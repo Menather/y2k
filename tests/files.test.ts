@@ -312,6 +312,28 @@ test("les DAT arrivent avec le disque H:, 20 000 fichiers dans 60 dossiers, chaq
   expect(share).toBeLessThan(0.55);
 });
 
+test("le disque I: a 40 000 fichiers de tous les types dans 80 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[5].folders.length).toBe(text.game.disks[5].length);
+  expect(foldersOf(6).filter((folder) => folder.files.length > 0)).toHaveLength(80);
+  expect(filesLeft([], "I:")).toBe(40_000);
+  const files = filesOn(1999, 6);
+  expect(new Set([0, 1, 2, 3, 4, 5].flatMap((disk) => filesOn(1999, disk)).concat(files).map(({ name }) => name)).size).toBe(78_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  for (const file of files) {
+    expect(file.path).toBe(folderOf(file.id));
+    if (file.copyOf) expect(byId.get(file.sourceId)).toMatchObject({ name: file.copyOf, correctAction: "validate", path: file.path });
+  }
+  for (const type of Object.keys(balance.families)) {
+    const share = files.filter(({ extension }) => extension === type).length / files.length;
+    expect(share, type).toBeGreaterThan(0.08);
+    expect(share, type).toBeLessThan(0.18);
+  }
+  // Ce que le joueur seul sait faire : rare, et de deux sortes.
+  const count = (problem: string, extension: string) => files.filter((file) => file.problem === problem && file.extension === extension).length;
+  expect(count("unknown", "DAT")).toBeGreaterThan(20);
+  expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
+});
+
 test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce l'analyse", () => {
   const unlabeled = filesOn(1999, 5).filter(({ extension }) => extension === "DAT");
   expect(new Set(unlabeled.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty", "unknown", "duplicate"]));

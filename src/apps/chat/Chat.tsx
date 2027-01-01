@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  canGive, canHire, canOrder, canTrain, fileAt, giveOrder, hire, internsOn, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn, balance,
+  type ChatLine, type GameState, type InternId,
+} from "../../game";
+import { moveFocus } from "../../desktop/Menu";
+import { chatText as t, clock, count, fill } from "../../text";
+import { Folders } from "../autoexec/Folders";
+import { Button } from "../inspector/Button";
+import { act, useGame, useGameClock } from "../session";
+import { useShortcuts } from "../shortcuts";
+import "./chat.css";
+import { Face } from "./Face";
+
+/** La messagerie : un stagiaire par contact, et sa discussion. Le joueur parle en confiant un dossier. */
+export function Chat() {
+  const game = useGame();
+  useGameClock();
+  const contacts = internsOn(game);
+  const [id, setId] = useState<InternId>(contacts[0]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  const name = t.names[id];
+  const intern = game.interns[id];
+  const order = intern?.order;
+  const progress = orderProgress(game, id);
+  // Le dossier fini laisse la place au suivant : le confier ne demande qu'un clic.
+  const folder = order?.folder ?? (intern ? (chosen && canOrder(game, id, chosen) ? chosen : suggestFolder(game, id)) : null);
+  const training = nextTraining(game, id);
+  const price = intern ? training?.cost : balance.interns.list.find((known) => known.id === id)!.cost;
+
+  const commands = [
+    { label: t.folder, enabled: Boolean(intern) && !order && folder !== null, run: () => setPicking(!picking) },
+    {
+      label: t.send,
+      enabled: folder !== null && canOrder(game, id, folder),
+      run: () => {
+        setPicking(false);
+        setChosen(null);
+        act((current) => giveOrder(current, id, folder!));
+      },
+    },
+    { label: t.stop, enabled: Boolean(order), run: () => act((current) => stopOrder(current, id)) },
+    intern
+      ? { label: t.buy, enabled: canTrain(game, id), run: () => act((current) => train(current, id)) }
+      : { label: t.hire, enabled: canHire(game, id), run: () => act((current) => hire(current, id)) },
+  ];
+  const [pick, send, stop, purchase] = commands;
+  useShortcuts(root, commands);
+  const buyButton = price !== undefined && <Button label={fill(purchase.label, { cost: count(price) })} disabled={!purchase.enabled} onClick={purchase.run} />;
+
+  return (
+    <div
+      className="chat"
+      ref={root}
+      tabIndex={-1}
+      data-autofocus
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && picking) setPicking(false);
+      }}
+    >
+      <div className="chat-panes">
+        <div className="chat-side">
+          <nav
+            className="chat-contacts sunken"
+            aria-label={t.interns}
+            onKeyDown={(event) => {
+              if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
+            }}
+          >
+            <h2>{t.interns}</h2>
+            {contacts.map((contact) => (
+              <button key={contact} type="button" aria-current={contact === id || undefined} onClick={() => { setId(contact); setChosen(null); setPicking(false); }}>
+                <Face away={!game.interns[contact]} />
+                <span>{t.names[contact]}</span>
+                <small>{statusOf(game, contact)}</small>
+              </button>
+            ))}
+          </nav>
+          {intern && (
+            <section className={`chat-training${purchase.enabled ? " available" : ""}`} aria-label={t.training}>
+              <h2>{t.training}</h2>
+              {training
+                ? <><p className="chat-lesson">{t.upgrades[training.id].name}</p><p>{fill(t.upgrades[training.id].effect, { intern: name, percent: String(Math.round((training.faster ?? 0) * 100)) })}</p></>
+                : <p>{fill(t.noTraining, { intern: name, count: count(intern.upgrades.length) })}</p>}
+              {buyButton}
+            </section>
+          )}
+        </div>
+        <div className="chat-main">
+          {picking && !order ? (
+            <Folders
+              game={game}
+              title={fill(t.pickFolder, { intern: name })}
+              columns={{ ...t.columns, found: fill(t.columns.found, { intern: name }) }}
+              allowed={(path) => canGive(game, id, path)}
+              found={(path) => workIn(game, path)}
+              folder={folder}
+              choose={(path) => {
+                setChosen(path);
+                setPicking(false);
+                root.current?.querySelector<HTMLElement>(".chat-send")?.focus();
+              }}
+            />
+          ) : intern ? (
+            <Conversation game={game} id={id} lines={intern.chat} />
+          ) : (
+            <div className={`chat-offer sunken${purchase.enabled ? " available" : ""}`}>
+              <Face away={false} />
+              <p className="chat-lesson">{name}</p>
+              <p>{t.offers[id]}</p>
+              {buyButton}
+            </div>
+          )}
+          <div className="chat-bar">
+            <Button className={`chat-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: folder ?? t.noFolder })} disabled={!pick.enabled} onClick={pick.run} />
+            <Button className="chat-send" label={send.label} disabled={!send.enabled} onClick={send.run} />
+            <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
+          </div>
+          <div className="chat-progress sunken" aria-hidden="true">
+            <div style={{ clipPath: `inset(0 ${progress ? 100 - (100 * progress.visited) / progress.total : 100}% 0 0)` }} />
+          </div>
+        </div>
+      </div>
+      <div className="chat-status">
+        <span>{progress ? fill(t.progress, { files: count(progress.files), total: count(progress.total) }) : fill(intern ? t.idle : t.off, { intern: name })}</span>
+        <span>{progress ? fill(t.timeLeft, { time: clock(progress.leftMs) }) : t.noTime}</span>
+        <b>{fill(t.money, { money: count(game.money) })}</b>
+      </div>
+    </div>
+  );
+}
+
+function statusOf(game: GameState, id: InternId): string {
+  if (!game.interns[id]) return t.status.forHire;
+  const progress = orderProgress(game, id);
+  return progress ? fill(t.status.busy, { time: clock(progress.leftMs) }) : t.status.idle;
+}
+
+/** La discussion, la dernière ligne toujours visible. */
+function Conversation({ game, id, lines }: { game: GameState; id: InternId; lines: readonly ChatLine[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const last = lines.at(-1)?.n;
+  useEffect(() => {
+    box.current!.scrollTop = box.current!.scrollHeight;
+  }, [id, last]);
+  const intern = t.names[id];
+  return (
+    <div className="chat-lines sunken" ref={box} role="log" aria-label={fill(t.conversation, { intern })} tabIndex={0}>
+      {lines.map((line, index) => {
+        const mine = isMine(line);
+        const same = index > 0 && isMine(lines[index - 1]) === mine;
+        return (
+          <div key={line.n} className={mine ? "mine" : undefined}>
+            {!same && <b>{mine ? t.youSay : fill(t.says, { name: intern })}</b>}
+            <p>{wordsOf(game.seed, line, intern)}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const isMine = ({ kind }: ChatLine): boolean => kind === "order" || kind === "stop";
+
+function wordsOf(seed: number, line: ChatLine, intern: string): string {
+  if (line.kind === "trained") return t.upgrades[line.upgrade].line;
+  // Une commande donne trois lignes, toujours dans le même ordre : sans ce mélange, les mêmes phrases reviendraient.
+  const choices = t.lines[line.kind];
+  const model = choices[(line.n * 7 + Math.floor(line.n / 3)) % choices.length];
+  switch (line.kind) {
+    case "hello": return fill(model, { intern });
+    case "crashed": return fill(model, { file: fileAt(seed, line.fileId).name });
+    case "finished":
+    case "stopped": return fill(model, { folder: line.folder, files: count(line.files), net: count(line.earned - line.fee) });
+    default: return fill(model, { folder: line.folder });
+  }
+}

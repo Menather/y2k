@@ -1,8 +1,9 @@
 import text from "../../data/text.json";
-import { balance, type AutoUpgradeId, type Extension, type Script, type ScriptId } from "./balance";
+import { balance, type AutoUpgradeId, type Extension, type InternId, type Script, type ScriptId } from "./balance";
 import { fileAt } from "./files";
 import { addDone, diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
+import { closeOrders, crashedOn, internSpeed, nextOfOrder } from "./interns";
 import { randomFrom, shuffle } from "./random";
 
 // AutoExec 2000 : acheter un script, le réparer, le lancer sur un dossier. Comme dans game.ts, chaque fonction rend
@@ -22,6 +23,8 @@ export interface ScriptState {
 /** Un lancement en cours. Avec un bloc faux, il va jusqu'au bout sans rien traiter. */
 export interface Run {
   readonly script: ScriptId;
+  /** Le stagiaire qui l'a lancé, ou `null` pour le joueur. */
+  readonly intern: InternId | null;
   readonly folder: string;
   /** Fichier en cours. */
   readonly fileId: number;
@@ -58,25 +61,28 @@ export const newScript = (id: ScriptId): ScriptState => ({
 });
 
 export const isRepaired = (script: ScriptState | undefined): boolean => script !== undefined && script.files > 0;
-export const isRunning = (state: GameState, id: ScriptId): boolean => state.runs.some((run) => run.script === id);
+/** Les lancements du joueur, sans ceux des stagiaires. */
+export const ownRuns = ({ runs }: GameState): Run[] => runs.filter(({ intern }) => intern === null);
+export const isRunning = (state: GameState, id: ScriptId): boolean => ownRuns(state).some((run) => run.script === id);
 export const feeOn = (earned: number): number => Math.round(earned * balance.autoexec.fee);
 
 const ownedUpgrades = (state: GameState) =>
   balance.autoexec.upgrades.filter(({ id }) => (state.upgrades as readonly AutoUpgradeId[]).includes(id));
-/** Durée d'un fichier dans un script, selon son type et les améliorations possédées. */
-export const scriptMs = (state: GameState, fileId: number): number => {
+/** Durée d'un fichier dans un script, selon son type, les améliorations possédées et qui l'a lancé. */
+export const scriptMs = (state: GameState, fileId: number, intern: InternId | null = null): number => {
   const type = fileAt(state.seed, fileId).extension;
   // Le temps restant additionne des milliers de fichiers : chaque type ne se calcule qu'une fois par liste d'achats.
   let times = durations.get(state.upgrades);
   if (!times) durations.set(state.upgrades, (times = {}));
-  return (times[type] ??= Math.round(balance.autoexec.fileMs[type] / speedOf(state, type)));
+  const ms = (times[type] ??= Math.round(balance.autoexec.fileMs[type] / speedOf(state, type)));
+  return intern === null ? ms : Math.round(ms / internSpeed(state, intern));
 };
 const durations = new WeakMap<GameState["upgrades"], Partial<Record<Extension, number>>>();
 const speedOf = (state: GameState, type: Extension): number =>
   ownedUpgrades(state)
     .filter(({ extension }) => extension === undefined || extension === type)
     .reduce((total, { faster = 0 }) => total * (1 + faster), 1);
-/** Nombre de scripts qui peuvent tourner ensemble. */
+/** Nombre de scripts que le joueur peut faire tourner ensemble. */
 export const maxRuns = (state: GameState): number =>
   Math.max(balance.autoexec.runs, ...ownedUpgrades(state).map((upgrade) => upgrade.runs ?? 0));
 
@@ -137,9 +143,9 @@ const skipFolder = (state: GameState): GameState => (state.guide === "folder" ? 
 
 export function canRun(state: GameState, id: ScriptId, folder: string): boolean {
   const script = state.scripts[id];
-  if (state.phase === "finished" || !script?.saved || state.runs.length >= maxRuns(state) || !canChoose(state, folder)) return false;
+  if (state.phase === "finished" || !script?.saved || ownRuns(state).length >= maxRuns(state) || !canChoose(state, folder)) return false;
   // Deux fois le même script : seulement s'il est réparé, et sur deux dossiers distincts.
-  const same = state.runs.filter((run) => run.script === id);
+  const same = ownRuns(state).filter((run) => run.script === id);
   const inside = (a: string, b: string) => a === b || a.startsWith(`${b}\\`);
   return same.length === 0 || (isRepaired(script) && same.every((run) => !inside(run.folder, folder) && !inside(folder, run.folder)));
 }
@@ -148,27 +154,29 @@ export function runScript(state: GameState, id: ScriptId, folder: string): GameS
   if (!canRun(state, id, folder)) return state;
   const fileId = nextTarget(state, id, folder, 0, state.runs);
   if (fileId === null) return log(state, { kind: "nothing", script: id });
-  const run: Run = { script: id, folder, fileId, leftMs: scriptMs(state, fileId), visited: 0, files: 0, earned: 0 };
+  const run: Run = { script: id, intern: null, folder, fileId, leftMs: scriptMs(state, fileId), visited: 0, files: 0, earned: 0 };
   return { ...skipFolder(state), runs: [...state.runs, run] };
 }
 
 /** Arrête les lancements d'un script. Ce qui est traité le reste ; un bloc faux n'est pas signalé. */
 export function stopScript(state: GameState, id: ScriptId): GameState {
-  const stopped = state.runs.filter((run) => run.script === id);
+  const stopped = ownRuns(state).filter((run) => run.script === id);
   if (stopped.length === 0) return state;
-  const next = { ...state, runs: state.runs.filter((run) => run.script !== id) };
+  const next = { ...state, runs: state.runs.filter((run) => !stopped.includes(run)) };
   return stopped.reduce<GameState>((current, run) => afterTutorial(logTotals(current, run, "stopped"), run), next);
 }
 
 /** Fichiers qu'un script peut encore traiter dans un dossier, sans celui que le joueur a ouvert. */
-export function targetsLeft(state: GameState, id: ScriptId, folder: string): number {
-  return targets(state.seed, id, folder).filter(isFree(state)).length;
-}
+export const targetsLeft = (state: GameState, id: ScriptId, folder: string): number => freeTargets(state, [id], folder).length;
+
+/** Les fichiers que ces scripts, tous ensemble, peuvent encore traiter dans un dossier. */
+export const freeTargets = (state: GameState, ids: readonly ScriptId[], folder: string): number[] =>
+  targets(state.seed, ids, folder).filter(isFree(state));
 
 export function progressOf(state: GameState, run: Run): Progress {
   const free = isFree(state);
-  const after = targets(state.seed, run.script, run.folder).filter((id) => id > run.fileId && free(id));
-  const afterMs = after.reduce((sum, id) => sum + scriptMs(state, id), 0);
+  const after = targets(state.seed, [run.script], run.folder).filter((id) => id > run.fileId && free(id));
+  const afterMs = after.reduce((sum, id) => sum + scriptMs(state, id, run.intern), 0);
   return { visited: run.visited, files: run.files, total: run.visited + 1 + after.length, leftMs: run.leftMs + afterMs };
 }
 
@@ -214,12 +222,14 @@ export function advanceRuns(state: GameState, ms: number): GameState {
 function processFile(state: GameState, index: number, run: Run, others: readonly Run[]): GameState {
   const { script: id, fileId } = run;
   const script = state.scripts[id]!;
+  const { intern } = run;
   if (!isRight(script)) {
     return moveOn(log(state, { kind: "skipped", script: id, fileId }), index, { ...run, visited: run.visited + 1 }, others);
   }
   // Jamais avant son premier fichier réussi : le joueur doit d'abord savoir que son script est bon.
   if (isRepaired(script) && crashesOn(state.seed, fileId)) {
-    const crashed = log({ ...state, crashed: [...state.crashed, fileId] }, { kind: "crashed", script: id, fileId });
+    const marked = { ...state, crashed: [...state.crashed, fileId] };
+    const crashed = intern === null ? log(marked, { kind: "crashed", script: id, fileId }) : crashedOn(marked, intern, fileId);
     return moveOn(crashed, index, { ...run, visited: run.visited + 1 }, others);
   }
   const { reward } = fileAt(state.seed, fileId);
@@ -227,26 +237,27 @@ function processFile(state: GameState, index: number, run: Run, others: readonly
   const processed: Run = { ...run, visited: run.visited + 1, files: run.files + 1, earned };
   // La taxe se prend au fil des fichiers : le joueur ne peut pas dépenser ce qu'il devra rendre.
   const fee = feeOn(earned) - feeOn(run.earned);
-  const next = log(
-    {
-      ...state,
-      processed: state.processed + 1,
-      done: addDone(state.done, fileId),
-      money: state.money + reward - fee,
-      earned: state.earned + reward,
-      fees: state.fees + fee,
-      byScripts: state.byScripts + 1,
-      scripts: { ...state.scripts, [id]: { ...script, files: script.files + 1 } },
-    },
-    { kind: "ok", script: id, fileId, reward },
-  );
+  const paid: GameState = {
+    ...state,
+    processed: state.processed + 1,
+    done: addDone(state.done, fileId),
+    money: state.money + reward - fee,
+    earned: state.earned + reward,
+    fees: state.fees + fee,
+    byScripts: state.byScripts + 1,
+    scripts: { ...state.scripts, [id]: { ...script, files: script.files + 1 } },
+  };
+  // Le journal d'AutoExec 2000 est celui du joueur : un stagiaire raconte son travail dans sa discussion.
+  const next = intern === null ? log(paid, { kind: "ok", script: id, fileId, reward }) : paid;
   return endDisk(moveOn(next, index, processed, others));
 }
 
 /** Passe au fichier suivant, ou finit le lancement. */
 function moveOn(state: GameState, index: number, run: Run, others: readonly Run[]): GameState {
   const fileId = nextTarget(state, run.script, run.folder, run.fileId, others);
-  if (fileId !== null) return replaceRun(state, index, { ...run, fileId, leftMs: scriptMs(state, fileId) });
+  if (fileId !== null) return replaceRun(state, index, { ...run, fileId, leftMs: scriptMs(state, fileId, run.intern) });
+  // Le script suivant du stagiaire prend la même place, et le temps qui reste.
+  if (run.intern !== null) return nextOfOrder(state, index, run, run.intern);
   return closeRun({ ...state, runs: others }, run);
 }
 
@@ -262,7 +273,7 @@ function closeRun(state: GameState, run: Run): GameState {
 /** Tous les fichiers du disque sont traités : la journée est finie, les scripts aussi. */
 export function endDisk(state: GameState): GameState {
   if (state.done.length < filesIn(state.disk)) return state;
-  const closed = state.runs.reduce(closeRun, { ...state, runs: [] });
+  const closed = closeOrders(ownRuns(state).reduce(closeRun, { ...state, runs: [] }), state.runs);
   return { ...closed, phase: "finished", fileId: null, analysisLeftMs: 0, searchLeftMs: 0, guide: null };
 }
 
@@ -286,27 +297,27 @@ const log = (state: GameState, entry: LogEntry): GameState => ({
   log: [...state.log, entry].slice(-balance.autoexec.logLines),
 });
 
-function nextTarget(state: GameState, id: ScriptId, folder: string, after: number, others: readonly Run[]): number | null {
+export function nextTarget(state: GameState, id: ScriptId, folder: string, after: number, others: readonly Run[]): number | null {
   const free = isFree(state);
-  return targets(state.seed, id, folder).find((file) => file > after && free(file) && !others.some((run) => run.fileId === file)) ?? null;
+  return targets(state.seed, [id], folder).find((file) => file > after && free(file) && !others.some((run) => run.fileId === file)) ?? null;
 }
 
-// Les fichiers qu'un script reconnaît dans un dossier ne changent pas pendant une partie.
+// Les fichiers que des scripts reconnaissent dans un dossier ne changent pas pendant une partie.
 const known = new Map<string, number[]>();
 let knownSeed = -1;
 
-function targets(seed: number, id: ScriptId, folder: string): number[] {
+function targets(seed: number, ids: readonly ScriptId[], folder: string): number[] {
   if (seed !== knownSeed) {
     known.clear();
     knownSeed = seed;
   }
-  const key = `${id} ${folder}`;
+  const key = `${ids.join()} ${folder}`;
   let list = known.get(key);
   if (!list) {
-    const { extension, problems } = findScript(id);
+    const wanted = ids.map(findScript);
     list = filesUnder(folder).filter((file) => {
       const candidate = fileAt(seed, file);
-      return problems.includes(candidate.problem) && (extension === undefined || candidate.extension === extension);
+      return wanted.some(({ extension, problems }) => problems.includes(candidate.problem) && (extension === undefined || candidate.extension === extension));
     });
     known.set(key, list);
   }

@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers) et le cinquième (H:, lundi 20 décembre, 20 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers) et le sixième (I:, jeudi 23 décembre, 40 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -138,6 +138,22 @@ Le joueur garde tout. Les fichiers sont rangés dans 60 dossiers, par service. N
 
 Durée simulée : 23 à 31 minutes, 26 pour un joueur moyen, dont environ 205 fichiers à la main. Un achat toutes les 40 secondes environ jusqu'à la 17e minute, puis au plus 3 à 4 minutes entre deux achats, le dernier dans la dernière minute.
 
+# Le sixième disque : I:, 40 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 80 dossiers, par service. Pas de nouveau type de fichier : la nouveauté est un stagiaire, Kevin.
+
+1. Mr Sylvester présente le disque, puis annonce le stagiaire, en deux bulles. MillenniChat apparaît sur le bureau.
+2. Kevin s'embauche dans MillenniChat. Le joueur lui confie un dossier ; il y passe tous les scripts réparés, l'un après l'autre, puis le dit dans la discussion. La messagerie propose le dossier suivant : un clic suffit pour l'envoyer. Il n'en change jamais seul.
+3. Il travaille deux fois moins vite que le joueur, un script à la fois, sans prendre de place parmi les siens. Il paie comme eux, moins les frais. Un script qui plante chez lui laisse aussi le fichier au joueur.
+4. Ses neuf améliorations se vendent dans la discussion, une par une : huit fois 15 % plus vite, et le badge, qui lui ouvre les services entiers. Chaque achat le fait réagir.
+5. Dans File Inspector, une carte dit s'il attend un dossier, et s'il y a de quoi l'embaucher ou le former.
+6. Seize améliorations de scripts, dont un septième script à la fois, et six de la paie à la main, 10 % chacune.
+7. Ce qu'aucun script ne sait faire : quelques DAT inconnus, à valider, et quelques DOC avec une année sur deux chiffres, à corriger.
+
+Les règles et la messagerie acceptent plusieurs stagiaires, chacun avec ses améliorations et sa discussion.
+
+Durée simulée : 19 à 35 minutes, 25 pour un joueur moyen, dont environ 190 fichiers à la main, 110 lancements et 15 dossiers confiés. L'embauche vers la 4e minute, puis un achat toutes les 50 secondes environ, le dernier dans la dernière minute.
+
 # Sur téléphone
 
 Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne change pas.
@@ -148,7 +164,8 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 4. File Inspector a deux onglets, « File » et « Upgrades ». AutoExec 2000 en a trois, « Scripts », « Upgrades » et « Run ». Un $ sur un onglet : il y a de quoi y acheter.
 5. MillenniOS Explorer montre un dossier à la fois, sans l'arborescence.
 6. L'aperçu d'un fichier va tout seul jusqu'au problème, une fois l'analyse finie.
-7. Mr Sylvester parle sous ce qu'il montre, ou au-dessus, et ouvre le bon onglet.
+7. MillenniChat montre le contact, la discussion, puis les boutons. Pas d'onglets.
+8. Mr Sylvester parle sous ce qu'il montre, ou au-dessus, et ouvre le bon onglet.
 
 # Au programme
 
@@ -163,7 +180,7 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants, plusieurs ordinateurs, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
+Pas encore : les disques suivants, d'autres stagiaires, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
 
 # Réussite
 

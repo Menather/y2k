@@ -22,7 +22,7 @@
       "detail": "This workstation does not lie down. Neither do its employees."
     },
     "boot": "MillenniOS — Making the future compatible.",
-    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999", "Monday, December 20, 1999"],
+    "dates": ["Wednesday, December 1, 1999", "Monday, December 6, 1999", "Thursday, December 9, 1999", "Monday, December 13, 1999", "Thursday, December 16, 1999", "Monday, December 20, 1999", "Thursday, December 23, 1999"],
     "apps": {
       "inspector": "File Inspector",
       "messages": "Messages",
@@ -34,7 +34,8 @@
       "shutDown": "Shut Down",
       "report": "Performance Report",
       "startOver": "Start Over",
-      "autoexec": "AutoExec 2000"
+      "autoexec": "AutoExec 2000",
+      "chat": "MillenniChat"
     },
     "notInstalled": {
       "title": "Not installed",
@@ -217,7 +218,13 @@
         "butler": { "name": "Butler", "effect": "Files processed by hand pay {percent}% more. He brings you each file on a tray. He earns more than you do." },
         "marbleDesk": { "name": "Marble desk", "effect": "Files processed by hand pay {percent}% more. The floor below has been warned." },
         "rope": { "name": "Velvet rope", "effect": "Files processed by hand pay {percent}% more. Visitors may watch you work. They may not touch." },
-        "street": { "name": "Street name", "effect": "Files processed by hand pay {percent}% more. A street now has your name. It is a dead end." }
+        "street": { "name": "Street name", "effect": "Files processed by hand pay {percent}% more. A street now has your name. It is a dead end." },
+        "carpet": { "name": "Red carpet", "effect": "Files processed by hand pay {percent}% more. Each file walks out on it, slowly." },
+        "arms": { "name": "Coat of arms", "effect": "Files processed by hand pay {percent}% more. It shows a mouse and two staplers." },
+        "perfume": { "name": "Perfume", "effect": "Files processed by hand pay {percent}% more. Files now smell of success. It is mostly vanilla." },
+        "bodyguard": { "name": "Bodyguard", "effect": "Files processed by hand pay {percent}% more. He stands between you and the public. There is no public." },
+        "paparazzi": { "name": "Paparazzi", "effect": "Files processed by hand pay {percent}% more. They wait outside. Please decide with your good side." },
+        "statue": { "name": "Statue", "effect": "Files processed by hand pay {percent}% more. It stands in the parking lot. It has your job title, not your face." }
       }
     }
   },
@@ -393,7 +400,23 @@
       "elevator": { "name": "Second elevator", "effect": "Scripts run {percent}% faster. The first one was sold with drive E:. We rent this one from the buyer." },
       "fortune": { "name": "Fortune teller", "effect": "Scripts process DAT files {percent}% faster. She knows what is in a file before it is opened. She also knew the price." },
       "loudClock": { "name": "Louder clock", "effect": "Scripts run {percent}% faster. Everybody can hear the century ending." },
-      "cpu6": { "name": "Processor with a view", "effect": "Scripts run {percent}% faster. It works better near the window. We have moved you." }
+      "cpu6": { "name": "Processor with a view", "effect": "Scripts run {percent}% faster. It works better near the window. We have moved you." },
+      "abbreviations": { "name": "Abbreviations", "effect": "Scripts process TXT files {percent}% faster. FYI, it was ASAP." },
+      "schedule": { "name": "Tighter schedule", "effect": "Scripts run {percent}% faster. Minutes now have fifty-five seconds." },
+      "groupPhoto": { "name": "Group photo", "effect": "Scripts process JPG files {percent}% faster. They take the pictures all together. Someone always blinks." },
+      "estimates": { "name": "Estimates", "effect": "Scripts process XLS files {percent}% faster. The totals are now approximately correct." },
+      "fireDrill": { "name": "Fire drill", "effect": "Scripts run {percent}% faster. Nobody has told them that it is over." },
+      "lastPage": { "name": "Last page", "effect": "Scripts process DOC files {percent}% faster. They go straight to the signature, like everyone else." },
+      "seventhScript": { "name": "Seventh script license", "effect": "Seven scripts can run at the same time. Each one has chosen a day of the week. Nobody wanted Monday." },
+      "heavyAccountant": { "name": "Heavy accountant", "effect": "Scripts process ZIP files {percent}% faster. He sits on the archive until it closes." },
+      "bobsleigh": { "name": "Bobsleigh", "effect": "Scripts run {percent}% faster. Two scripts push, and the others lean." },
+      "lieDetector": { "name": "Lie detector", "effect": "Scripts process EXE files {percent}% faster. Programs that promise a game are now asked twice." },
+      "trolley": { "name": "Book trolley", "effect": "Scripts process DLL files {percent}% faster. The librarian no longer carries them one by one. She misses it." },
+      "openPlan": { "name": "Open-plan office", "effect": "Scripts run {percent}% faster. They can now see each other work, and so can we." },
+      "stickers": { "name": "Name stickers", "effect": "Scripts process DAT files {percent}% faster. Every file now says HELLO, MY NAME IS." },
+      "corridor": { "name": "Shorter corridor", "effect": "Scripts run {percent}% faster. We removed the middle. Nobody worked there." },
+      "pistol": { "name": "Starting pistol", "effect": "Scripts run {percent}% faster. The neighbors have asked what we are starting." },
+      "cpu7": { "name": "Borrowed processor", "effect": "Scripts run {percent}% faster. It must be returned before midnight on December 31." }
     },
     "scripts": {
       "txt": {
@@ -591,6 +614,14 @@
       "text": "Nobody knows. Almost half are DAT files, which means nobody asked. If the first bytes say what it is, correct it. If it is empty, delete it. If it is only data, validate. I judge people the same way, but I skip the first bytes.",
       "button": "I will look inside"
     },
+    "convoy": {
+      "text": "Drive I: has 40,000 files. It came in three trucks. One of them only carried the invoice.",
+      "button": "I cannot do this alone"
+    },
+    "intern": {
+      "text": "I know. So I found an intern. His name is {intern}. He waits for you in {chat}, and he runs your scripts. He is free. The chair he sits on is not.",
+      "button": "I will talk to him"
+    },
     "heldScript": "{manager} would like to see AutoExec 2000 at work first.",
     "held": "{manager} would like to finish the folder {folder} first."
   },
@@ -720,7 +751,26 @@
         "headline": "Drive H: is clean: {count} files. Management is astonished, and has asked to be paid for it.",
         "body": [
           "Every file now has a name, a type and an invoice. The client did not know they owned most of them. They do now, and there is a storage fee.",
-          "One computer is no longer enough for you. I take this as a compliment to the computer."
+          "One person is no longer enough for this work. I have looked for half of one. He starts on Thursday."
+        ],
+        "button": "Open my report"
+      },
+      "reinforcements": {
+        "subject": "Drive I:",
+        "headline": "Your next assignment: {count} files.",
+        "body": [
+          "There is nothing new on this drive. There is only more of it.",
+          "You may now hire an intern. Open {chat}, give him a folder, and he runs every script you have repaired on it, one after the other. He is slower than you, but he finishes what he starts.",
+          "He will be paid in experience. Please do not tell him what experience is worth."
+        ],
+        "button": "Back to work"
+      },
+      "flabbergasted": {
+        "subject": "Congratulations, shared",
+        "headline": "Drive I: is clean: {count} files. Management is flabbergasted, and had to look up the word.",
+        "body": [
+          "The intern has asked if he did well. We told him that we would call him. He sits four meters away.",
+          "He works for nothing and he smiles. I have asked where we can find more of them."
         ],
         "button": "Open my report"
       }
@@ -742,11 +792,70 @@
       { "text": "Drive D: is empty, and already sold. The next drive arrives on Thursday, December 9. It is larger. They will all be larger.", "button": "Come back on Thursday" },
       { "text": "Drive E: has left the building, and so has the elevator. The next drive arrives on Monday, December 13. Enjoy your weekend. It has been deducted.", "button": "Come back on Monday" },
       { "text": "Drive F: has been returned to the client, with an invoice for the box. The next drive arrives on Thursday, December 16. Please rest. You are cheaper when you rest.", "button": "Come back on Thursday" },
-      { "text": "Drive G: is on its way home, first class. You were not invited. The next drive arrives on Monday, December 20. Please bring a sweater.", "button": "Come back on Monday" }
+      { "text": "Drive G: is on its way home, first class. You were not invited. The next drive arrives on Monday, December 20. Please bring a sweater.", "button": "Come back on Monday" },
+      { "text": "Drive H: has been put back behind the wall, and the ceiling is holding. The next drive arrives on Thursday, December 23. You will have company. It is cheaper than a raise.", "button": "Come back on Thursday" }
     ],
     "ending": "This is the end of the prototype. The rest of the files are planned for a future version.",
     "feedback": "Tell us what you think",
     "startOver": "Start over"
+  },
+  "chat": {
+    "interns": "Interns",
+    "names": { "first": "Kevin" },
+    "youSay": "You say:",
+    "says": "{name} says:",
+    "conversation": "Conversation with {intern}",
+    "status": {
+      "forHire": "Offline",
+      "idle": "Online, waiting",
+      "busy": "Busy, {time} left"
+    },
+    "offers": {
+      "first": "He is new, he is keen, and nobody else was available. Give him a folder, and he runs all your scripts on it, one after the other. He is slower than you, but he works alone."
+    },
+    "hire": "&Hire for ${cost}",
+    "folder": "&Folder: {folder}",
+    "noFolder": "none",
+    "pickFolder": "Choose a folder for {intern}",
+    "columns": { "folder": "Folder", "found": "For {intern}", "left": "All files left" },
+    "send": "&Send",
+    "stop": "S&top",
+    "progress": "{files} of {total} files processed",
+    "idle": "{intern} is waiting for a folder.",
+    "off": "{intern} has not been hired yet.",
+    "timeLeft": "Time left: {time}",
+    "noTime": "Time left: none",
+    "money": "Money: ${money}",
+    "training": "Training",
+    "buy": "&Buy for ${cost}",
+    "noTraining": "{intern} has learned everything we know. It took {count} lessons.",
+    "card": {
+      "forHire": "{intern} is looking for a job. You cannot afford him yet.",
+      "affordable": "{intern} can start today. You can afford his chair.",
+      "idle": "{intern} is waiting for a folder.",
+      "busy": "{intern} is busy. Time left: {time}",
+      "training": "You can afford a lesson for {intern}."
+    },
+    "lines": {
+      "hello": ["hi!!! i'm {intern} :) give me a folder and i'll run all your scripts on it. one at a time, i only have one mouse"],
+      "order": ["Please take care of {folder}.", "Next: {folder}.", "{folder} is yours.", "Could you do {folder}?"],
+      "accepted": ["on it!!", "ok :) is there a break after this one?", "ok! i put on my good tie for this", "sure!! i love that folder", "ok. my mom says hi btw", "going!! this is the best job i ever had. it is the first one", "ok :) do i need a password? nvm it was on the sticky note", "yes chief. can i call you chief?"],
+      "stop": ["Please stop there.", "Stop. I need this folder."],
+      "stopped": ["oh. ok. {files} files done, +${net}. was it something i did?", "stopped :( {files} files done, +${net}"],
+      "finished": ["done!!! {files} files, +${net} :D", "finished {folder}. {files} files, +${net}. nobody clapped", "done :) {files} files, +${net}. what does the money do?", "all done! {files} files, +${net}. i only cried once", "{folder} is clean!! {files} files, +${net}. can i put it on my resume?", "done. {files} files, +${net}. i also cleaned the coffee machine. it did not go well"],
+      "crashed": ["{file} crashed. i didn't touch anything", "uh oh. {file} crashed. i put it with the others", "{file} made a noise and now it's red", "{file} crashed!! it was like that when i got here"]
+    },
+    "upgrades": {
+      "typing": { "name": "Typing lessons", "effect": "{intern} works {percent}% faster. He now uses both index fingers.", "line": "i found the space bar!!" },
+      "badge": { "name": "Staff badge", "effect": "{intern} can take a whole department at once. The badge opens every door. Yours only opens the front one.", "line": "omg there are folders INSIDE the folders" },
+      "drink": { "name": "Energy drinks", "effect": "{intern} works {percent}% faster. He says he can hear the color blue.", "line": "I FEEL GREAT. IS IT WARM IN HERE" },
+      "headphones": { "name": "Headphones", "effect": "{intern} works {percent}% faster. He no longer hears us asking for coffee.", "line": "what? sorry. what?" },
+      "busPass": { "name": "Bus pass", "effect": "{intern} works {percent}% faster. He used to walk here. It took most of the morning.", "line": "i saw the sun today!!" },
+      "lunch": { "name": "Shorter lunch", "effect": "{intern} works {percent}% faster. Soup is now served in the elevator.", "line": "it's ok i wasn't that hungry" },
+      "promise": { "name": "Promise of a contract", "effect": "{intern} works {percent}% faster. We promised to think about it. We did not say when.", "line": "A CONTRACT???? i called my whole family" },
+      "letter": { "name": "Letter of recommendation", "effect": "{intern} works {percent}% faster. It confirms that he exists. We stand by every word.", "line": "nobody ever wrote that about me" },
+      "senior": { "name": "Senior intern", "effect": "{intern} works {percent}% faster. Same work, same pay, longer title.", "line": "should i get a briefcase" }
+    }
   },
   "tabs": {
     "names": {
@@ -1351,6 +1460,88 @@
         "H:\\MAILROOM\\NEXT_CENTURY",
         "H:\\SPACE\\PARKING",
         "H:\\HOTEL\\ROOM_404"
+      ],
+      [
+        "I:\\CASTLE\\DUNGEON",
+        "I:\\RAILWAY\\DELAYS",
+        "I:\\BAKERY\\BREAD",
+        "I:\\HARBOR\\SHIPS",
+        "I:\\FARM\\COWS",
+        "I:\\LIBRARY\\OVERDUE",
+        "I:\\HOSPITAL\\X_RAYS",
+        "I:\\DENTIST\\APPOINTMENTS",
+        "I:\\STADIUM\\SCORES",
+        "I:\\TOYS\\ROBOTS",
+        "I:\\MOVIES\\SEQUELS",
+        "I:\\AQUARIUM\\SHARKS",
+        "I:\\CIRCUS\\CLOWNS",
+        "I:\\ORCHESTRA\\VIOLINS",
+        "I:\\GOLF\\HOLES",
+        "I:\\CASINO\\CHIPS",
+        "I:\\LIBRARY\\SILENCE",
+        "I:\\MOVIES\\POPCORN",
+        "I:\\CIRCUS\\CANNON",
+        "I:\\GOLF\\LOST_BALLS",
+        "I:\\DENTIST\\GOLD_TEETH",
+        "I:\\CASTLE\\TOWER",
+        "I:\\BAKERY\\CRUMBS",
+        "I:\\HOSPITAL\\WRONG_LEG",
+        "I:\\RAILWAY\\TIMETABLES",
+        "I:\\ORCHESTRA\\TRIANGLE",
+        "I:\\FARM\\TRACTORS",
+        "I:\\AQUARIUM\\GOLDFISH",
+        "I:\\STADIUM\\HOT_DOGS",
+        "I:\\TOYS\\TEDDY_BEARS",
+        "I:\\CASINO\\ROULETTE",
+        "I:\\HARBOR\\ANCHORS",
+        "I:\\TOYS\\BATTERIES",
+        "I:\\GOLF\\CHEATING",
+        "I:\\STADIUM\\REFEREES",
+        "I:\\DENTIST\\TOYS_BROKEN",
+        "I:\\BAKERY\\WEDDING_CAKES",
+        "I:\\LIBRARY\\ENCYCLOPEDIA",
+        "I:\\HOSPITAL\\SOUP",
+        "I:\\ORCHESTRA\\WRONG_NOTES",
+        "I:\\CASTLE\\MOAT",
+        "I:\\RAILWAY\\TUNNELS",
+        "I:\\FARM\\SCARECROWS",
+        "I:\\MOVIES\\SPOILERS",
+        "I:\\AQUARIUM\\LEAKS",
+        "I:\\CASINO\\LUCKY_SOCKS",
+        "I:\\CIRCUS\\TRAPEZE",
+        "I:\\HARBOR\\SUNK",
+        "I:\\BAKERY\\FLOUR",
+        "I:\\GOLF\\CARTS",
+        "I:\\CASTLE\\GHOSTS",
+        "I:\\DENTIST\\WAITING_ROOM",
+        "I:\\CIRCUS\\TENT",
+        "I:\\MOVIES\\EXTRAS",
+        "I:\\CASINO\\DEBTS",
+        "I:\\STADIUM\\MASCOTS",
+        "I:\\RAILWAY\\FORGOTTEN_BAGS",
+        "I:\\ORCHESTRA\\CONDUCTORS",
+        "I:\\LIBRARY\\BOOKMARKS",
+        "I:\\FARM\\EGGS",
+        "I:\\HOSPITAL\\VISITING_HOURS",
+        "I:\\TOYS\\MISSING_PIECES",
+        "I:\\HARBOR\\SEAGULLS",
+        "I:\\AQUARIUM\\TICKETS",
+        "I:\\FARM\\MUD",
+        "I:\\LIBRARY\\LAST_PAGES",
+        "I:\\STADIUM\\EMPTY_SEATS",
+        "I:\\CASINO\\THE_HOUSE",
+        "I:\\GOLF\\MEMBERS",
+        "I:\\CIRCUS\\LIONS_FED",
+        "I:\\RAILWAY\\PLATFORM_0",
+        "I:\\CASTLE\\DRAWBRIDGE",
+        "I:\\MOVIES\\TRAILERS",
+        "I:\\BAKERY\\BURGLARIES",
+        "I:\\ORCHESTRA\\ENCORES",
+        "I:\\DENTIST\\SCREAMS",
+        "I:\\HOSPITAL\\BILLS",
+        "I:\\HARBOR\\CONTAINERS",
+        "I:\\AQUARIUM\\SEAWEED",
+        "I:\\TOYS\\RECALLED"
       ]
     ],
     "pictureSize": "640 x 480",

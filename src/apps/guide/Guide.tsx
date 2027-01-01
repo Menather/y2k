@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { answerGuide, balance, fileAt, guideStep, openFolder, skipGuide, type GameState, type GuideStep } from "../../game";
-import { count, fill, guideText as t, messagesText } from "../../text";
+import { chatText, count, desktopText, fill, guideText as t, messagesText } from "../../text";
 import { onPhone, usePhone } from "../../phone";
 import { act, useGame } from "../session";
 import { showTab } from "../Tabs";
 import "./guide.css";
 import { Portrait } from "./Portrait";
 
-const VALUES = { company: messagesText.company, manager: messagesText.manager, total: count(balance.campaignFiles), fee: `${Math.round(balance.autoexec.fee * 100)}%` };
+const VALUES = { chat: desktopText.apps.chat, intern: chatText.names.first, company: messagesText.company, manager: messagesText.manager, total: count(balance.campaignFiles), fee: `${Math.round(balance.autoexec.fee * 100)}%` };
 
 /** L'application où se passe une étape, et l'élément à entourer, que cette application marque de `data-guide`. */
 interface Scene {
@@ -35,11 +35,13 @@ function sceneOf(step: GuideStep): Scene {
     case "zip":
     case "exe":
     case "dll":
-    case "dat": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "dat":
+    case "intern": return { app: "explorer", target: "files", ring: false, room: "below" };
     case "delivery":
     case "shipment":
     case "handover":
     case "crate":
+    case "convoy":
     case "drive": return { app: "explorer", target: "tree", ring: true, room: "below" };
     case "hole":
     case "wrongBlock": return { ...autoexec, target: "blocks" };

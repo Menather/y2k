@@ -2,6 +2,7 @@ import text from "../data/text.json";
 
 export const ampText = text.amp;
 export const autoexecText = text.autoexec;
+export const chatText = text.chat;
 export const desktopText = text.desktop;
 export const explorerText = text.explorer;
 export const guideText = text.guide;

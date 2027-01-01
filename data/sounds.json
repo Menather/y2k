@@ -32,6 +32,10 @@
       { "wave": "fm", "from": 587.33, "ratio": 3, "depth": 1.6, "at": 500, "ms": 200, "volume": 0.32 },
       { "wave": "fm", "from": 880, "ratio": 3, "depth": 1.8, "at": 620, "ms": 650, "volume": 0.36 }
     ],
+    "chat": [
+      { "wave": "fm", "from": 1046.5, "ratio": 2, "depth": 1.2, "at": 0, "ms": 90, "volume": 0.26 },
+      { "wave": "fm", "from": 1396.91, "ratio": 2, "depth": 1.2, "at": 90, "ms": 260, "volume": 0.28 }
+    ],
     "validate": [
       { "wave": "noise", "from": 2600, "to": 900, "at": 0, "ms": 40, "volume": 0.42 },
       { "wave": "fm", "from": 130, "to": 70, "ratio": 0.5, "depth": 2, "at": 0, "ms": 60, "volume": 0.5 }

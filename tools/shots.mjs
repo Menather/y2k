@@ -46,9 +46,10 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await page.locator(".boot").tap();
     await page.locator(".login-buttons button").first().tap();
   };
+  // Écrit, puis ferme le stockage : un script en cours ne peut plus sauvegarder par-dessus avant le rechargement.
   const change = async (edit) => {
     const { version, state } = await page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
-    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: { ...state, ...edit(state) } }));
     await page.reload({ waitUntil: "networkidle" });
     await logIn();
   };
@@ -107,8 +108,26 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await page.locator(".offer .push").tap();
     await shot("bought");
     await press("Minimize");
+    // Le disque I: : embaucher le stagiaire, lui confier un dossier.
+    await change(() => ({ disk: 6, folder: "I:\\CASTLE\\DUNGEON", processed: 38550, readMail: "reinforcements", money: 1234567, interns: {}, phase: "waiting", fileId: null, analysisLeftMs: 0, done: [], runs: [], log: [], crashed: [], byScripts: 0, right: 0, lastDecision: null,
+      upgrades: ["ram", "inspector", "mouse"],
+      scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => [id, { blocks: text.autoexec.scripts[id].blocks.map(() => 0), refused: text.autoexec.scripts[id].blocks.map(() => []), saved: true, files: 1 }])) }));
+    while (await page.locator(".window.active").count()) await press("Minimize");
+    await page.locator("#icon-chat").tap();
+    await shot("intern-offer");
+    await page.locator(".chat-offer .push").tap();
+    await press("Folder: I:\\AQUARIUM\\GOLDFISH");
+    await shot("intern-folders");
+    await page.locator(".chat .folders button").nth(2).tap();
+    await press("Send");
+    await page.locator(".chat-contacts", { hasText: "Busy" }).waitFor();
+    await page.locator(".chat-training .push").tap();
+    await page.waitForTimeout(800);
+    await shot("intern-busy");
+    if ((await page.locator(".chat-lines").evaluate((lines) => lines.clientHeight)) < 120) errors.push(`discussion illisible ${where}`);
+    await press("Minimize");
     // Chaque programme tient en largeur, avec sa fermeture à portée.
-    for (const id of ["inspector", "explorer", "messages", "amp", "settings", "about"]) {
+    for (const id of ["inspector", "explorer", "chat", "autoexec", "messages", "amp", "settings", "about"]) {
       await page.locator(`#icon-${id}`).tap();
       await page.locator(".window.active").waitFor();
       await page.waitForTimeout(150);
@@ -147,7 +166,8 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   // Une fenêtre tient en entier au-dessus de la barre des tâches.
   const checkFits = async (name) => {
     const bottom = await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom);
-    if (bottom > height - 38) errors.push(`${name} dépasse de l'écran en ${width} x ${height}`);
+    // Une hauteur peut tomber entre deux pixels.
+    if (Math.floor(bottom) > height - 38) errors.push(`${name} dépasse de l'écran en ${width} x ${height}`);
   };
   // Le tutoriel : le responsable accueille, puis guide sur chaque fichier du premier dossier, tout au clavier.
   // Sans clignotement, pour que chaque capture montre le contour.
@@ -290,7 +310,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     const lastDecision = { ...state.lastDecision, fileId: processed };
     const done = Array.from({ length: processed }, (_, index) => index + 1);
     const later = { ...state, phase: "waiting", guide: null, done, fileId: null, folder: "C:", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
-    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: later }));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: later }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
     await logIn();
@@ -328,7 +348,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await shot("boot-monday");
   const change = async (edit) => {
     const { version, state } = await save();
-    await page.evaluate((json) => localStorage.setItem("y2k.save", json), JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: { ...state, ...edit(state) } }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
     await logIn();
@@ -694,6 +714,83 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("dat-report");
   if (!(await page.locator(".report").innerText()).includes("961,450")) errors.push("le bilan du disque H: ne dit pas 961,450 fichiers restants");
+  // Le jeudi suivant : le disque I: et son stagiaire.
+  await press("Come back on Thursday");
+  await start();
+  await guided("convoy", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-intern");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque I:");
+  if ((await save()).state.disk !== 6) errors.push("le disque I: ne suit pas le disque H:");
+  const known = (list) => list.filter(({ disk = 1 }) => disk < 6).map(({ id }) => id);
+  await change(() => ({
+    money: 299999,
+    scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => [id, repaired(id)])),
+    upgrades: ["ram", "inspector", "mouse", ...known(balance.manualUpgrades), ...known(balance.autoexec.upgrades)],
+  }));
+  const icons = await page.locator(".desktop-icon").evaluateAll((all) => new Set(all.map((icon) => icon.getBoundingClientRect().left)).size);
+  if (icons > 1) errors.push(`les icônes du bureau débordent de leur colonne en ${width} x ${height}`);
+  await page.locator("#icon-inspector").dblclick();
+  await page.getByText("Kevin can start today").waitFor();
+  await shot("intern-card");
+  await page.getByRole("button", { name: "Open MillenniChat" }).click();
+  await page.locator(".chat-offer").waitFor();
+  await shot("intern-offer");
+  // Tout au clavier : embaucher, choisir un dossier, l'envoyer, former, arrêter.
+  await page.keyboard.press("h");
+  await page.locator(".chat-lines", { hasText: "i'm Kevin" }).waitFor();
+  await page.keyboard.press("f");
+  await page.locator(".chat .folders button").first().waitFor();
+  await shot("intern-folders");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("s");
+  await page.locator(".chat-contacts", { hasText: "Busy" }).waitFor();
+  await checkFits("MillenniChat");
+  await page.waitForTimeout(1500);
+  await shot("intern-busy");
+  await page.keyboard.press("b");
+  await page.keyboard.press("b");
+  await page.locator(".chat-lesson", { hasText: "Energy drinks" }).waitFor();
+  await page.keyboard.press("t");
+  await page.keyboard.press("s");
+  await page.waitForTimeout(600);
+  const given = (await save()).state.interns.first.order?.folder;
+  if (given !== "I:\\AQUARIUM") errors.push(`avec son badge, le stagiaire reçoit ${given}, pas un service entier`);
+  await shot("intern-department");
+  // Le joueur lance ses scripts pendant ce temps.
+  await page.locator("#icon-autoexec").dblclick();
+  await page.locator(".autoexec-list button", { hasText: "FILE_APPROVAL" }).click();
+  await page.keyboard.press("r");
+  await page.locator(".log", { hasText: "Validated" }).waitFor();
+  await shot("intern-and-player");
+  // Toutes ses leçons, puis les améliorations à la main.
+  await change(() => ({ money: 999999 }));
+  await page.locator("#icon-chat").dblclick();
+  for (let lesson = 2; lesson < balance.interns.upgrades.length; lesson++) await page.keyboard.press("b");
+  await page.getByText("has learned everything").waitFor();
+  await shot("intern-trained");
+  await page.locator("#icon-inspector").dblclick();
+  for (const { id } of balance.manualUpgrades.filter(({ disk }) => disk === 6)) {
+    const { name } = text.inspector.upgrades.items[id];
+    await page.locator(".upgrades li.single", { hasText: name }).waitFor();
+    await shot(`intern-hand-${id}`);
+    await page.getByRole("button", { name: new RegExp(`^Buy ${name}`) }).click();
+  }
+  // Le dernier fichier du disque I:.
+  await change((state) => {
+    const done = Array.from({ length: 39999 }, (_, index) => index + 38551);
+    return { folder: "I:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 78549, byScripts: 39790, fees: 21900, earned: 472000, right: 200, runs: [], crashed: [], log: [], interns: { first: { ...state.interns.first, order: null } }, lastDecision: { fileId: 38551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("intern-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("intern-report");
+  if (!(await page.locator(".report").innerText()).includes("921,450")) errors.push("le bilan du disque I: ne dit pas 921,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

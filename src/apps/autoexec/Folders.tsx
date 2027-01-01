@@ -1,22 +1,33 @@
-import { canChoose, filesLeft, foldersOf, targetsLeft, type GameState, type ScriptId } from "../../game";
+import { filesLeft, foldersOf, type GameState } from "../../game";
 import { moveFocus } from "../../desktop/Menu";
-import { autoexecText as t, count } from "../../text";
+import { count } from "../../text";
 import { FolderIcon } from "../explorer/icons";
 
-/** Choix du dossier, avec ce que le script y trouverait. */
-export function Folders({ game, id, folder, choose }: { game: GameState; id: ScriptId; folder: string; choose: (path: string) => void }) {
+interface Props {
+  game: GameState;
+  title: string;
+  columns: Record<string, string>;
+  allowed: (path: string) => boolean;
+  /** Nombre de fichiers que le travail à lancer y trouverait. */
+  found: (path: string) => number;
+  folder: string | null;
+  choose: (path: string) => void;
+}
+
+/** Choix du dossier à confier à un script ou à un stagiaire. */
+export function Folders({ game, title, columns, allowed, found: foundIn, folder, choose }: Props) {
   return (
     <div className="folders sunken">
-      <div className="folders-row folders-header" aria-hidden="true">{Object.values(t.columns).map((name) => <span key={name}>{name}</span>)}</div>
+      <div className="folders-row folders-header" aria-hidden="true">{Object.values(columns).map((name) => <span key={name}>{name}</span>)}</div>
       <div
         role="group"
-        aria-label={t.pickFolder}
+        aria-label={title}
         onKeyDown={(event) => {
           if (moveFocus(event.key, event.currentTarget)) event.preventDefault();
         }}
       >
-        {foldersOf(game.disk).filter(({ path }) => canChoose(game, path)).map(({ path, files }) => {
-          const found = targetsLeft(game, id, path);
+        {foldersOf(game.disk).filter(({ path }) => allowed(path)).map(({ path, files }) => {
+          const found = foundIn(path);
           return (
             <button
               key={path}

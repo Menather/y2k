@@ -78,6 +78,13 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Vingt améliorations de scripts et treize de la paie à la main, durée simulée de 26 minutes
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 10 : le disque I:
+
+- [x] Passage de H: à I:, 40 000 fichiers dans 80 dossiers
+- [x] MillenniChat et un premier stagiaire : embauche, dossier confié, discussion, améliorations
+- [x] Seize améliorations de scripts et six de la paie à la main, durée simulée de 25 minutes
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie

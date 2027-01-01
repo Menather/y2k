@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { balance, currentMail, filesIn, readMail } from "../../game";
-import { count, fill, messagesText as t } from "../../text";
+import { count, desktopText, fill, messagesText as t } from "../../text";
 import { act, useGame } from "../session";
 import { workplace } from "../workplace";
 import "./messages.css";
@@ -9,6 +9,7 @@ import "./messages.css";
 const COMMON = {
   company: t.company,
   manager: t.manager,
+  chat: desktopText.apps.chat,
   total: count(balance.campaignFiles),
 };
 
@@ -30,7 +31,7 @@ export function Messages({ close, open }: ContentProps) {
       </dl>
       <div className="mail-body sunken" aria-live="polite">
         <p className="mail-headline">{fill(mail.headline, values)}</p>
-        {mail.body.map((line) => <p key={line}>{line}</p>)}
+        {mail.body.map((line) => <p key={line}>{fill(line, values)}</p>)}
         <p>{t.manager}</p>
       </div>
       <button

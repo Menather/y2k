@@ -1,10 +1,10 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canRun, currentFile, decide, doneSet, fileAt, foldersOf, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
-  nextFile, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, summary, targetsLeft,
-  type FileAction, type GameState, type ScriptId, type Summary, type UpgradeId,
+  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canHire, canOrder, canRun, canTrain, currentFile, decide, doneSet, fileAt, foldersOf, giveOrder, hire, internsOn, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
+  nextFile, nextTraining, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, suggestFolder, summary, targetsLeft, train,
+  type FileAction, type GameState, type InternId, type InternUpgradeId, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
-import { maxRuns } from "../src/game/autoexec";
+import { maxRuns, ownRuns } from "../src/game/autoexec";
 import { randomFrom } from "../src/game/random";
 
 export interface Player {
@@ -70,6 +70,8 @@ export function play(seed: number, player: Player): Playthrough {
 
 /** Choisir un dossier et lancer un script. */
 const LAUNCH_MS = 5000;
+/** Confier au stagiaire le dossier que propose la messagerie. */
+const ORDER_MS = 5000;
 /** Lire un script et poser un bloc. */
 const BLOCK_MS = 5000;
 const BLOCK_ACCURACY = 0.8;
@@ -79,8 +81,10 @@ const isScriptId = (id: string): boolean => balance.autoexec.scripts.some((scrip
 export interface DiskPlay extends Summary {
   end: GameState;
   /** Moment de chaque achat sur ce disque. */
-  bought: Partial<Record<ScriptId | UpgradeId, number>>;
+  bought: Partial<Record<ScriptId | UpgradeId | InternId | InternUpgradeId, number>>;
   launches: number;
+  /** Dossiers confiés aux stagiaires,. */
+  orders: number;
   /** Plus long moment sans rien à faire d'utile, à attendre un script. */
   longestWaitMs: number;
   moneyLeft: number;
@@ -92,10 +96,14 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
   let state = skipGuide(startNextDisk(end));
   const bought: DiskPlay["bought"] = {};
   let launches = 0;
+  let orders = 0;
   let wait = 0;
   let longestWaitMs = 0;
   const { scripts, upgrades } = balance.autoexec;
-  const shop = [
+  const interns = withUpgrades ? balance.interns.list : [];
+  const shop: { id: keyof DiskPlay["bought"]; cost: number; can: () => boolean; buy: () => GameState }[] = [
+    ...interns.map(({ id, cost }) => ({ id, cost, can: () => canHire(state, id), buy: () => hire(state, id) })),
+    ...interns.flatMap((intern) => balance.interns.upgrades.map(({ id, cost }) => ({ id, cost, can: () => nextTraining(state, intern.id)?.id === id && canTrain(state, intern.id), buy: () => train(state, intern.id) }))),
     ...scripts.map(({ id, cost }) => ({ id, cost, can: () => canBuyScript(state, id), buy: () => buyScript(state, id) })),
     ...(withUpgrades ? [...balance.manualUpgrades, ...upgrades] : []).map(({ id, cost }) => ({ id, cost, can: () => canBuy(state, id), buy: () => buy(state, id) })),
   ].filter(({ id }) => !state.scripts[id as ScriptId] && !state.upgrades.includes(id as UpgradeId)).sort((a, b) => (scriptsFirst ? Number(isScriptId(b.id)) - Number(isScriptId(a.id)) : 0) || a.cost - b.cost);
@@ -104,19 +112,27 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
 
   while (state.phase !== "finished") {
     // Ce qui attend un autre disque ne bloque pas la suite.
-    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id || nextManual(state) === id));
+    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id || nextManual(state) === id || internsOn(state).some((intern) => (state.interns[intern] ? nextTraining(state, intern)?.id === id : intern === id))));
     if (wanted?.can()) {
       state = advance(state, SHOP_MS);
       if (state.phase === "finished") break;
       state = wanted.buy();
       bought[wanted.id] = state.playedMs;
     }
+    // Un stagiaire libre reçoit le dossier proposé.
+    for (const id of internsOn(state)) {
+      const folder = suggestFolder(state, id);
+      if (!folder || !canOrder(state, id, folder)) continue;
+      const before = state.interns[id]!.chat.at(-1)!.n;
+      state = giveOrder(advance(state, ORDER_MS), id, folder);
+      if (state.interns[id]!.chat.at(-1)!.n > before) orders++;
+    }
     // Le meilleur lancement : le dossier où un script a le plus à faire.
     let best: { id: ScriptId; folder: string; count: number } | null = null;
     for (const { id } of scripts) {
       const script = state.scripts[id];
       if (!script) continue;
-      if (!isRepaired(script) && !script.saved && !state.runs.some((run) => run.script === id)) {
+      if (!isRepaired(script) && !script.saved && !ownRuns(state).some((run) => run.script === id)) {
         script.blocks.forEach((block, hole) => {
           if (block !== null) return;
           const wrong = [1, 2].filter((choice) => !script.refused[hole].includes(choice));
@@ -124,7 +140,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
         });
         state = saveScript(state, id);
       }
-      if (state.runs.length >= maxRuns(state)) continue;
+      if (ownRuns(state).length >= maxRuns(state)) continue;
       for (const folder of paths) {
         const count = canChoose(state, folder) && canRun(state, id, folder) ? targetsLeft(state, id, folder) : 0;
         if (count > (best?.count ?? 0)) best = { id, folder, count };
@@ -160,7 +176,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
     const good = currentFile(state)?.correctAction;
     if (good) state = decide(state, random() < HELPED_ACCURACY ? good : good === "delete" ? "validate" : "delete");
   }
-  return { ...summary(state), end: state, bought, launches, longestWaitMs, moneyLeft: state.money };
+  return { ...summary(state), end: state, bought, launches, orders, longestWaitMs, moneyLeft: state.money };
 }
 
 // Pour les résumés de parties simulées.

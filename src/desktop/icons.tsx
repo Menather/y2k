@@ -111,6 +111,19 @@ const drawings = {
       <path fill="#00ff00" d="M12 11h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z" />
     </>
   ),
+  // Deux bulles qui se répondent.
+  chat: (
+    <>
+      <path fill="#000" d="M3 2h18v1h1v12h-1v1h-9v1h-1v1h-1v1H9v1H7v-4H3v-1H2V3h1z" />
+      <path fill="#ffff80" d="M3 3h18v12h-9v1h-1v1h-1v1H9v1H8v-4H3z" />
+      <path fill="#fff" d="M3 3h18v1H4v11H3z" />
+      <path fill="#000080" d="M6 6h12v1H6zM6 9h9v1H6zM6 12h5v1H6z" />
+      <path fill="#000" d="M14 17h15v1h1v9h-1v1h-3v4h-2v-1h-1v-1h-1v-1h-1v-1h-7v-1h-1v-9h1z" />
+      <path fill="#1084d0" d="M14 18h15v9h-4v4h-1v-1h-1v-1h-1v-1h-1v-1h-7z" />
+      <path fill="#80c8ff" d="M14 18h15v1H15v8h-1z" />
+      <path fill="#fff" d="M17 22h2v2h-2zM21 22h2v2h-2zM25 22h2v2h-2z" />
+    </>
+  ),
   // Deux croches reliées, pour le raccourci du lecteur de musique.
   music: (
     <>
