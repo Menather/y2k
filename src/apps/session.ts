@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { advance, advanceAway, currentMail, loadGame, resetGame, saveGame, startNextDisk, type GameState, type InternId } from "../game";
+import { advance, advanceAway, currentMail, loadGame, loadOther, resetGame, SAVE_KEY, saveGame, startNextDisk, type GameState, type InternId } from "../game";
 import { play, playRepeated } from "../sound";
 
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
@@ -31,7 +31,8 @@ let unsaved = false;
 
 function keep(canWait: boolean): void {
   unsaved = canWait && performance.now() - savedAt < SAVE_EVERY_MS;
-  if (unsaved) return;
+  // Un autre onglet a écrit entre-temps : sa partie est la plus récente, celle-ci ne l'écrase pas.
+  if (unsaved || catchUp()) return;
   saveGame(state);
   savedAt = performance.now();
 }
@@ -40,6 +41,23 @@ function keep(canWait: boolean): void {
 const keepNow = () => unsaved && keep(false);
 addEventListener("pagehide", keepNow);
 document.addEventListener("visibilitychange", keepNow);
+
+// Plusieurs onglets ouverts partagent une seule partie : chacun reprend ce qu'un autre vient d'écrire.
+addEventListener("storage", ({ key }) => void (key === SAVE_KEY && catchUp()));
+
+/** Reprend la partie d'un autre onglet, si elle est plus récente. Rend `true` si c'est le cas. */
+function catchUp(): boolean {
+  const other = loadOther();
+  if (!other) return false;
+  // Une autre partie ou un autre disque : l'ordinateur redémarre ici aussi.
+  if (other.seed !== state.seed || other.disk !== state.disk) run++;
+  state = other;
+  unsaved = false;
+  // Le temps passé jusqu'ici est déjà dans cette partie. Un seul onglet écrit alors le travail des scripts, à tour de rôle.
+  lastTick = savedAt = performance.now();
+  listeners.forEach((listener) => listener());
+  return true;
+}
 
 const FILE_KEYS: readonly (keyof GameState)[] = ["playedMs", "analysisLeftMs", "searchLeftMs", "runs", "interns", "processed", "done", "money", "earned", "fees", "byScripts", "scripts", "log"];
 
@@ -116,7 +134,12 @@ export function useGameClock(on = true): void {
 }
 
 /** Applique une règle de src/game/ à la partie en cours, et sauvegarde. */
-export const act = (rule: (current: GameState) => GameState): void => replace(rule(state));
+export function act(rule: (current: GameState) => GameState): void {
+  const { seed, fileId } = state;
+  // Un autre onglet vient d'ouvrir un autre fichier : cette action visait celui d'avant, elle ne vaut plus.
+  if (catchUp() && (state.seed !== seed || state.fileId !== fileId)) return;
+  replace(rule(state));
+}
 
 /** Numéro de la partie depuis l'ouverture de la page. Il change quand on recommence : l'ordinateur redémarre. */
 export const useRun = (): number => useSyncExternalStore(subscribe, () => run);
@@ -125,6 +148,7 @@ export const useDisk = (): GameState["disk"] => useSyncExternalStore(subscribe, 
 
 /** Du bilan au disque suivant : l'ordinateur redémarre un autre jour. */
 export function comeBack(): void {
+  catchUp();
   state = startNextDisk(state);
   saveGame(state);
   run++;
@@ -133,6 +157,8 @@ export function comeBack(): void {
 
 export function startOver(): void {
   state = resetGame();
+  // Gardée tout de suite : un autre onglet la reprend, au lieu de continuer l'ancienne.
+  saveGame(state);
   run++;
   listeners.forEach((listener) => listener());
 }

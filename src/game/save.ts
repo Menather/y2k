@@ -10,10 +10,15 @@ export const SAVE_KEY = "y2k.save";
 export const REFUSED_KEY = "y2k.save.refused";
 const SAVE_VERSION = 7;
 
+/** La dernière sauvegarde que cet onglet a lue ou écrite. Une autre dans le stockage vient d'un autre onglet. */
+let known: string | null = null;
+
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, state }));
+    const text = JSON.stringify({ version: SAVE_VERSION, state });
+    localStorage.setItem(SAVE_KEY, text);
+    known = text;
     return true;
   } catch {
     return false;
@@ -22,13 +27,21 @@ export function saveGame(state: GameState): boolean {
 
 /** Reprend la partie gardée. Absente, illisible ou refusée : nouvelle partie, sans erreur. */
 export function loadGame(): GameState {
+  known = null;
+  return loadOther() ?? newGame(randomSeed());
+}
+
+/** La partie qu'un autre onglet a gardée depuis la dernière lecture ou écriture de celui-ci, ou `null`. */
+export function loadOther(): GameState | null {
   let text: string | null = null;
   try {
     text = localStorage.getItem(SAVE_KEY);
   } catch {
     // Stockage refusé : il n'y a rien à reprendre.
   }
-  return (text === null ? null : read(text)) ?? newGame(randomSeed());
+  if (text === null || text === known) return null;
+  known = text;
+  return read(text);
 }
 
 /** La partie d'une sauvegarde, ou `null` si elle est refusée. Elle est alors mise de côté avant d'être écrasée. */
