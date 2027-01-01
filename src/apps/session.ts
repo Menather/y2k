@@ -16,11 +16,38 @@ const listeners = new Set<() => void>();
 function replace(next: GameState): void {
   if (next === state) return;
   const onlyTime = isOnlyTime(state, next);
+  const onlyFiles = !onlyTime && isOnlyFiles(state, next);
   if (!onlyTime) playChange(state, next);
   state = next;
-  if (!onlyTime) saveGame(state);
+  if (!onlyTime) keep(onlyFiles);
   listeners.forEach((listener) => listener());
 }
+
+// Une équipe traite des fichiers sans arrêt, et une sauvegarde pèse jusqu'à 150 Ko : ceux-là s'écrivent une fois par seconde, le reste aussitôt.
+const SAVE_EVERY_MS = 1000;
+let savedAt = -SAVE_EVERY_MS;
+let unsaved = false;
+
+function keep(canWait: boolean): void {
+  unsaved = canWait && performance.now() - savedAt < SAVE_EVERY_MS;
+  if (unsaved) return;
+  saveGame(state);
+  savedAt = performance.now();
+}
+
+// La page se ferme ou se cache : rien ne reste en attente.
+const keepNow = () => unsaved && keep(false);
+addEventListener("pagehide", keepNow);
+document.addEventListener("visibilitychange", keepNow);
+
+const FILE_KEYS: readonly (keyof GameState)[] = ["playedMs", "analysisLeftMs", "searchLeftMs", "runs", "interns", "processed", "done", "money", "earned", "fees", "byScripts", "scripts", "log"];
+
+/** Des scripts ont traité des fichiers, et rien d'autre : ni lancement fini, ni stagiaire qui parle. */
+const isOnlyFiles = (before: GameState, after: GameState): boolean =>
+  after.playedMs !== before.playedMs &&
+  (Object.keys(after) as (keyof GameState)[]).every((key) => FILE_KEYS.includes(key) || before[key] === after[key]) &&
+  sameInterns(before.interns, after.interns) &&
+  before.runs.length === after.runs.length;
 
 /** Le temps qui passe ne suffit pas à sauvegarder : seulement une action, une analyse finie ou un fichier passé par un script. */
 function isOnlyTime(before: GameState, after: GameState): boolean {

@@ -1,9 +1,10 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canHire, canOrder, canRun, canTrain, currentFile, decide, fileAt, foldersOf, giveOrder, hire, internsOn, isDone, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
+  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canHire, canOrder, canRun, canTrain, currentFile, decide, foldersOf, giveOrder, hire, internsOn, isDone, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
   nextFile, nextTraining, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, suggestFolder, summary, targetsLeft, train,
   type FileAction, type GameState, type InternId, type InternUpgradeId, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
+import { kindAt } from "../src/game/files";
 import { maxRuns, ownRuns } from "../src/game/autoexec";
 import { randomFrom } from "../src/game/random";
 
@@ -101,6 +102,8 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
   let orders = 0;
   let wait = 0;
   let nothingIn = "";
+  /** Ce qu'aucun script possédé ne sait faire : la liste ne change qu'avec un script de plus. */
+  let byHand: { owned: number; files: number[] } | undefined;
   let longestWaitMs = 0;
   const { scripts, upgrades } = balance.autoexec;
   const interns = withUpgrades ? balance.interns.list : [];
@@ -115,7 +118,8 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
 
   while (state.phase !== "finished") {
     // Ce qui attend un autre disque ne bloque pas la suite.
-    const wanted = shop.find(({ id }) => bought[id] === undefined && (nextScript(state) === id || nextUpgrade(state) === id || nextManual(state) === id || internsOn(state).some((intern) => (state.interns[intern] ? nextTraining(state, intern)?.id === id : intern === id))));
+    const offered = new Set<string | undefined>([nextScript(state), nextUpgrade(state), nextManual(state), ...internsOn(state).map((intern) => (state.interns[intern] ? nextTraining(state, intern)?.id : intern))]);
+    const wanted = shop.find(({ id }) => bought[id] === undefined && offered.has(id));
     if (wanted?.can()) {
       state = advance(state, SHOP_MS);
       if (state.phase === "finished") break;
@@ -125,6 +129,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
     // Un stagiaire libre reçoit le dossier proposé.
     for (const id of internsOn(state)) {
       if (state.interns[id] && state.interns[id].searchLeftMs > 0 && state.interns[id].searchLeftMs <= PATIENCE_MS) continue;
+      if (state.interns[id]?.order !== null) continue;
       const folder = suggestFolder(state, id);
       if (!folder || !canOrder(state, id, folder)) continue;
       const before = state.interns[id]!.chat.at(-1)!.n;
@@ -144,7 +149,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
         });
         state = saveScript(state, id);
       }
-      if (ownRuns(state).length >= maxRuns(state)) continue;
+      if (ownRuns(state).length >= maxRuns(state) || targetsLeft(state, id, paths[0]) <= (best?.count ?? 0)) continue;
       for (const folder of paths) {
         const count = canChoose(state, folder) && canRun(state, id, folder) ? targetsLeft(state, id, folder) : 0;
         if (count > (best?.count ?? 0)) best = { id, folder, count };
@@ -158,14 +163,16 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
     }
     // À la main, de préférence ce qu'aucun script possédé ne sait faire.
     const covered = (id: number) => {
-      if (state.crashed.includes(id)) return false;
-      const file = fileAt(state.seed, id);
+      const file = kindAt(state.seed, id);
       return scripts.some((s) => state.scripts[s.id] && s.problems.includes(file.problem) && (!s.extension || s.extension === file.extension));
     };
     if (state.phase === "waiting") {
       // Rien trouvé la dernière fois : seul un plantage ou un script de plus changerait la réponse.
-      const situation = `${state.crashed.length} ${Object.keys(state.scripts).length}`;
-      const next = situation === nothingIn ? undefined : files.find((id) => !isDone(state.done, id) && !covered(id));
+      const owned = Object.keys(state.scripts).length;
+      const situation = `${state.crashed.length} ${owned}`;
+      if (byHand?.owned !== owned) byHand = { owned, files: files.filter((id) => !covered(id)) };
+      const todo = (id: number) => !isDone(state.done, id);
+      const next = situation === nothingIn ? undefined : state.crashed.find(todo) ?? byHand.files.find(todo);
       nothingIn = next === undefined ? situation : "";
       if (next === undefined) {
         state = advance(state, 1000);

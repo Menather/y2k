@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { balance } from "../src/game/balance";
-import { fileAt, type GameFile } from "../src/game/files";
+import { fileAt, kindAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
 import { diskOf, doneOf, filesIn, filesLeft, firstFileOf, folderOf, foldersOf, nothingDoneOn } from "../src/game/folders";
@@ -382,6 +382,41 @@ test("le disque K: a 125 000 fichiers de tous les types dans 125 dossiers, chaqu
   expect(count("unknown", "DAT")).toBeGreaterThan(20);
   expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
 }, 20_000);
+
+test("le disque L: a 225 000 fichiers de tous les types dans 150 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[8].folders.length).toBe(text.game.disks[8].length);
+  expect(foldersOf(9).filter((folder) => folder.files.length > 0)).toHaveLength(150);
+  expect(filesLeft(none, "L:")).toBe(225_000);
+  const files = filesOn(1999, 9);
+  expect(new Set([0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap((disk) => filesOn(1999, disk)).concat(files).map(({ name }) => name)).size).toBe(503_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  for (const file of files) {
+    // Sans passer par expect, trop lent pour autant de fichiers.
+    const source = file.copyOf ? byId.get(file.sourceId) : undefined;
+    const good = file.path === folderOf(file.id) && (!file.copyOf || (source?.name === file.copyOf && source.correctAction === "validate" && source.path === file.path));
+    if (!good) throw new Error(`${file.path}\\${file.name}`);
+  }
+  for (const type of Object.keys(balance.families)) {
+    const share = files.filter(({ extension }) => extension === type).length / files.length;
+    expect(share, type).toBeGreaterThan(0.04);
+    expect(share, type).toBeLessThan(0.5);
+  }
+  // Ce que le joueur seul sait faire : rare, et de deux sortes.
+  const count = (problem: string, extension: string) => files.filter((file) => file.problem === problem && file.extension === extension).length;
+  expect(count("unknown", "DAT")).toBeGreaterThan(8);
+  expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
+}, 30_000);
+
+test("le type et le problème d'un fichier se lisent sans le garder, et disent la même chose que lui", () => {
+  for (const seed of [3, 4, 3]) {
+    for (const disk of [0, 4, 9]) {
+      for (let id = firstFileOf(disk); id < firstFileOf(disk) + Math.min(1000, filesIn(disk)); id++) {
+        const { extension, problem } = fileAt(seed, id);
+        expect(kindAt(seed, id)).toEqual({ extension, problem });
+      }
+    }
+  }
+});
 
 test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce l'analyse", () => {
   const unlabeled = filesOn(1999, 5).filter(({ extension }) => extension === "DAT");

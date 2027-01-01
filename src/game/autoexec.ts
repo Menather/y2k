@@ -1,9 +1,10 @@
 import text from "../../data/text.json";
 import { balance, type AutoUpgradeId, type Extension, type InternId, type Script, type ScriptId } from "./balance";
 import { isDone } from "./done";
-import { fileAt } from "./files";
-import { addDone, diskOf, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
+import { fileAt, kindAt, type Kind } from "./files";
+import { diskOf, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
+import { finish, freeByType, isFor } from "./left";
 import { closeOrders, crashedOn, internSpeed, nextOfOrder } from "./interns";
 import { randomFrom, shuffle } from "./random";
 
@@ -70,8 +71,9 @@ export const feeOn = (earned: number): number => Math.round(earned * balance.aut
 const ownedUpgrades = (state: GameState) =>
   balance.autoexec.upgrades.filter(({ id }) => (state.upgrades as readonly AutoUpgradeId[]).includes(id));
 /** Durée d'un fichier dans un script, selon son type, les améliorations possédées, le disque et qui l'a lancé. */
-export const scriptMs = (state: GameState, fileId: number, intern: InternId | null = null): number => {
-  const type = fileAt(state.seed, fileId).extension;
+export const scriptMs = (state: GameState, fileId: number, intern: InternId | null = null): number =>
+  typeMs(state, kindAt(state.seed, fileId).extension, intern);
+const typeMs = (state: GameState, type: Extension, intern: InternId | null): number => {
   // Le temps restant additionne des milliers de fichiers : chaque type ne se calcule qu'une fois par liste d'achats.
   let times = durations.get(state.upgrades);
   if (!times) durations.set(state.upgrades, (times = {}));
@@ -169,7 +171,13 @@ export function stopScript(state: GameState, id: ScriptId): GameState {
 }
 
 /** Fichiers qu'un script peut encore traiter dans un dossier, sans celui que le joueur a ouvert. */
-export const targetsLeft = (state: GameState, id: ScriptId, folder: string): number => freeTargets(state, [id], folder).length;
+export const targetsLeft = (state: GameState, id: ScriptId, folder: string): number => countFree(state, [id], folder);
+
+/** Combien de fichiers ces scripts, tous ensemble, peuvent encore traiter dans un dossier, et en combien de temps. */
+export const countFree = (state: GameState, ids: readonly ScriptId[], folder: string): number =>
+  [...freeByType(state, ids, folder).values()].reduce((sum, count) => sum + count, 0);
+export const freeMs = (state: GameState, ids: readonly ScriptId[], folder: string, intern: InternId | null): number =>
+  [...freeByType(state, ids, folder)].reduce((sum, [type, count]) => sum + count * typeMs(state, type, intern), 0);
 
 /** Les fichiers que ces scripts, tous ensemble, peuvent encore traiter dans un dossier. */
 export const freeTargets = (state: GameState, ids: readonly ScriptId[], folder: string): number[] =>
@@ -177,13 +185,14 @@ export const freeTargets = (state: GameState, ids: readonly ScriptId[], folder: 
 
 export function progressOf(state: GameState, run: Run): Progress {
   const free = isFree(state);
-  const after = targets(state.seed, [run.script], run.folder).filter((id) => id > run.fileId && free(id));
+  const list = targets(state.seed, [run.script], run.folder);
+  const after = list.slice(firstAfter(list, run.fileId)).filter(free);
   const afterMs = after.reduce((sum, id) => sum + scriptMs(state, id, run.intern), 0);
   return { visited: run.visited, files: run.files, total: run.visited + 1 + after.length, leftMs: run.leftMs + afterMs };
 }
 
 /** Un fichier qu'un script peut prendre : à traiter, pas ouvert par le joueur, et sur lequel aucun script n'a planté. */
-function isFree({ done, crashed, fileId }: GameState): (id: number) => boolean {
+export function isFree({ done, crashed, fileId }: GameState): (id: number) => boolean {
   return (id) => !isDone(done, id) && id !== fileId && !crashed.includes(id);
 }
 
@@ -241,7 +250,7 @@ function processFile(state: GameState, index: number, run: Run, others: readonly
   const paid: GameState = {
     ...state,
     processed: state.processed + 1,
-    done: addDone(state.done, fileId),
+    done: finish(state, fileId),
     money: state.money + reward - fee,
     earned: state.earned + reward,
     fees: state.fees + fee,
@@ -300,7 +309,23 @@ const log = (state: GameState, entry: LogEntry): GameState => ({
 
 export function nextTarget(state: GameState, id: ScriptId, folder: string, after: number, others: readonly Run[]): number | null {
   const free = isFree(state);
-  return targets(state.seed, [id], folder).find((file) => file > after && free(file) && !others.some((run) => run.fileId === file)) ?? null;
+  const list = targets(state.seed, [id], folder);
+  for (let index = after === 0 ? 0 : firstAfter(list, after); index < list.length; index++) {
+    const file = list[index];
+    if (free(file) && !others.some((run) => run.fileId === file)) return file;
+  }
+  return null;
+}
+
+/** Place du premier numéro plus grand que `after`, dans une liste triée. */
+function firstAfter(list: readonly number[], after: number): number {
+  let [low, high] = [0, list.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (list[middle] > after) high = middle;
+    else low = middle + 1;
+  }
+  return low;
 }
 
 // Les fichiers que des scripts reconnaissent dans un dossier ne changent pas pendant une partie.
@@ -315,10 +340,11 @@ function targets(seed: number, ids: readonly ScriptId[], folder: string): number
   const key = `${ids.join()} ${folder}`;
   let list = known.get(key);
   if (!list) {
-    const wanted = ids.map(findScript);
+    const wanted = new Map<Kind, boolean>();
     list = filesUnder(folder).filter((file) => {
-      const candidate = fileAt(seed, file);
-      return wanted.some(({ extension, problems }) => problems.includes(candidate.problem) && (extension === undefined || candidate.extension === extension));
+      const kind = kindAt(seed, file);
+      if (!wanted.has(kind)) wanted.set(kind, isFor(ids, kind));
+      return wanted.get(kind);
     });
     known.set(key, list);
   }

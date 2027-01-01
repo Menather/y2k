@@ -33,8 +33,8 @@ const DRAW_EXTENSION = 4;
 
 const extensions = Object.keys(balance.families) as Extension[];
 
-// Les écrans relisent les mêmes fichiers à chaque image : ceux du disque en cours sont gardés, jamais plus.
-const MAX_KEPT = Math.max(...balance.disks.map(({ files }) => files));
+// Les écrans relisent les mêmes fichiers à chaque image : les derniers lus sont gardés. Un disque entier pèserait des centaines de mégaoctets.
+const MAX_KEPT = 4096;
 const kept = new Map<number, GameFile>();
 let keptSeed = -1;
 // Un nom compte tous ses usages précédents : le type de chaque fichier, un octet, est gardé aussi. 0 : pas encore tiré.
@@ -42,6 +42,8 @@ const keptTypes = new Uint8Array(balance.demoFiles + balance.disks.reduce((sum, 
 // Le rang de chaque fichier parmi ceux qui portent le même nom, compté une fois pour toutes, du premier fichier à `countedTo`.
 const keptUses = new Uint16Array(keptTypes.length);
 let countedTo = 0;
+/** Le type et le problème de chaque fichier déjà tiré, copies comprises, en un octet : les scripts n'ont besoin de rien d'autre pour choisir. 0 : pas encore tiré. */
+const keptKinds = new Uint8Array(keptTypes.length);
 /** Pour chaque type, ses noms mélangés, et combien de fois chacun a servi jusqu'à `countedTo`. */
 const keptNames = new Map<Extension, { names: string[]; used: number[] }>();
 
@@ -49,6 +51,7 @@ function forgetOther(seed: number): void {
   if (seed === keptSeed) return;
   kept.clear();
   keptTypes.fill(0);
+  keptKinds.fill(0);
   countedTo = 0;
   keptNames.clear();
   keptSeed = seed;
@@ -63,6 +66,23 @@ export function fileAt(seed: number, id: number): GameFile {
   }
   return file;
 }
+
+const problems = [...new Set(Object.values(balance.families).flatMap((family) => ["none", "duplicate", ...family.problems, family.unwanted, family.puzzling]).concat(balance.disks.flatMap((disk) => Object.values(disk.problems).flat())))].filter((problem) => problem !== undefined) as Problem[];
+
+/** Toujours le même objet pour le même type et le même problème. */
+export interface Kind { readonly extension: Extension; readonly problem: Problem }
+
+/** Le type et le problème d'un fichier, sans le garder en entier : de quoi passer en revue tout un disque. */
+export function kindAt(seed: number, id: number): Kind {
+  forgetOther(seed);
+  const kind = keptKinds[id];
+  if (kind) return kinds[kind];
+  const { extension, problem } = drawFile(seed, id);
+  const drawn = 1 + extensions.indexOf(extension) * problems.length + problems.indexOf(problem);
+  if (id < keptKinds.length) keptKinds[id] = drawn;
+  return kinds[drawn];
+}
+const kinds: readonly Kind[] = [{ extension: extensions[0], problem: problems[0] }, ...extensions.flatMap((extension) => problems.map((problem) => ({ extension, problem })))];
 
 /**
  * Fichier numéro `id` de la partie. Il se calcule seul, sans garder la liste des précédents.

@@ -7,7 +7,7 @@ export type GuideStep =
   | { id: "welcome" | "upgrades" | "goodbye" }
   | { id: "open" | "analysis" | "next" | "wrong"; n: number }
   | { id: "decide"; problem: TutorialProblem }
-  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" | "handover" | "dll" | "crate" | "dat" | "convoy" | "intern" | "gift" | "lesson" | "ferry" | "crew" }
+  | { id: "monday" | "drive" | "autoexec" | "folder" | "works" | "fee" | "farewell" | "delivery" | "zip" | "shipment" | "exe" | "handover" | "dll" | "crate" | "dat" | "convoy" | "intern" | "gift" | "lesson" | "ferry" | "crew" | "hike" | "lineup" }
   // Le premier script : poser le bloc, en essayer un autre, enregistrer, lancer, attendre.
   | { id: "hole" | "wrongBlock" | "save" | "run" | "running" };
 
@@ -19,7 +19,7 @@ export function guideStep(state: GameState): GuideStep | null {
   const { guide, phase, processed: n } = state;
   if (guide === null) return null;
   if (guide === "script") return { id: scriptStep(state) };
-  if (guide !== "files") return { id: guide };
+  if (guide !== "files") return { id: guide } as GuideStep;
   if (phase === "analyzing") return { id: "analysis", n };
   if (phase === "deciding") return { id: "decide", problem: currentFile(state)!.problem as TutorialProblem };
   if (n === 0) return { id: "open", n };
@@ -61,6 +61,8 @@ export function answerGuide(state: GameState): GameState {
     case "lesson": return { ...state, guide: null };
     case "ferry": return { ...state, guide: "crew" };
     case "crew": return { ...state, guide: null };
+    case "hike": return { ...state, guide: "lineup" };
+    case "lineup": return { ...state, guide: null };
     default: return state;
   }
 }

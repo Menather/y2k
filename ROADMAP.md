@@ -101,6 +101,15 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Noms de fichiers comptés une fois pour toutes, pour les grands disques
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 13 : le disque L:
+
+- [x] Passage de K: à L:, 225 000 fichiers dans 150 dossiers, sur un disque cinq fois plus lent
+- [x] Les trois derniers stagiaires, avec leur discussion, leur visage et leurs six leçons : sept en tout
+- [x] Seize améliorations de scripts et six de la paie à la main, durée simulée de 45 minutes
+- [x] Mémoire divisée par trois environ, mosaïque peinte sur une seule image, comptes tenus à jour : de quoi porter le disque M:
+- [x] Retour en arrière d'une version sans perdre la partie
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie

@@ -2,7 +2,8 @@ import { advanceRuns, crashedLeft, endDisk, newScript, nextUpgrade, type LogEntr
 import { balance, type Disk, type FileAction, type InternId, type ScriptId, type InspectorUpgradeId, type Upgrade, type UpgradeId } from "./balance";
 import { isDone, type Done } from "./done";
 import { fileAt, type GameFile } from "./files";
-import { addDone, climb, filesIn, filesLeft, findFolder, firstFileOf, folderOf, foldersOf, hasDisk, nothingDoneOn } from "./folders";
+import { climb, filesIn, filesLeft, findFolder, firstFileOf, folderOf, foldersOf, hasDisk, nothingDoneOn } from "./folders";
+import { finish } from "./left";
 import { advanceSearches, internSearchMs, isBusy, rescaleRuns, startSearches, type InternState } from "./interns";
 
 /**
@@ -14,15 +15,15 @@ import { advanceSearches, internSearchMs, isBusy, rescaleRuns, startSearches, ty
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded", "recruits", "stupefied"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded", "recruits", "stupefied", "volunteers", "thunderstruck"] as const;
 export type MailId = (typeof MAILS)[number];
 /** Pour chaque disque après le tutoriel : le message de son arrivée, puis celui de sa fin. */
-const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"], ["recruits", "stupefied"]];
+const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"], ["recruits", "stupefied"], ["volunteers", "thunderstruck"]];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers ; sur le huitième, K: et les nouveaux stagiaires. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers ; sur le huitième, K: et les nouveaux stagiaires ; sur le neuvième, L: et les derniers. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
@@ -34,9 +35,10 @@ export const GUIDES = {
   reinforcements: ["convoy", "intern"],
   holidays: ["gift", "lesson"],
   recruits: ["ferry", "crew"],
+  volunteers: ["hike", "lineup"],
 } as const;
 /** Ce que le responsable peut dire sur un disque. */
-export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays, GUIDES.recruits][disk] ?? [];
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays, GUIDES.recruits, GUIDES.volunteers][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
@@ -256,7 +258,7 @@ export function decide(state: GameState, action: FileAction): GameState {
   if (state.phase !== "deciding" || !file) return state;
   const right = action === file.correctAction;
   const reward = right ? Math.round(file.reward * owned(state).reduce((pay, { handPay = 0 }) => pay * (1 + handPay), 1)) : balance.wrongReward;
-  const done = addDone(state.done, file.id);
+  const done = finish(state, file.id);
   const next = endDisk({
     ...state,
     phase: "waiting",

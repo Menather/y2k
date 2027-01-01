@@ -7,7 +7,7 @@ import {
 import { canGive, canHire, canOrder, canTrain, giveOrder, filesUnder, hire, isBusy, isDone, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
 import { internsOn, scriptMs } from "../src/game";
 import { holesOf } from "../src/game/autoexec";
-import { doneOf, nothingDoneOn } from "../src/game/folders";
+import { doneOf, everythingDone, nothingDoneOn } from "../src/game/folders";
 import { startSearches } from "../src/game/interns";
 import { idsOf } from "./done";
 import { SAVE_KEY } from "../src/game/save";
@@ -692,6 +692,68 @@ test("sur K:, trois stagiaires de plus s'embauchent un par un, déjà formés, e
   expect(last.byScripts).toBe(last.done.count);
   expect(Object.values(last.interns).every(({ chat }) => chat.every((line) => line.kind !== "finished" || line.files > 0))).toBe(true);
   balance.disks[K - 1].crashShare = crashShares[K - 1];
+});
+
+test("sur L:, les trois derniers stagiaires complètent l'équipe : sept services à la fois", () => {
+  const L = 9;
+  balance.disks[L - 1].crashShare = 0;
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < L);
+  const old = Object.fromEntries(balance.interns.list.slice(0, 4).map(({ id, upgrades }) => [id, { upgrades: upgrades.map((upgrade) => upgrade.id), order: null, searchLeftMs: 0, chat: [] }]));
+  const finished: GameState = {
+    ...rich, disk: 8, phase: "finished", done: everythingDone(8), processed: 278_550, byScripts: 125_000, folder: "K:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { saved: true, files: 1, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+    interns: old,
+  };
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: L, processed: 278_550, money: 300, guide: "hike", folder: "L:\\SNOWMEN\\CARROTS" });
+  expect(currentMail(start)).toBe("volunteers");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "lineup" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  expect([nextManual(start), nextUpgrade(start)]).toEqual(["holiday", "silentLetters"]);
+  // Les anciens cherchent dès l'arrivée, chacun à son rythme.
+  expect(Object.values(start.interns).every(({ searchLeftMs }) => searchLeftMs > 0)).toBe(true);
+
+  const waiting: GameState = { ...skipGuide(start), money: 9_999_999 };
+  expect(internsOn(waiting)).toEqual(["first", "second", "third", "fourth", "fifth"]);
+  const team = (["fifth", "sixth", "seventh"] as const).reduce(hire, waiting);
+  expect(internsOn(team)).toHaveLength(7);
+  const taught = balance.interns.list.slice(4).reduce((state, { id, upgrades }) => upgrades.reduce((current) => train(current, id), state), team);
+  expect(balance.interns.list.map(({ id }) => nextTraining(taught, id))).toEqual(Array.from({ length: 7 }, () => undefined));
+  saveGame(taught);
+  expect(loadGame()).toEqual(taught);
+  const busy = advance(taught, 12_000);
+  expect(new Set(Object.values(busy.interns).map(({ order }) => order!.folder)).size).toBe(7);
+  expect(busy.runs).toHaveLength(7);
+  saveGame(busy);
+  expect(loadGame()).toEqual(busy);
+
+  // Le dernier fichier finit le disque.
+  const all = filesUnder("L:");
+  const id = all.find((file) => fileAt(1999, file).correctAction === "validate")!;
+  const almost: GameState = { ...waiting, done: doneOf(L, all.filter((file) => file !== id)), processed: 503_549, byScripts: 224_999, interns: old };
+  const end = decide(advance(openFile(almost, id), balance.analysisMs), "validate");
+  expect(end).toMatchObject({ phase: "finished", processed: 503_550 });
+  expect(currentMail(end)).toBe("thunderstruck");
+  expect(summary(end)).toMatchObject({ processed: 225_000, remaining: 496_450 });
+  balance.disks[L - 1].crashShare = crashShares[L - 1];
+}, 20_000);
+
+test("une partie sur un disque que cette version n'a pas reprend au bilan du dernier disque, sans rien perdre", () => {
+  const [last, next] = [balance.disks.length, balance.disks.length + 1];
+  const [money, upgrades] = [123_456, ["ram", "inspector", "mouse", "glasses", "turbo", "fromLater"]];
+  const scripts = { txt: { saved: true, files: 9, blocks: [0], refused: [[1]] } };
+  const kevin = { upgrades: ["typing", "fromLater"], order: null, searchLeftMs: 0, chat: [{ kind: "trained", upgrade: "fromLater", n: 4 }] };
+  stored.set(SAVE_KEY, JSON.stringify({ version: 7, state: { ...rich, disk: next, processed: 700_000, done: { first: 503_551, count: 1, pages: [] }, folder: "M:\\X", money, upgrades, scripts, interns: { first: kevin, later: kevin } } }));
+  const back = loadGame();
+  expect(back).toMatchObject({ seed: rich.seed, disk: last, phase: "finished", money, scripts, upgrades: upgrades.slice(0, 5), interns: { first: { upgrades: ["typing"], order: null } } });
+  expect(Object.keys(back.interns)).toEqual(["first"]);
+  saveGame(back);
+  expect(loadGame()).toEqual(back);
 });
 
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {
