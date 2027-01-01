@@ -7,9 +7,12 @@ if [ -n "$(git status --porcelain)" ]; then
 	echo "Des changements ne sont pas commités : rien n'est publié." >&2
 	exit 1
 fi
-npm run check
 npm run build
-npm run shots
+# Les tests et les captures ne dépendent pas l'un de l'autre : ensemble, ils prennent moitié moins de temps.
+npm run check &
+check=$!
+npm run shots || { kill "$check"; exit 1; }
+wait "$check"
 touch build/web/.nojekyll
 version=$(node -p "require('./package.json').version")
 # Un index à part : ni la branche ni les fichiers en cours ne bougent.

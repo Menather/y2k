@@ -5,6 +5,7 @@ import {
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
 import { canGive, canHire, canOrder, canTrain, giveOrder, filesUnder, hire, isBusy, isDone, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
+import { internsOn, scriptMs } from "../src/game";
 import { holesOf } from "../src/game/autoexec";
 import { doneOf, nothingDoneOn } from "../src/game/folders";
 import { startSearches } from "../src/game/interns";
@@ -499,7 +500,7 @@ test("après H:, un stagiaire passe tous les scripts sur le dossier qu'on lui co
   expect(faster.runs.find(({ intern }) => intern)!.leftMs).toBeLessThanOrEqual(half.runs.find(({ intern }) => intern)!.leftMs);
   expect(faster.runs.find(({ intern }) => !intern)).toEqual(half.runs.find(({ intern }) => !intern));
   expect(canTrain({ ...half, money: 0 }, "first")).toBe(false);
-  const trained = balance.interns.upgrades.reduce((state) => train(state, "first"), hired);
+  const trained = balance.interns.list[0].upgrades.reduce((state) => train(state, "first"), hired);
   expect(nextTraining(trained, "first")).toBeUndefined();
   expect(["I:", "I:\\CASTLE"].map((path) => canGive(trained, "first", path))).toEqual([false, true]);
   const department = advance(giveOrder(trained, "first", "I:\\CASTLE"), 30_000);
@@ -540,7 +541,7 @@ test("sur J:, le stagiaire apprend à trouver seul son prochain dossier, puis de
   const J = 7;
   balance.disks[J - 1].crashShare = 0;
   const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < J);
-  const kevin = { upgrades: before(balance.interns.upgrades).map(({ id }) => id), order: null, searchLeftMs: 0, chat: [] };
+  const kevin = { upgrades: before(balance.interns.list[0].upgrades).map(({ id }) => id), order: null, searchLeftMs: 0, chat: [] };
   const finished: GameState = {
     ...rich, disk: 6, phase: "finished", done: doneOf(6, foldersOf(6).flatMap(({ files }) => files)), processed: 78_550, byScripts: 40_000, folder: "I:", money: 300, crashed: [], guide: null,
     upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
@@ -594,10 +595,10 @@ test("sur J:, le stagiaire apprend à trouver seul son prochain dossier, puis de
   const end = advance(busy, orderProgress(busy, "first")!.leftMs);
   expect(end.interns.first!.chat.map(({ kind }) => kind)).toContain("finished");
   expect(searching(end)).toBeGreaterThan(170_000);
-  expect(balance.interns.upgrades.flatMap(({ searchMs }) => searchMs ?? [])).toEqual([180_000, 120_000, 75_000, 40_000, 20_000, 8000, 2000]);
+  expect(balance.interns.list[0].upgrades.flatMap(({ searchMs }) => searchMs ?? [])).toEqual([180_000, 120_000, 75_000, 40_000, 20_000, 8000, 2000]);
   const faster = train(train(half, "first"), "first");
   expect(searching(faster)).toBe(90_000);
-  const all = balance.interns.upgrades.filter(({ disk }) => disk === J);
+  const all = balance.interns.list[0].upgrades.filter(({ disk }) => disk === J);
   const expert = all.reduce((state) => train(state, "first"), waiting);
   expect(nextTraining(expert, "first")).toBeUndefined();
   expect(searching(expert)).toBe(2000);
@@ -615,6 +616,82 @@ test("sur J:, le stagiaire apprend à trouver seul son prochain dossier, puis de
   // Sur un disque neuf, il se remet à chercher tout seul.
   expect(searching(startSearches({ ...alone }))).toBe(2000);
   balance.disks[J - 1].crashShare = crashShares[J - 1];
+});
+
+test("sur K:, trois stagiaires de plus s'embauchent un par un, déjà formés, et se partagent le disque", () => {
+  const K = 8;
+  balance.disks[K - 1].crashShare = 0;
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < K);
+  const kevin = { upgrades: balance.interns.list[0].upgrades.map(({ id }) => id), order: null, searchLeftMs: 0, chat: [] };
+  const finished: GameState = {
+    ...rich, disk: 7, phase: "finished", done: doneOf(7, foldersOf(7).flatMap(({ files }) => files)), processed: 153_550, byScripts: 75_000, folder: "J:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { saved: true, files: 1, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+    interns: { first: kevin },
+  };
+  expect(internsOn(finished)).toEqual(["first"]);
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: K, processed: 153_550, money: 300, guide: "ferry", folder: "K:\\PENGUINS\\TUXEDOS" });
+  expect(currentMail(start)).toBe("recruits");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "crew" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  expect([nextScript(start), nextManual(start), nextUpgrade(start), nextTraining(start, "first")]).toEqual([undefined, "autograph", "initials", undefined]);
+
+  // Le disque est lent : un même type de fichier y prend deux fois plus de temps.
+  const text = (disk: number) => foldersOf(disk).flatMap(({ files }) => files).find((id) => fileAt(1999, id).extension === "TXT")!;
+  const ms = [scriptMs({ ...start, disk: 7 }, text(7)), scriptMs(start, text(K))];
+  expect(ms[1]).toBe(2 * ms[0]);
+
+  // Un seul candidat se montre à la fois.
+  const waiting: GameState = { ...skipGuide(start), money: 9_999_999 };
+  expect(internsOn(waiting)).toEqual(["first", "second"]);
+  expect([canHire(waiting, "second"), canHire(waiting, "third"), canHire({ ...waiting, money: 0 }, "second")]).toEqual([true, false, false]);
+  const two = hire(waiting, "second");
+  expect(internsOn(two)).toEqual(["first", "second", "third"]);
+  // À l'embauche, il cherche déjà, et sait prendre un service entier.
+  const { searchMs } = balance.interns.list[1];
+  expect(two.interns.second).toMatchObject({ searchLeftMs: searchMs, upgrades: [], order: null });
+  expect(canGive(two, "second", "K:\\CHESS")).toBe(true);
+  saveGame(two);
+  expect(loadGame()).toEqual(two);
+  // Ses leçons sont à lui.
+  const taught = train(two, "second");
+  expect([taught.interns.second!.upgrades, taught.interns.first!.upgrades.length]).toEqual([["highlighters"], kevin.upgrades.length]);
+  saveGame(taught);
+  expect(loadGame()).toEqual(taught);
+  stored.set(SAVE_KEY, JSON.stringify({ version: 7, state: { ...two, interns: { ...two.interns, second: { ...two.interns.second, upgrades: ["typing"] } } } }));
+  expect(loadGame()).toMatchObject({ disk: 0, processed: 0 });
+
+  // Toute l'équipe au travail : un service chacun.
+  const team = (["third", "fourth"] as const).reduce(hire, two);
+  expect(internsOn(team)).toEqual(["first", "second", "third", "fourth"]);
+  const busy = advance(startSearches(team), 91_000);
+  const folders = Object.values(busy.interns).map(({ order }) => order!.folder);
+  expect(new Set(folders).size).toBe(4);
+  expect(busy.runs).toHaveLength(4);
+  saveGame(busy);
+  expect(loadGame()).toEqual(busy);
+
+  // Quand il ne reste qu'un service, ils s'y mettent ensemble, puis s'arrêtent tous.
+  const kept = new Set(filesUnder("K:\\CHESS"));
+  const rest = foldersOf(K).flatMap(({ files }) => files).filter((id) => !kept.has(id));
+  let last: GameState = startSearches({ ...team, done: doneOf(K, rest), processed: 153_550 + rest.length, byScripts: rest.length });
+  let together = 0;
+  for (let index = 0; index < 400 && isBusy(last); index++) {
+    last = advance(last, 5000);
+    together = Math.max(together, last.runs.length);
+  }
+  expect(together).toBeGreaterThan(1);
+  expect(workIn(last, "K:")).toBe(0);
+  expect(isBusy(last)).toBe(false);
+  // Aucun fichier compté deux fois.
+  expect(last.byScripts).toBe(last.done.count);
+  expect(Object.values(last.interns).every(({ chat }) => chat.every((line) => line.kind !== "finished" || line.files > 0))).toBe(true);
+  balance.disks[K - 1].crashShare = crashShares[K - 1];
 });
 
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {

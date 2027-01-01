@@ -51,9 +51,13 @@ function playChange(before: GameState, after: GameState): void {
     if (kind === "finished") play("validate");
     else if (kind === "error" || kind === "nothing") play("wrong");
   }
-  // Un stagiaire répond, mais pas à chaque dossier commencé : confié, le joueur est déjà devant la discussion ; trouvé seul, il reviendrait sans fin.
-  const last = (game: GameState) => Object.values(game.interns).map(({ chat }) => chat.at(-1)!).map(({ kind, n }) => (kind === "accepted" || kind === "found" ? "" : n)).join();
-  if (after.interns !== before.interns && last(after) !== last(before) && last(after).replaceAll(",", "") !== "") play("chat");
+  // Un stagiaire répond, mais pas à chaque dossier : confié, le joueur est déjà devant la discussion ; enchaînés seul, ils sonneraient sans fin.
+  const speaks = (id: InternId) => {
+    const { chat, searchLeftMs } = after.interns[id]!;
+    const { kind, n } = chat.at(-1)!;
+    return n !== before.interns[id]?.chat.at(-1)?.n && kind !== "accepted" && kind !== "found" && !(kind === "finished" && searchLeftMs > 0);
+  };
+  if (after.interns !== before.interns && (Object.keys(after.interns) as InternId[]).some(speaks)) play("chat");
   if (currentMail(after) !== currentMail(before)) play("mail");
 }
 

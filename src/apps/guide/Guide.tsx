@@ -37,13 +37,15 @@ function sceneOf(step: GuideStep): Scene {
     case "dll":
     case "dat":
     case "intern":
-    case "lesson": return { app: "explorer", target: "files", ring: false, room: "below" };
+    case "lesson":
+    case "crew": return { app: "explorer", target: "files", ring: false, room: "below" };
     case "delivery":
     case "shipment":
     case "handover":
     case "crate":
     case "convoy":
     case "gift":
+    case "ferry":
     case "drive": return { app: "explorer", target: "tree", ring: true, room: "below" };
     case "hole":
     case "wrongBlock": return { ...autoexec, target: "blocks" };

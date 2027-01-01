@@ -93,6 +93,14 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Fichiers traités notés en un bit chacun, pour les grands disques
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 12 : le disque K:
+
+- [x] Passage de J: à K:, 125 000 fichiers dans 125 dossiers, sur un disque deux fois plus lent
+- [x] Trois stagiaires de plus, déjà formés, chacun avec sa discussion, son visage et ses six leçons
+- [x] Seize améliorations de scripts et six de la paie à la main, durée simulée de 31 minutes
+- [x] Noms de fichiers comptés une fois pour toutes, pour les grands disques
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie

@@ -1,6 +1,6 @@
 import { feeOn, freeTargets, isRepaired, nextTarget, scriptMs, targetsLeft, type Progress, type Run } from "./autoexec";
 import { balance, type Intern, type InternId, type InternUpgrade, type InternUpgradeId, type ScriptId } from "./balance";
-import { findFolder, foldersOf } from "./folders";
+import { filesLeft, findFolder, foldersOf, type Folder } from "./folders";
 import type { GameState } from "./game";
 
 // Les stagiaires : le joueur confie un dossier, le stagiaire y passe tous les scripts réparés, l'un après l'autre.
@@ -38,23 +38,27 @@ export interface InternState {
   readonly chat: readonly ChatLine[];
 }
 
-const findIntern = (id: InternId): Intern => balance.interns.list.find((intern) => intern.id === id)!;
-/** Les stagiaires de ce disque, embauchés ou à embaucher. */
-export const internsOn = (state: GameState): InternId[] =>
-  balance.interns.list.filter(({ disk }) => disk <= state.disk).map(({ id }) => id);
+export const findIntern = (id: InternId): Intern => balance.interns.list.find((intern) => intern.id === id)!;
+/** Les stagiaires de ce disque : les embauchés, puis le prochain à embaucher. Ils se présentent un par un, comme les améliorations. */
+export function internsOn(state: GameState): InternId[] {
+  const here = balance.interns.list.filter(({ disk }) => disk <= state.disk).map(({ id }) => id);
+  const next = here.find((id) => !state.interns[id]);
+  return here.filter((id) => state.interns[id] || id === next);
+}
 
 export const canHire = (state: GameState, id: InternId): boolean =>
   internsOn(state).includes(id) && !state.interns[id] && state.phase !== "finished" && state.money >= findIntern(id).cost;
 
 export function hire(state: GameState, id: InternId): GameState {
   if (!canHire(state, id)) return state;
-  const hired = withIntern(state, id, { upgrades: [], order: null, searchLeftMs: 0, chat: [] });
+  // Celui qui sait déjà chercher s'y met aussitôt.
+  const hired = withIntern(state, id, { upgrades: [], order: null, searchLeftMs: findIntern(id).searchMs ?? 0, chat: [] });
   return say({ ...hired, money: state.money - findIntern(id).cost }, id, { kind: "hello" });
 }
 
 /** Ses améliorations se vendent une par une, comme les autres. */
 export const nextTraining = (state: GameState, id: InternId): InternUpgrade | undefined =>
-  state.interns[id] && balance.interns.upgrades.find((upgrade) => (upgrade.disk ?? 0) <= state.disk && !state.interns[id]!.upgrades.includes(upgrade.id));
+  state.interns[id] && findIntern(id).upgrades.find((upgrade) => (upgrade.disk ?? 0) <= state.disk && !state.interns[id]!.upgrades.includes(upgrade.id));
 
 export function canTrain(state: GameState, id: InternId): boolean {
   const upgrade = nextTraining(state, id);
@@ -80,14 +84,22 @@ export const rescaleRuns = (before: GameState, after: GameState): Run[] =>
   }));
 
 const ownedBy = ({ interns }: GameState, id: InternId): InternUpgrade[] =>
-  balance.interns.upgrades.filter((upgrade) => interns[id]?.upgrades.includes(upgrade.id));
+  findIntern(id).upgrades.filter((upgrade) => interns[id]?.upgrades.includes(upgrade.id));
 
 /** Sa vitesse, comparée à celle du joueur. */
-export const internSpeed = (state: GameState, id: InternId): number =>
-  ownedBy(state, id).reduce((speed, { faster = 0 }) => speed * (1 + faster), balance.interns.speed);
+export function internSpeed(state: GameState, id: InternId): number {
+  // Le temps restant d'un service additionne des milliers de fichiers : la vitesse ne se calcule qu'une fois par liste de leçons.
+  const lessons = state.interns[id]?.upgrades;
+  const known = lessons && speeds.get(lessons);
+  if (known?.id === id) return known.speed;
+  const speed = ownedBy(state, id).reduce((total, { faster = 0 }) => total * (1 + faster), findIntern(id).speed);
+  if (lessons) speeds.set(lessons, { id, speed });
+  return speed;
+}
+const speeds = new WeakMap<InternState["upgrades"], { id: InternId; speed: number }>();
 
 /** Durée de sa recherche d'un dossier, ou 0 s'il attend qu'on lui en confie un. */
-export const internSearchMs = (state: GameState, id: InternId): number => ownedBy(state, id).reduce((ms, upgrade) => upgrade.searchMs ?? ms, 0);
+export const internSearchMs = (state: GameState, id: InternId): number => ownedBy(state, id).reduce((ms, upgrade) => upgrade.searchMs ?? ms, findIntern(id).searchMs ?? 0);
 
 export const isSearching = (state: GameState, id: InternId): boolean => (state.interns[id]?.searchLeftMs ?? 0) > 0;
 
@@ -113,18 +125,35 @@ export const advanceSearches = (before: GameState, state: GameState, ms: number)
 export function canGive(state: GameState, id: InternId, path: string): boolean {
   const folder = findFolder(path);
   if (!folder || folder.parent === null || !foldersOf(state.disk).includes(folder)) return false;
-  return folder.files.length > 0 || ownedBy(state, id).some((upgrade) => upgrade.subfolders);
+  return folder.files.length > 0 || findIntern(id).subfolders || ownedBy(state, id).some((upgrade) => upgrade.subfolders);
 }
 
 /** Fichiers que les scripts réparés peuvent encore traiter dans un dossier. */
 export const workIn = (state: GameState, folder: string): number => freeTargets(state, repaired(state), folder).length;
 
-/** Le premier dossier où il a du travail, sans ceux d'un autre stagiaire. Un service entier, s'il sait le prendre. */
+/**
+ * Le premier dossier où il a du travail, sans ceux d'un autre stagiaire. Un service entier, s'il sait le prendre.
+ * S'il ne reste que des dossiers pris, il donne un coup de main dans celui où il reste le plus à faire.
+ */
 export function suggestFolder(state: GameState, id: InternId): string | null {
   const taken = Object.values(state.interns).flatMap(({ order }) => (order ? [order.folder] : []));
   const free = ({ path }: { path: string }) =>
-    canGive(state, id, path) && !taken.some((other) => path === other || path.startsWith(`${other}\\`) || other.startsWith(`${path}\\`)) && workIn(state, path) > 0;
-  return foldersOf(state.disk).find(free)?.path ?? null;
+    canGive(state, id, path) && !taken.some((other) => path === other || path.startsWith(`${other}\\`) || other.startsWith(`${path}\\`)) && hasWork(state, path);
+  const folders = foldersOf(state.disk);
+  return folders.find(free)?.path ?? (taken.length > 0 ? busiest(state, folders.filter(({ files }) => files.length > 0)) : null);
+}
+
+/** Un dossier fini se sait tout de suite, sans relire ses fichiers. */
+const hasWork = (state: GameState, path: string): boolean => filesLeft(state.done, path) > 0 && workIn(state, path) > 0;
+
+/** Le dossier où il reste le plus à faire, sans les fichiers déjà en cours. */
+function busiest(state: GameState, folders: readonly Folder[]): string | null {
+  const running = new Set(state.runs.map(({ fileId }) => fileId));
+  const counts = folders
+    .filter(({ path }) => filesLeft(state.done, path) > 0)
+    .map(({ path }) => ({ path, left: freeTargets(state, repaired(state), path).filter((id) => !running.has(id)).length }));
+  const best = counts.reduce((most, folder) => (folder.left > most.left ? folder : most), { path: "", left: 0 });
+  return best.left > 0 ? best.path : null;
 }
 
 export const canOrder = (state: GameState, id: InternId, folder: string): boolean =>

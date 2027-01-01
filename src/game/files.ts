@@ -39,11 +39,18 @@ const kept = new Map<number, GameFile>();
 let keptSeed = -1;
 // Un nom compte tous ses usages précédents : le type de chaque fichier, un octet, est gardé aussi. 0 : pas encore tiré.
 const keptTypes = new Uint8Array(balance.demoFiles + balance.disks.reduce((sum, { files }) => sum + files, 0) + 1);
+// Le rang de chaque fichier parmi ceux qui portent le même nom, compté une fois pour toutes, du premier fichier à `countedTo`.
+const keptUses = new Uint16Array(keptTypes.length);
+let countedTo = 0;
+/** Pour chaque type, ses noms mélangés, et combien de fois chacun a servi jusqu'à `countedTo`. */
+const keptNames = new Map<Extension, { names: string[]; used: number[] }>();
 
 function forgetOther(seed: number): void {
   if (seed === keptSeed) return;
   kept.clear();
   keptTypes.fill(0);
+  countedTo = 0;
+  keptNames.clear();
   keptSeed = seed;
 }
 
@@ -183,12 +190,34 @@ function drawExtension(seed: number, id: number): Extension {
 
 // Chaque numéro a sa place dans la liste de noms mélangée. Un nom qui revient prend un numéro.
 function fileName(seed: number, id: number, extension: Extension): Pick<GameFile, "name" | "subject" | "uses"> {
-  const names = shuffle(randomFrom(seed, DRAW_NAMES, extensions.indexOf(extension)), Object.keys(text.game.files[extension]));
-  let uses = 1;
-  for (let earlier = id - names.length; earlier > 0; earlier -= names.length) {
-    if (extensionAt(seed, earlier) === extension) uses++;
-  }
+  const { names } = namesOf(seed, extension);
+  const uses = usesAt(seed, id, extension, names.length);
   const suffix = uses === 1 ? "" : `_${uses}`;
   const subject = names[(id - 1) % names.length];
   return { name: `${subject}${suffix}.${extension.toLowerCase()}`, subject, uses };
+}
+
+function namesOf(seed: number, extension: Extension): { names: string[]; used: number[] } {
+  let list = keptNames.get(extension);
+  if (!list) {
+    const names = shuffle(randomFrom(seed, DRAW_NAMES, extensions.indexOf(extension)), Object.keys(text.game.files[extension]));
+    keptNames.set(extension, (list = { names, used: names.map(() => 0) }));
+  }
+  return list;
+}
+
+/** Combien de fois le nom de ce fichier a servi, celle-ci comprise. */
+function usesAt(seed: number, id: number, extension: Extension, places: number): number {
+  if (id >= keptUses.length) {
+    // Au-delà du dernier disque, rien n'est gardé : on recompte.
+    let uses = 1;
+    for (let earlier = id - places; earlier > 0; earlier -= places) if (extensionAt(seed, earlier) === extension) uses++;
+    return uses;
+  }
+  while (countedTo < id) {
+    const next = ++countedTo;
+    const { used } = namesOf(seed, extensionAt(seed, next));
+    keptUses[next] = ++used[(next - 1) % used.length];
+  }
+  return keptUses[id];
 }

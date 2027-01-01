@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { balance, currentMail, filesIn, readMail } from "../../game";
-import { count, desktopText, fill, messagesText as t } from "../../text";
+import { chatText, count, desktopText, fill, messagesText as t } from "../../text";
 import { act, useGame } from "../session";
 import { workplace } from "../workplace";
 import "./messages.css";
@@ -10,6 +10,7 @@ const COMMON = {
   company: t.company,
   manager: t.manager,
   chat: desktopText.apps.chat,
+  intern: chatText.names.first,
   total: count(balance.campaignFiles),
 };
 

@@ -359,6 +359,30 @@ test("le disque J: a 75 000 fichiers de tous les types dans 100 dossiers, chaque
   expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
 }, 20_000);
 
+test("le disque K: a 125 000 fichiers de tous les types dans 125 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[7].folders.length).toBe(text.game.disks[7].length);
+  expect(foldersOf(8).filter((folder) => folder.files.length > 0)).toHaveLength(125);
+  expect(filesLeft(none, "K:")).toBe(125_000);
+  const files = filesOn(1999, 8);
+  expect(new Set([0, 1, 2, 3, 4, 5, 6, 7].flatMap((disk) => filesOn(1999, disk)).concat(files).map(({ name }) => name)).size).toBe(278_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  for (const file of files) {
+    // Sans passer par expect, trop lent pour autant de fichiers.
+    const source = file.copyOf ? byId.get(file.sourceId) : undefined;
+    const good = file.path === folderOf(file.id) && (!file.copyOf || (source?.name === file.copyOf && source.correctAction === "validate" && source.path === file.path));
+    if (!good) throw new Error(`${file.path}\\${file.name}`);
+  }
+  for (const type of Object.keys(balance.families)) {
+    const share = files.filter(({ extension }) => extension === type).length / files.length;
+    expect(share, type).toBeGreaterThan(0.04);
+    expect(share, type).toBeLessThan(0.5);
+  }
+  // Ce que le joueur seul sait faire : rare, et de deux sortes.
+  const count = (problem: string, extension: string) => files.filter((file) => file.problem === problem && file.extension === extension).length;
+  expect(count("unknown", "DAT")).toBeGreaterThan(20);
+  expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
+}, 20_000);
+
 test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce l'analyse", () => {
   const unlabeled = filesOn(1999, 5).filter(({ extension }) => extension === "DAT");
   expect(new Set(unlabeled.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty", "unknown", "duplicate"]));

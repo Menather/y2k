@@ -14,15 +14,15 @@ import { advanceSearches, internSearchMs, isBusy, rescaleRuns, startSearches, ty
 export type Phase = "waiting" | "analyzing" | "deciding" | "finished";
 
 /** Les messages de la direction, dans l'ordre où ils arrivent. */
-export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded"] as const;
+export const MAILS = ["assignment", "budget", "congratulations", "monday", "delighted", "archives", "overjoyed", "programs", "ecstatic", "libraries", "speechless", "mysteries", "astonished", "reinforcements", "flabbergasted", "holidays", "dumbfounded", "recruits", "stupefied"] as const;
 export type MailId = (typeof MAILS)[number];
 /** Pour chaque disque après le tutoriel : le message de son arrivée, puis celui de sa fin. */
-const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"]];
+const DISK_MAILS: [MailId, MailId][] = [["monday", "delighted"], ["archives", "overjoyed"], ["programs", "ecstatic"], ["libraries", "speechless"], ["mysteries", "astonished"], ["reinforcements", "flabbergasted"], ["holidays", "dumbfounded"], ["recruits", "stupefied"]];
 
 /**
  * Où en est le responsable, à côté du joueur : il accueille, guide sur les fichiers du premier dossier,
  * montre les améliorations, dit au revoir. Sur le premier disque, il montre le disque D: et AutoExec 2000, fait réparer et
- * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers. `null` : il est parti.
+ * lancer le premier script (`script`) en montrant le choix du dossier (`folder`), puis parle de sa taxe et s'en va. Sur le deuxième, il présente le disque E: et les ZIP ; sur le troisième, F: et les EXE ; sur le quatrième, G: et les DLL ; sur le cinquième, H: et les DAT ; sur le sixième, I: et le stagiaire ; sur le septième, J: et le stagiaire qui choisit ses dossiers ; sur le huitième, K: et les nouveaux stagiaires. `null` : il est parti.
  */
 export const GUIDES = {
   tutorial: ["welcome", "files", "upgrades", "goodbye"],
@@ -33,9 +33,10 @@ export const GUIDES = {
   mysteries: ["crate", "dat"],
   reinforcements: ["convoy", "intern"],
   holidays: ["gift", "lesson"],
+  recruits: ["ferry", "crew"],
 } as const;
 /** Ce que le responsable peut dire sur un disque. */
-export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays][disk] ?? [];
+export const guidesOn = (disk: Disk): readonly Guide[] => [GUIDES.tutorial, GUIDES.autoexec, GUIDES.archives, GUIDES.programs, GUIDES.libraries, GUIDES.mysteries, GUIDES.reinforcements, GUIDES.holidays, GUIDES.recruits][disk] ?? [];
 export type Guide = (typeof GUIDES)[keyof typeof GUIDES][number] | null;
 
 export interface Decision {
