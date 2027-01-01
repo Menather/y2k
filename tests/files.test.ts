@@ -4,6 +4,7 @@ import { fileAt, kindAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
 import { diskOf, doneOf, filesIn, filesLeft, firstFileOf, folderOf, foldersOf, nothingDoneOn } from "../src/game/folders";
+import { PICTURES } from "../src/apps/inspector/Picture";
 import text from "../data/text.json";
 
 const folders = foldersOf(0);
@@ -117,6 +118,12 @@ test("une copie a le contenu de son original, deux originaux jamais le même tex
       expect(content(copy)).toBe(content(originals.find((file) => file.name === copy.copyOf)!));
     }
   });
+});
+
+test("chaque photo de data/text.json a son dessin", () => {
+  // Sans lui, ouvrir la photo viderait l'écran : le dessin s'ajoute dans src/apps/inspector/Picture.tsx.
+  const names = Object.keys({ ...text.game.files.JPG, ...text.game.extraPictures });
+  expect(names.filter((name) => !PICTURES[name]?.length)).toEqual([]);
 });
 
 test("l'arborescence range chaque fichier dans un seul dossier, la copie à côté de son original", () => {

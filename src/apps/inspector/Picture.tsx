@@ -23,7 +23,7 @@ const LOGO = (x: number, y: number, s: number): Layer[] => [
     .map(([a, b, w, h]) => `${x + a * s} ${y + b * s} ${w * s} ${h * s}`).join(",")],
 ];
 
-const PICTURES: Record<string, Layer[]> = {
+export const PICTURES: Record<string, Layer[]> = {
   office_party: [
     WALL, FLOOR,
     ["#c03030", "0 2 4 3, 12 2 4 3, 24 2 4 3, 36 2 4 3"], ["#3060c0", "6 2 4 3, 18 2 4 3, 30 2 4 3, 42 2 4 3"], ["#404040", "0 1 48 1"],
