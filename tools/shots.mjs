@@ -174,6 +174,10 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
       await page.locator(".chat-lines").waitFor();
     }
     await shot("lineup");
+    await page.getByRole("checkbox", { name: "Check Gary" }).tap();
+    await page.getByRole("checkbox", { name: "Check Biscuit" }).tap();
+    await page.getByRole("button", { name: "Send (2)" }).waitFor();
+    await shot("checked-interns");
     const faces = await page.locator(".chat-contacts").evaluate((list) => Math.max(list.scrollWidth - list.clientWidth, ...[...list.querySelectorAll("button")].map((button) => button.scrollWidth - button.clientWidth)));
     if (faces > 0) errors.push(`les sept stagiaires dépassent de ${faces} px ${where}`);
     if ((await page.locator(".chat-lines").evaluate((lines) => lines.clientHeight)) < 120) errors.push(`discussion des sept illisible ${where}`);
@@ -188,6 +192,12 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await press("Run");
     await page.waitForTimeout(600);
     await shot("big-mosaic");
+    await tab("Scripts");
+    for (const name of ["DLL_DEP", "ZIP_HEADER", "DOC"]) await page.getByRole("checkbox", { name: new RegExp(name) }).first().tap();
+    await shot("checked-scripts-list");
+    await page.locator(".autoexec-list button", { hasText: "FILE_APPROVAL" }).tap();
+    await page.getByRole("button", { name: "Run (3)" }).waitFor();
+    await shot("checked-scripts");
     await press("Minimize");
     // Le disque M: : la carte des fichiers plantés, dans l'onglet des améliorations, ouvre le premier.
     const crashes = filesUnder("M:\\MOLES\\MAPS").slice(10, 12);
@@ -993,6 +1003,35 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await shot("crew-at-work");
   const shared = Object.values((await save()).state.interns).flatMap(({ order }) => order?.folder ?? []);
   if (new Set(shared).size !== shared.length) errors.push(`deux stagiaires ont le même dossier : ${shared}`);
+  // Plusieurs d'un coup, au clavier : trois stagiaires cochés ont chacun leur dossier, puis trois scripts partent sur un service.
+  await change((state) => ({ phase: "waiting", fileId: null, analysisLeftMs: 0, lastDecision: null, right: 0, processed: 153550, byScripts: 0, done: [], crashed: [], runs: [], log: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 0 }])) }));
+  await page.locator("#icon-chat").dblclick();
+  await page.getByRole("checkbox").first().focus();
+  for (let index = 0; index < 3; index++) {
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+  }
+  await page.getByRole("button", { name: "Send (3)" }).waitFor();
+  await shot("checked-interns");
+  await page.keyboard.press("s");
+  await page.waitForTimeout(300);
+  await shot("checked-interns-sent");
+  const sent = Object.values((await save()).state.interns).map(({ order }) => order?.folder);
+  if (sent[3] || new Set(sent.slice(0, 3).filter(Boolean)).size !== 3) errors.push(`les stagiaires cochés ne partent pas chacun dans son dossier : ${sent}`);
+  await page.locator("#icon-autoexec").dblclick();
+  for (const name of ["DLL_DEP", "ZIP_HEADER", "FILE_APPROVAL"]) await page.getByRole("checkbox", { name: new RegExp(name) }).click();
+  await page.keyboard.press("f");
+  await shot("checked-scripts-folders");
+  await page.locator(".folders .department").last().click();
+  await page.getByRole("button", { name: "Run (3)" }).waitFor();
+  await shot("checked-scripts");
+  const spill = await page.locator(".window.active").evaluate((frame) => Math.max(...[...frame.querySelectorAll(".autoexec-bar, .autoexec-hint, .autoexec-list")].map((box) => box.scrollWidth - box.clientWidth)));
+  if (spill > 0) errors.push(`AutoExec 2000 déborde de ${spill} px avec des scripts cochés en ${width} x ${height}`);
+  await page.keyboard.press("r");
+  await page.waitForTimeout(600);
+  await shot("checked-scripts-running");
+  const started = (await save()).state.runs.filter(({ intern }) => intern === null).length;
+  if (started !== 3) errors.push(`${started} scripts cochés sont partis au lieu de 3`);
   await page.locator("#icon-inspector").dblclick();
   for (const { id } of balance.manualUpgrades.filter(({ disk }) => disk === 8)) {
     const { name } = text.inspector.upgrades.items[id];

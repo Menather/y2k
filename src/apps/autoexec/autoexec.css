@@ -12,7 +12,7 @@
 .autoexec-panes { flex: 1 1 384px; display: flex; gap: 8px; min-height: 0; }
 .autoexec-list { flex: 0 0 274px; padding: 4px; background: #fff; overflow: auto; }
 .autoexec-list h2 { margin: 2px 4px; font-size: 13px; color: var(--navy); }
-.autoexec-list button + h2 { margin-top: 5px; }
+.autoexec-list :is(button, .tick-row) + h2 { margin-top: 5px; }
 .autoexec-list button { display: block; width: 100%; padding: 1px 6px 2px; text-align: left; line-height: 1.15; }
 .autoexec-list :is(span, small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .autoexec-list span { font-size: 14px; }
@@ -20,6 +20,7 @@
 .autoexec-list .locked { color: #606060; }
 .autoexec-list.tight h2 { margin-block: 0; }
 .autoexec-list.tight button { padding-block: 0 1px; line-height: 1.05; }
+.autoexec-list .tick-row button { padding-left: 28px; }
 /* Achetable : le nom en gras, le prix en vert. */
 .autoexec-list .available :is(span, small) { font-weight: bold; }
 .autoexec-list .available small { color: #007000; }
@@ -99,6 +100,7 @@
 .phone .offer { padding: 16px; }
 .phone .autoexec-list { flex: 1; min-height: 0; }
 .phone .autoexec-list button { min-height: 47px; padding: 4px 8px; border-bottom: 1px solid #e4e4e4; line-height: 1.2; }
+.phone .autoexec-list .tick-row button { padding-left: 44px; }
 .phone .autoexec-list span { font-size: 16px; }
 .phone .autoexec-list small { font-size: 14px; }
 .phone .autoexec-hint { height: auto; min-height: 21px; white-space: normal; }

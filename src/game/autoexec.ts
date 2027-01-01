@@ -162,6 +162,10 @@ export function runScript(state: GameState, id: ScriptId, folder: string): GameS
   return { ...skipFolder(state), runs: [...state.runs, run] };
 }
 
+/** Lance plusieurs scripts sur un dossier, dans l'ordre reçu. Ceux qui n'ont rien à y faire, ou plus de place, restent là. */
+export const runScripts = (state: GameState, ids: readonly ScriptId[], folder: string): GameState =>
+  ids.reduce((next, id) => (canRun(next, id, folder) && nextTarget(next, id, folder, 0, next.runs) !== null ? runScript(next, id, folder) : next), state);
+
 /** Arrête les lancements d'un script. Ce qui est traité le reste ; un bloc faux n'est pas signalé. */
 export function stopScript(state: GameState, id: ScriptId): GameState {
   const stopped = ownRuns(state).filter((run) => run.script === id);

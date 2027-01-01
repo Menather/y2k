@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  canGive, canHire, canOrder, canTrain, fileAt, giveOrder, hire, internsOn, internSearchMs, isSearching, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn, balance,
+  canGive, canHire, canOrder, canTrain, fileAt, giveOrder, giveOrders, hire, internsOn, internSearchMs, isSearching, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn, balance,
   type ChatLine, type GameState, type InternId,
 } from "../../game";
 import { moveFocus } from "../../desktop/Menu";
@@ -9,6 +9,7 @@ import { Folders } from "../autoexec/Folders";
 import { Button } from "../inspector/Button";
 import { act, useGame, useGameClock } from "../session";
 import { useShortcuts } from "../shortcuts";
+import { Tick, toggled } from "../Tick";
 import "./chat.css";
 import { Face } from "./Face";
 
@@ -20,6 +21,8 @@ export function Chat() {
   const [id, setId] = useState<InternId>(() => contacts.find((contact) => needsPlayer(game, contact)) ?? contacts[0]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  // Les stagiaires cochés partent ensemble, et le restent pour la fois suivante.
+  const [ticked, setTicked] = useState<readonly InternId[]>([]);
   const root = useRef<HTMLDivElement>(null);
 
   const name = t.names[id];
@@ -31,18 +34,25 @@ export function Chat() {
   const filled = progress ? progress.visited / progress.total : searching ? 1 - searchLeftMs / internSearchMs(game, id) : 0;
   // Le dossier fini laisse la place au suivant : le confier ne demande qu'un clic.
   const folder = order?.folder ?? (intern ? (chosen && canOrder(game, id, chosen) ? chosen : suggestFolder(game, id)) : null);
+  const team = contacts.filter((contact) => game.interns[contact]);
+  const group = team.filter((contact) => ticked.includes(contact));
+  const grouped = group.length > 0;
+  // Un dossier choisi est pour tous. Sinon, chacun reçoit le sien.
+  const together = chosen && group.some((contact) => canOrder(game, contact, chosen)) ? chosen : null;
+  const sent = grouped ? giveOrders(game, group, together).runs.length - game.runs.length : 0;
+  const shownFolder = grouped ? together ?? t.oneEach : folder ?? t.noFolder;
   const training = nextTraining(game, id);
   const price = intern ? training?.cost : balance.interns.list.find((known) => known.id === id)!.cost;
 
   const commands = [
-    { label: t.folder, enabled: Boolean(intern) && !order && folder !== null, run: () => setPicking(!picking) },
+    { label: t.folder, enabled: grouped ? sent > 0 : Boolean(intern) && !order && folder !== null, run: () => setPicking(!picking) },
     {
-      label: t.send,
-      enabled: folder !== null && canOrder(game, id, folder),
+      label: grouped ? fill(t.sendChecked, { count: String(sent || group.length) }) : t.send,
+      enabled: grouped ? sent > 0 : folder !== null && canOrder(game, id, folder),
       run: () => {
         setPicking(false);
         setChosen(null);
-        act((current) => giveOrder(current, id, folder!));
+        act((current) => (grouped ? giveOrders(current, group, together) : giveOrder(current, id, folder!)));
       },
     },
     { label: t.stop, enabled: Boolean(order) || searching, run: () => act((current) => stopOrder(current, id)) },
@@ -75,11 +85,14 @@ export function Chat() {
           >
             <h2>{t.interns}</h2>
             {contacts.map((contact) => (
-              <button key={contact} type="button" aria-current={contact === id || undefined} onClick={() => { setId(contact); setChosen(null); setPicking(false); }}>
-                <Face id={contact} away={!game.interns[contact]} />
-                <span>{t.names[contact]}{canAfford(game, contact) && <b role="img" aria-label={t.needsYou}>$</b>}</span>
-                <small>{statusOf(game, contact)}</small>
-              </button>
+              <div key={contact} className={team.length > 1 ? "tick-row" : undefined}>
+                <button type="button" aria-current={contact === id || undefined} onClick={() => { setId(contact); setChosen(null); setPicking(false); }}>
+                  <Face id={contact} away={!game.interns[contact]} />
+                  <span>{t.names[contact]}{canAfford(game, contact) && <b role="img" aria-label={t.needsYou}>$</b>}</span>
+                  <small>{statusOf(game, contact)}</small>
+                </button>
+                {team.length > 1 && game.interns[contact] && <Tick label={fill(t.check, { intern: t.names[contact] })} checked={ticked.includes(contact)} toggle={() => setTicked(toggled(ticked, contact))} />}
+              </div>
             ))}
           </nav>
           {intern && (
@@ -93,14 +106,14 @@ export function Chat() {
           )}
         </div>
         <div className="chat-main">
-          {picking && !order ? (
+          {picking && (grouped || !order) ? (
             <Folders
               game={game}
-              title={fill(t.pickFolder, { intern: name })}
-              columns={{ ...t.columns, found: fill(t.columns.found, { intern: name }) }}
-              allowed={(path) => canGive(game, id, path)}
+              title={grouped ? t.pickForChecked : fill(t.pickFolder, { intern: name })}
+              columns={{ ...t.columns, found: grouped ? t.forChecked : fill(t.columns.found, { intern: name }) }}
+              allowed={(path) => (grouped ? group : [id]).every((contact) => canGive(game, contact, path))}
               found={(path) => workIn(game, path)}
-              folder={folder}
+              folder={grouped ? together : folder}
               choose={(path) => {
                 setChosen(path);
                 setPicking(false);
@@ -118,7 +131,7 @@ export function Chat() {
             </div>
           )}
           <div className="chat-bar">
-            <Button className={`chat-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: folder ?? t.noFolder })} disabled={!pick.enabled} onClick={pick.run} />
+            <Button className={`chat-folder${picking ? " pressed" : ""}`} label={fill(pick.label, { folder: shownFolder })} disabled={!pick.enabled} onClick={pick.run} />
             <Button className="chat-send" label={send.label} disabled={!send.enabled} onClick={send.run} />
             <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
           </div>

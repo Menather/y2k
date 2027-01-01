@@ -78,6 +78,7 @@ L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations
 7. Dix améliorations de scripts, petites et peu chères : quatre fois « 25% faster » pour tous les scripts, « 50% faster » pour chaque type de fichier, la licence des sous-dossiers et celle d'un second script à la fois. Avec les scripts, le joueur a quelque chose à acheter toutes les minutes environ, jusqu'à la 17e.
 8. Les améliorations du travail à la main sont dans File Inspector, celles des scripts dans AutoExec 2000. Deux accélèrent l'analyse à la main sur D:.
 9. Dans chacun, scripts et améliorations se vendent un par un : seuls le prochain script et la prochaine amélioration sont visibles, avec ce qui est déjà acheté. Dès que le joueur a de quoi, le nom passe en gras et le prix en vert.
+10. Dès que deux scripts peuvent tourner ensemble, chaque script réparé a une case à cocher. « Run (3) » lance d'un coup les scripts cochés sur le dossier choisi, tant qu'il y a de la place. Ils restent cochés pour le dossier suivant.
 
 Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.
 
@@ -177,6 +178,7 @@ Le joueur garde tout. Les fichiers sont rangés dans 125 dossiers, par service. 
 3. Les candidats se présentent un par un dans MillenniChat : l'embauche du premier montre le suivant.
 4. Ils arrivent déjà formés : ils prennent un service entier, et trouvent seuls le suivant. Tiffany, très organisée, cherche 30 secondes. Walter, retraité revenu au bureau, est le plus lent et cherche 90 secondes. Brad, le sportif, est le plus rapide et cherche 60 secondes.
 5. Chacun a son visage, sa façon d'écrire et ses six leçons : quatre fois 25 % plus vite, et la recherche raccourcie, à 5 secondes environ à la fin. Walter a trois leçons de chaque.
+   À partir de deux stagiaires embauchés, chacun a une case à cocher. « Send (3) » envoie d'un coup ceux qui sont cochés : chacun reçoit un dossier différent, ou tous le même si le joueur en a choisi un.
 6. Deux stagiaires ne prennent jamais le même service, tant qu'il en reste un libre. Ensuite, ils aident un collègue dans le dossier où il reste le plus à faire.
 7. Dans la liste des contacts, un $ signale celui qu'il y a de quoi embaucher ou former. Un stagiaire qui enchaîne seul ses dossiers ne fait plus de bruit.
 8. Seize améliorations de scripts, et six de la paie à la main, 5 % chacune, de plus en plus chères : elles occupent les joueurs rapides, et restent en vente sur le disque suivant. Toujours sept scripts à la fois.
