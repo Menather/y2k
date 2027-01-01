@@ -78,7 +78,7 @@ L'ordinateur redémarre le lundi 6. L'argent repart de zéro, les améliorations
 7. Dix améliorations de scripts, petites et peu chères : quatre fois « 25% faster » pour tous les scripts, « 50% faster » pour chaque type de fichier, la licence des sous-dossiers et celle d'un second script à la fois. Avec les scripts, le joueur a quelque chose à acheter toutes les minutes environ, jusqu'à la 17e.
 8. Les améliorations du travail à la main sont dans File Inspector, celles des scripts dans AutoExec 2000. Deux accélèrent l'analyse à la main sur D:.
 9. Dans chacun, scripts et améliorations se vendent un par un : seuls le prochain script et la prochaine amélioration sont visibles, avec ce qui est déjà acheté. Dès que le joueur a de quoi, le nom passe en gras et le prix en vert.
-10. Dès que deux scripts peuvent tourner ensemble, chaque script réparé a une case à cocher. « Run (3) » lance d'un coup les scripts cochés sur le dossier choisi, tant qu'il y a de la place. Ils restent cochés pour le dossier suivant.
+10. Dès que deux scripts peuvent tourner ensemble, chaque script réparé a une case à cocher. « Run (3) » lance d'un coup les scripts cochés sur le dossier choisi, tant qu'il y a de la place. On en coche au plus autant que les licences en autorisent ensemble ; les autres cases sont alors grisées. Ils restent cochés pour le dossier suivant.
 
 Un script qui tourne continue quand le joueur change d'onglet. Rien ne tourne quand le jeu est fermé.
 
