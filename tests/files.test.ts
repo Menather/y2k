@@ -120,6 +120,22 @@ test("une copie a le contenu de son original, deux originaux jamais le même tex
   });
 });
 
+/** Les dates d'un aperçu, en [année, mois, jour], années sur deux chiffres comprises. L'an 2000 est le sujet du jeu : il ne compte pas. */
+const datesIn = (seed: number, file: GameFile): number[][] =>
+  [...JSON.stringify(filePreview(seed, file)).matchAll(/(\d\d)\/(\d\d)\/(\d{4}|\d\d(?!\d))/g)]
+    .map(([, day, month, year]) => [year.length === 2 ? Number(year) + (year === "00" ? 2000 : 1900) : Number(year), Number(month), Number(day)])
+    .filter(([year]) => year < 2000);
+
+test("aucun document n'est daté d'après le jour de son disque", () => {
+  const check = (seed: number, file: GameFile, lastDay: number) => {
+    if (!["TXT", "DOC", "ZIP"].includes(file.extension)) return;
+    for (const [year, month, day] of datesIn(seed, file)) expect(year < 1999 || month < 12 || day <= lastDay, file.name).toBe(true);
+  };
+  runs.slice(0, 200).forEach((files, index) => files.forEach((file) => check(index * 7919, file, 1)));
+  for (const file of second(1999)) check(1999, file, 6);
+  for (const file of filesOn(1999, 2)) check(1999, file, 9);
+});
+
 test("chaque photo de data/text.json a son dessin", () => {
   // Sans lui, ouvrir la photo viderait l'écran : le dessin s'ajoute dans src/apps/inspector/Picture.tsx.
   const names = Object.keys({ ...text.game.files.JPG, ...text.game.extraPictures });
