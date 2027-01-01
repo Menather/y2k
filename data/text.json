@@ -2840,7 +2840,7 @@
           "XLS": "The column \"{column}\" uses the format DD/MM/YY.\nThe year \"00\" may be read as 1900 instead of 2000."
         }
       },
-      "duplicate": { "result": "Copy already processed.", "detail": "Same content as {original}, which you already processed." },
+      "duplicate": { "result": "Unneeded copy.", "detail": "Same content as {original}, which you already processed." },
       "duplicateFirst": { "result": "Unneeded copy.", "detail": "Same content as {original}, which is waiting in the same folder." },
       "damaged": {
         "result": "File corrupted.",
