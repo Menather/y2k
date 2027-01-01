@@ -3,10 +3,11 @@ import { balance } from "../src/game/balance";
 import { fileAt, type GameFile } from "../src/game/files";
 import { analysisMessage } from "../src/game/messages";
 import { filePreview } from "../src/game/preview";
-import { filesIn, filesLeft, firstFileOf, folderOf, foldersOf } from "../src/game/folders";
+import { diskOf, doneOf, filesIn, filesLeft, firstFileOf, folderOf, foldersOf, nothingDoneOn } from "../src/game/folders";
 import text from "../data/text.json";
 
 const folders = foldersOf(0);
+const none = nothingDoneOn(0);
 const run = (seed: number): GameFile[] =>
   Array.from({ length: balance.demoFiles }, (_, index) => fileAt(seed, index + 1));
 const runs = Array.from({ length: 500 }, (_, seed) => run(seed * 7919));
@@ -65,7 +66,7 @@ test("problème, action, prix, nom et message vont ensemble", () => {
       expect(file.reward).toBeGreaterThanOrEqual(family.reward[0]);
       expect(file.reward).toBeLessThanOrEqual(family.reward[1]);
       expect(file.name.endsWith(`.${file.extension.toLowerCase()}`)).toBe(true);
-      for (const done of [[], [file.sourceId]]) {
+      for (const done of [none, doneOf(diskOf(file.sourceId), [file.sourceId])]) {
         const { result, detail } = analysisMessage(file, done);
         for (const shown of [result, detail]) expect(shown).toMatch(/^[^{}]+\.$/);
       }
@@ -122,14 +123,14 @@ test("l'arborescence range chaque fichier dans un seul dossier, la copie à côt
   expect(balance.folderFiles.length).toBe(text.game.folders.length);
   const ids = folders.flatMap((folder) => folder.files);
   expect([...ids].sort((a, b) => a - b)).toEqual(Array.from({ length: balance.demoFiles }, (_, index) => index + 1));
-  expect(filesLeft([], folders[0].path)).toBe(balance.demoFiles);
+  expect(filesLeft(none, folders[0].path)).toBe(balance.demoFiles);
   for (const folder of folders.slice(1)) expect(folders.some(({ path }) => path === folder.parent)).toBe(true);
   for (const file of runs.flat()) expect(folderOf(file.sourceId)).toBe(file.path);
 });
 
 test("une copie ouverte avant son original ne le dit pas déjà traité", () => {
   const copy = runs[0].find((file) => file.copyOf)!;
-  expect(analysisMessage(copy, []).detail).not.toBe(analysisMessage(copy, [copy.sourceId]).detail);
+  expect(analysisMessage(copy, none).detail).not.toBe(analysisMessage(copy, doneOf(0, [copy.sourceId])).detail);
 });
 
 const filesOn = (seed: number, disk: number): GameFile[] =>
@@ -139,7 +140,7 @@ const second = (seed: number): GameFile[] => filesOn(seed, 1);
 test("le premier disque a 1 000 fichiers dans 20 dossiers, chaque copie à côté de son original sain", () => {
   expect(balance.disks[0].folders.length).toBe(text.game.disks[0].length);
   expect(foldersOf(1).filter((folder) => folder.files.length > 0)).toHaveLength(20);
-  expect(filesLeft([], "D:")).toBe(1000);
+  expect(filesLeft(none, "D:")).toBe(1000);
   for (const seed of [1, 1999, 424242]) {
     const files = second(seed);
     expect(new Set([...run(seed), ...files].map((file) => file.name)).size).toBe(1050);
@@ -162,7 +163,7 @@ test("sur le premier disque, l'aperçu montre le problème annoncé, et aucun au
     expect(shown).not.toMatch(/undefined|NaN|\{[\w-]+\}/);
     expect(shown.includes('"fonts":true')).toBe(file.problem === "formatting");
     if (preview.kind === "picture") expect(preview.metadata!.written !== preview.metadata!.real).toBe(file.problem === "metadata");
-    const { result, detail } = analysisMessage(file, []);
+    const { result, detail } = analysisMessage(file, none);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }
 });
@@ -170,7 +171,7 @@ test("sur le premier disque, l'aperçu montre le problème annoncé, et aucun au
 test("les ZIP arrivent avec le disque E:, 2 500 fichiers dans 30 dossiers, chaque copie à côté de son original sain", () => {
   expect(balance.disks[1].folders.length).toBe(text.game.disks[1].length);
   expect(foldersOf(2).filter((folder) => folder.files.length > 0)).toHaveLength(30);
-  expect(filesLeft([], "E:")).toBe(2500);
+  expect(filesLeft(none, "E:")).toBe(2500);
   for (const seed of [1, 1999]) {
     const before = [...run(seed), ...second(seed)];
     expect(before.some(({ extension }) => extension === "ZIP")).toBe(false);
@@ -201,7 +202,7 @@ test("l'aperçu d'un ZIP compte ses fichiers, et l'en-tête ne se trompe que si 
     expect(metadata.real).toBe(String(files.length));
     expect(new Set(files.map(({ name }) => name)).size).toBe(files.length);
     expect(metadata.written !== metadata.real).toBe(file.problem === "header");
-    const { result, detail } = analysisMessage(file, []);
+    const { result, detail } = analysisMessage(file, none);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }
 });
@@ -209,7 +210,7 @@ test("l'aperçu d'un ZIP compte ses fichiers, et l'en-tête ne se trompe que si 
 test("les EXE arrivent avec le disque F:, 5 000 fichiers dans 40 dossiers, chaque copie à côté de son original sain", () => {
   expect(balance.disks[2].folders.length).toBe(text.game.disks[2].length);
   expect(foldersOf(3).filter((folder) => folder.files.length > 0)).toHaveLength(40);
-  expect(filesLeft([], "F:")).toBe(5000);
+  expect(filesLeft(none, "F:")).toBe(5000);
   for (const seed of [1, 1999]) {
     const before = [...run(seed), ...second(seed), ...filesOn(seed, 2)];
     expect(before.some(({ extension }) => extension === "EXE")).toBe(false);
@@ -245,7 +246,7 @@ test("l'aperçu d'un EXE montre qui l'a signé et jusqu'à quand, avec le seul p
     expect(Number(until.text.slice(-4)) < 1999).toBe(until.bad);
     expect(rows.map(({ letters }) => letters).join("")).not.toMatch(/undefined|NaN|[{}]/);
     for (const { bytes, letters } of rows) expect(bytes.split(" ")).toHaveLength(letters.length);
-    const { result, detail } = analysisMessage(file, []);
+    const { result, detail } = analysisMessage(file, none);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }
 });
@@ -253,7 +254,7 @@ test("l'aperçu d'un EXE montre qui l'a signé et jusqu'à quand, avec le seul p
 test("les DLL arrivent avec le disque G:, 10 000 fichiers dans 50 dossiers, chaque copie à côté de son original sain", () => {
   expect(balance.disks[3].folders.length).toBe(text.game.disks[3].length);
   expect(foldersOf(4).filter((folder) => folder.files.length > 0)).toHaveLength(50);
-  expect(filesLeft([], "G:")).toBe(10_000);
+  expect(filesLeft(none, "G:")).toBe(10_000);
   const before = [...run(1999), ...second(1999), ...filesOn(1999, 2), ...filesOn(1999, 3)];
   expect(before.some(({ extension }) => extension === "DLL")).toBe(false);
   const files = filesOn(1999, 4);
@@ -284,7 +285,7 @@ test("l'aperçu d'une DLL montre les fichiers dont elle a besoin, et il n'en man
     expect(files.filter(({ found }) => !found)).toHaveLength(missing);
     expect(missing > 0).toBe(file.problem === "dependency");
     for (const { version } of files) expect(version).toMatch(/^\d\.\d\d$/);
-    const { result, detail } = analysisMessage(file, []);
+    const { result, detail } = analysisMessage(file, none);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }
 });
@@ -292,7 +293,7 @@ test("l'aperçu d'une DLL montre les fichiers dont elle a besoin, et il n'en man
 test("les DAT arrivent avec le disque H:, 20 000 fichiers dans 60 dossiers, chaque copie à côté de son original", () => {
   expect(balance.disks[4].folders.length).toBe(text.game.disks[4].length);
   expect(foldersOf(5).filter((folder) => folder.files.length > 0)).toHaveLength(60);
-  expect(filesLeft([], "H:")).toBe(20_000);
+  expect(filesLeft(none, "H:")).toBe(20_000);
   const before = [0, 1, 2, 3, 4].flatMap((disk) => filesOn(1999, disk));
   expect(before.some(({ extension }) => extension === "DAT")).toBe(false);
   const files = filesOn(1999, 5);
@@ -315,7 +316,7 @@ test("les DAT arrivent avec le disque H:, 20 000 fichiers dans 60 dossiers, chaq
 test("le disque I: a 40 000 fichiers de tous les types dans 80 dossiers, chaque copie à côté de son original", () => {
   expect(balance.disks[5].folders.length).toBe(text.game.disks[5].length);
   expect(foldersOf(6).filter((folder) => folder.files.length > 0)).toHaveLength(80);
-  expect(filesLeft([], "I:")).toBe(40_000);
+  expect(filesLeft(none, "I:")).toBe(40_000);
   const files = filesOn(1999, 6);
   expect(new Set([0, 1, 2, 3, 4, 5].flatMap((disk) => filesOn(1999, disk)).concat(files).map(({ name }) => name)).size).toBe(78_550);
   const byId = new Map(files.map((file) => [file.id, file]));
@@ -334,6 +335,30 @@ test("le disque I: a 40 000 fichiers de tous les types dans 80 dossiers, chaque 
   expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
 });
 
+test("le disque J: a 75 000 fichiers de tous les types dans 100 dossiers, chaque copie à côté de son original", () => {
+  expect(balance.disks[6].folders.length).toBe(text.game.disks[6].length);
+  expect(foldersOf(7).filter((folder) => folder.files.length > 0)).toHaveLength(100);
+  expect(filesLeft(none, "J:")).toBe(75_000);
+  const files = filesOn(1999, 7);
+  expect(new Set([0, 1, 2, 3, 4, 5, 6].flatMap((disk) => filesOn(1999, disk)).concat(files).map(({ name }) => name)).size).toBe(153_550);
+  const byId = new Map(files.map((file) => [file.id, file]));
+  for (const file of files) {
+    // Sans passer par expect, trop lent pour autant de fichiers.
+    const source = file.copyOf ? byId.get(file.sourceId) : undefined;
+    const good = file.path === folderOf(file.id) && (!file.copyOf || (source?.name === file.copyOf && source.correctAction === "validate" && source.path === file.path));
+    if (!good) throw new Error(`${file.path}\\${file.name}`);
+  }
+  for (const type of Object.keys(balance.families)) {
+    const share = files.filter(({ extension }) => extension === type).length / files.length;
+    expect(share, type).toBeGreaterThan(0.05);
+    expect(share, type).toBeLessThan(0.35);
+  }
+  // Ce que le joueur seul sait faire : rare, et de deux sortes.
+  const count = (problem: string, extension: string) => files.filter((file) => file.problem === problem && file.extension === extension).length;
+  expect(count("unknown", "DAT")).toBeGreaterThan(20);
+  expect(count("twoDigitYear", "DOC")).toBeGreaterThan(30);
+}, 20_000);
+
 test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce l'analyse", () => {
   const unlabeled = filesOn(1999, 5).filter(({ extension }) => extension === "DAT");
   expect(new Set(unlabeled.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty", "unknown", "duplicate"]));
@@ -348,7 +373,7 @@ test("l'aperçu d'un DAT montre ses premiers octets, et le vrai type qu'annonce 
     if (file.problem === "none") expect(realType).toBe("DAT");
     if (file.problem === "unknown") expect(realType).toBeNull();
     if (realType) expect(rows[0].letters.startsWith(realType)).toBe(true);
-    const { result, detail } = analysisMessage(file, []);
+    const { result, detail } = analysisMessage(file, none);
     for (const line of [result, detail]) expect(line).toMatch(/^[^{}]+\.$/);
   }
 });

@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { doneSet, extensionsOn, fileAt, filesUnder, type Disk } from "../../game";
+import { extensionsOn, fileAt, filesUnder, isDone, type Disk, type Done } from "../../game";
 import { autoexecText as t, fill } from "../../text";
 import { treemap, type Tile } from "./treemap";
 
@@ -11,7 +11,7 @@ interface Props {
   seed: number;
   disk: Disk;
   folder: string;
-  done: readonly number[];
+  done: Done;
   crashed: readonly number[];
   /** Fichiers en cours, séparés par des espaces : un texte ne change que quand ils changent. */
   current: string;
@@ -35,7 +35,6 @@ export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, 
     // La racine carrée garde les gros fichiers plus gros, sans rendre les petits, ou les vides, invisibles.
     return treemap(files.map(({ id, sizeKb }) => ({ id, weight: Math.sqrt(Math.max(1, sizeKb)) })), WIDTH, HEIGHT);
   }, [seed, folder]);
-  const processed = doneSet(done);
   const running = current.split(" ").map(Number);
   return (
     <div className="mosaic">
@@ -49,7 +48,7 @@ export const Mosaic = memo(function Mosaic({ seed, disk, folder, done, crashed, 
                 key={id}
                 tile={tile}
                 name={file.name}
-                look={`${processed.has(id) ? "gray" : crashed.includes(id) ? "crash" : file.extension}${running.includes(id) ? " current" : ""}`}
+                look={`${isDone(done, id) ? "gray" : crashed.includes(id) ? "crash" : file.extension}${running.includes(id) ? " current" : ""}`}
               />
             );
           })}

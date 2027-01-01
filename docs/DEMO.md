@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers) et le sixième (I:, jeudi 23 décembre, 40 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers) et le septième (J:, lundi 27 décembre, 75 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -153,6 +153,20 @@ Le joueur garde tout. Les fichiers sont rangés dans 80 dossiers, par service. P
 Les règles et la messagerie acceptent plusieurs stagiaires, chacun avec ses améliorations et sa discussion.
 
 Durée simulée : 19 à 35 minutes, 25 pour un joueur moyen, dont environ 190 fichiers à la main, 110 lancements et 15 dossiers confiés. L'embauche vers la 4e minute, puis un achat toutes les 50 secondes environ, le dernier dans la dernière minute.
+
+# Le septième disque : J:, 75 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 100 dossiers, par service. Pas de nouveau type de fichier, mais plus de DLL que du reste. La nouveauté : Kevin change de dossier tout seul.
+
+1. Mr Sylvester présente le disque, puis annonce la leçon, en deux bulles.
+2. Avec la leçon « Initiative », Kevin cherche lui-même un dossier dès qu'il n'a plus rien à faire. Il y met 3 minutes. Six autres leçons ramènent la recherche à 120, 75, 40, 20, 8, puis 2 secondes.
+3. Un joueur pressé peut toujours lui confier un dossier pendant qu'il cherche. Stop lui demande d'attendre : il ne cherche plus avant d'avoir fini un autre dossier confié.
+4. Sa recherche se voit dans la discussion, avec son temps restant, et dans File Inspector. Elle continue fenêtres fermées, et dans un autre onglet. Sur un disque suivant, il s'y met dès l'arrivée.
+5. Six leçons, une sur deux, le rendent 15 % plus rapide.
+6. Seize améliorations de scripts, et six de la paie à la main, 10 % chacune. Un joueur moyen ou lent n'achète pas tout ici : le reste passe en vente sur le disque suivant. Toujours sept scripts à la fois.
+7. Un seul stagiaire : les suivants arrivent plus tard.
+
+Durée simulée : 17 à 33 minutes, 23 pour un joueur moyen, dont environ 185 fichiers à la main, 90 lancements et seulement 4 dossiers confiés. « Initiative » dans la première minute, la dernière leçon de recherche vers la 15e, un achat toutes les 45 secondes environ.
 
 # Sur téléphone
 

@@ -1,11 +1,12 @@
 import { holesOf, isRepaired, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type InternId, type ScriptId } from "./balance";
-import { climb, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
+import { isDone, isDoneList, type Done } from "./done";
+import { climb, doneOf, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
 import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type Decision, type GameState, type Phase } from "./game";
-import { canGive, type ChatLine, type InternState } from "./interns";
+import { canGive, internSearchMs, type ChatLine, type InternState } from "./interns";
 
 export const SAVE_KEY = "y2k.save";
-const SAVE_VERSION = 6;
+const SAVE_VERSION = 7;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
@@ -31,36 +32,43 @@ export function loadGame(): GameState {
   return newGame(randomSeed());
 }
 
+/** Fait passer une sauvegarde par chaque version qui la sépare de celle-ci. */
 function upgrade(version: unknown, state: Record<string, unknown>): unknown {
-  switch (version) {
-    case SAVE_VERSION: return state;
-    case 5: return withInterns(state);
-    case 4: return withInterns(withSearch(state));
-    case 3: return withInterns(withSearch(withDisk(state)));
-    case 2: return withInterns(withSearch(withDisk(withGuide(state))));
-    case 1: return withInterns(withSearch(withDisk(withGuide(fromVersion1(state)))));
-    default: return null;
-  }
+  if (!isCount(version, SAVE_VERSION) || version === 0) return null;
+  const steps = [fromVersion1, withGuide, withDisk, withSearch, withInterns, withPages];
+  return steps.slice(version - 1).reduce<Record<string, unknown> | null>((current, step) => current && step(current), state);
+}
+
+/** Jusqu'à la 0.16.0, les fichiers traités étaient une liste de numéros, et un stagiaire ne cherchait pas de dossier. */
+function withPages(state: Record<string, unknown>) {
+  const { disk, done, interns } = state;
+  if (!isCount(disk) || !hasDisk(disk) || !Array.isArray(done) || !isRecord(interns)) return null;
+  if (!done.every((id) => isFileOf(disk, id)) || new Set(done).size !== done.length) return null;
+  return {
+    ...state,
+    done: doneOf(disk, done),
+    interns: Object.fromEntries(Object.entries(interns).map(([id, intern]) => [id, isRecord(intern) ? { ...intern, searchLeftMs: 0 } : intern])),
+  };
 }
 
 /** Jusqu'à la 0.15.0, le joueur travaillait seul. */
-const withInterns = (state: Record<string, unknown> | null) =>
-  state && { ...state, interns: {}, runs: Array.isArray(state.runs) ? state.runs.map((run) => (isRecord(run) ? { ...run, intern: null } : run)) : state.runs };
+const withInterns = (state: Record<string, unknown>) =>
+  ({ ...state, interns: {}, runs: Array.isArray(state.runs) ? state.runs.map((run) => (isRecord(run) ? { ...run, intern: null } : run)) : state.runs });
 
 /** Jusqu'à la 0.10.0, File Inspector ne cherchait pas d'autre dossier. */
-const withSearch = (state: Record<string, unknown> | null) => state && { ...state, searchLeftMs: 0 };
+const withSearch = (state: Record<string, unknown>) => ({ ...state, searchLeftMs: 0 });
 
 /** Jusqu'à la 0.8.0, les 50 fichiers étaient tout le jeu : une démo finie peut continuer sur le premier disque. */
-function withDisk(state: Record<string, unknown> | null) {
-  if (!state || !Array.isArray(state.upgrades)) return null;
+function withDisk(state: Record<string, unknown>) {
+  if (!Array.isArray(state.upgrades)) return null;
   const { upgrades, money } = state;
   const spent = balance.upgrades.reduce((sum, { id, cost }) => sum + (upgrades.includes(id) ? cost : 0), 0);
   return { ...state, disk: 0, earned: (money as number) + spent, fees: 0, byScripts: 0, crashed: [], scripts: {}, runs: [], log: [] };
 }
 
 /** Jusqu'à la 0.6.0, pas de tutoriel : une partie déjà commencée s'en passe. */
-const withGuide = (state: Record<string, unknown> | null) =>
-  state && { ...state, guide: state.processed === 0 && state.phase === "waiting" ? "welcome" : null };
+const withGuide = (state: Record<string, unknown>) =>
+  ({ ...state, guide: state.processed === 0 && state.phase === "waiting" ? "welcome" : null });
 
 /** Jusqu'à la 0.5.0, les fichiers se suivaient par numéro, sans dossiers. L'arborescence range les numéros dans cet ordre. */
 function fromVersion1(old: Record<string, unknown>): Record<string, unknown> | null {
@@ -74,7 +82,7 @@ function fromVersion1(old: Record<string, unknown>): Record<string, unknown> | n
     ...old,
     done,
     fileId: phase === "analyzing" || phase === "deciding" ? next : null,
-    folder: climb(done, folderOf(next)),
+    folder: climb(doneOf(0, done), folderOf(next)),
   };
 }
 
@@ -108,12 +116,10 @@ function isGameState(value: unknown): value is GameState {
   return (
     isCount(seed, 2 ** 32 - 1) &&
     PHASES.includes(phase) &&
-    Array.isArray(done) &&
-    processed === firstFileOf(disk) - 1 + done.length &&
-    (phase === "finished") === (done.length === filesIn(disk)) &&
-    new Set(done).size === done.length &&
-    done.every(isFileId) &&
-    (phase === "analyzing" || phase === "deciding" ? isFileId(fileId) && !done.includes(fileId) : fileId === null) &&
+    isDoneList(done, firstFileOf(disk), filesIn(disk)) &&
+    processed === firstFileOf(disk) - 1 + done.count &&
+    (phase === "finished") === (done.count === filesIn(disk)) &&
+    (phase === "analyzing" || phase === "deciding" ? isFileId(fileId) && !isDone(done, fileId) : fileId === null) &&
     typeof folder === "string" &&
     foldersOf(disk).includes(findFolder(folder)!) &&
     isCount(money) &&
@@ -124,7 +130,7 @@ function isGameState(value: unknown): value is GameState {
     upgrades.every((id) => [...balance.upgrades, ...(disk > 0 ? [...balance.manualUpgrades, ...balance.autoexec.upgrades] : [])].some((upgrade) => upgrade.id === id)) &&
     isRecord(scripts) &&
     Object.entries(scripts).every(([id, script]) => disk > 0 && isScriptId(id) && isScript(id, script)) &&
-    isCount(byScripts, done.length) &&
+    isCount(byScripts, done.count) &&
     Array.isArray(crashed) &&
     crashed.every(isFileId) &&
     isCount(right, byHand(value as unknown as GameState)) &&
@@ -187,9 +193,10 @@ function isRun(value: unknown, state: GameState): value is Run {
 /** Un stagiaire a une commande et un seul script en cours, ou ni l'un ni l'autre. */
 function isIntern(id: InternId, value: unknown, state: GameState): value is InternState {
   if (!isRecord(value)) return false;
-  const { upgrades, order, chat } = value;
+  const { upgrades, order, chat, searchLeftMs } = value;
   if (!Array.isArray(upgrades) || new Set(upgrades).size !== upgrades.length || !upgrades.every((upgrade) => isTraining(upgrade))) return false;
   if (!Array.isArray(chat) || !chat.every(isChatLine)) return false;
+  if (!isDuration(searchLeftMs) || searchLeftMs > (order === null ? internSearchMs(state, id) : 0)) return false;
   const runs = state.runs.filter(({ intern }) => intern === id);
   if (order === null) return runs.length === 0;
   return (
@@ -213,8 +220,11 @@ function isChatLine(value: unknown): value is ChatLine {
   if (!isRecord(value) || !isCount(value.n)) return false;
   switch (value.kind) {
     case "hello": return true;
+    case "wait":
+    case "waiting": return true;
     case "order":
     case "accepted":
+    case "found":
     case "stop": return typeof value.folder === "string";
     case "crashed": return isCount(value.fileId) && value.fileId > 0;
     case "finished":
@@ -238,10 +248,11 @@ function isLogEntry(value: unknown): value is LogEntry {
   }
 }
 
-function isDecision(value: unknown, done: readonly number[]): value is Decision {
+function isDecision(value: unknown, done: Done): value is Decision {
   return (
     isRecord(value) &&
-    done.includes(value.fileId as number) &&
+    isCount(value.fileId) &&
+    isDone(done, value.fileId) &&
     balance.actionBlock.some((action) => action === value.action) &&
     typeof value.right === "boolean" &&
     isCount(value.reward)

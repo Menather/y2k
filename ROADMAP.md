@@ -85,6 +85,14 @@ Validation du directeur créatif : traiter dix fichiers, est-ce agréable ? Sino
 - [x] Seize améliorations de scripts et six de la paie à la main, durée simulée de 25 minutes
 - [ ] Partie du directeur créatif : rythme, prix, noms et textes
 
+## Jalon 11 : le disque J:
+
+- [x] Passage de I: à J:, 75 000 fichiers dans 100 dossiers
+- [x] Kevin trouve seul son prochain dossier, en 3 minutes puis en 2 secondes, en sept leçons ; six autres le rendent plus rapide
+- [x] Seize améliorations de scripts et six de la paie à la main, durée simulée de 22 minutes
+- [x] Fichiers traités notés en un bit chacun, pour les grands disques
+- [ ] Partie du directeur créatif : rythme, prix, noms et textes
+
 ## Confort
 
 - [x] Écran de connexion au lancement, avec les réglages pour recommencer sa partie

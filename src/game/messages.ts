@@ -1,12 +1,13 @@
 import text from "../../data/text.json";
+import { isDone, type Done } from "./done";
 import { fileAt, type GameFile } from "./files";
 import type { GameState } from "./game";
 import { dateColumn } from "./preview";
 
 /** Ce que l'analyse affiche : le résultat en quelques mots, puis une explication. `done` : les fichiers déjà traités. */
-export function analysisMessage(file: GameFile, done: readonly number[]): { result: string; detail: string } {
+export function analysisMessage(file: GameFile, done: Done): { result: string; detail: string } {
   // Le joueur choisit l'ordre : il peut tomber sur la copie avant l'original.
-  const early = file.problem === "duplicate" && !done.includes(file.sourceId);
+  const early = file.problem === "duplicate" && !isDone(done, file.sourceId);
   const { result, detail } = text.game.analysis[early ? "duplicateFirst" : file.problem];
   const sentence = typeof detail === "string" ? detail : (detail as Record<string, string>)[file.extension];
   return {

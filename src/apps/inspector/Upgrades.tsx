@@ -1,4 +1,4 @@
-import { balance, buy, canBuy, canHire, canTrain, internsOn, nextManual, orderProgress, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
+import { balance, buy, canBuy, canHire, canTrain, internsOn, isSearching, nextManual, orderProgress, type GameState, type InspectorUpgradeId, type Upgrade } from "../../game";
 import { Icon } from "../../desktop/icons";
 import { chatText, clock, count, desktopText, fill, inspectorText } from "../../text";
 import { affordable } from "../autoexec/shop";
@@ -102,8 +102,9 @@ function ChatCard({ game, open }: { game: GameState; open: (id: string) => void 
     const name = chatText.names[id];
     const progress = orderProgress(game, id);
     if (!game.interns[id]) return canHire(game, id) ? { rank: 2, text: fill(c.affordable, { intern: name }) } : { rank: 0, text: fill(c.forHire, { intern: name }) };
-    if (!progress) return { rank: game.phase === "finished" ? 1 : 3, text: fill(c.idle, { intern: name }) };
-    return canTrain(game, id) ? { rank: 2, text: fill(c.training, { intern: name }) } : { rank: 1, text: fill(c.busy, { intern: name, time: clock(progress.leftMs) }) };
+    if (!progress && !isSearching(game, id)) return { rank: game.phase === "finished" ? 1 : 3, text: fill(c.idle, { intern: name }) };
+    if (canTrain(game, id)) return { rank: 2, text: fill(c.training, { intern: name }) };
+    return { rank: 1, text: fill(progress ? c.busy : c.searching, { intern: name, time: clock(progress?.leftMs ?? game.interns[id].searchLeftMs) }) };
   });
   const { rank, text } = all.reduce((best, state) => (state.rank > best.rank ? state : best));
   return <AppCard app="chat" text={text} available={rank > 1} open={open} />;

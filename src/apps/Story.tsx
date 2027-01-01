@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { currentMail } from "../game";
+import { currentMail, isBusy } from "../game";
 import { Guide } from "./guide/Guide";
 import { startWithComputer } from "../music";
 import { useGame, useGameClock } from "./session";
@@ -11,14 +11,14 @@ export function Story({ open }: { open: (id: string) => void }) {
   const mail = currentMail(game);
   const read = game.readMail === mail;
 
-  // Un script travaille même quand toutes les fenêtres sont fermées.
-  useGameClock(game.runs.length > 0);
+  // Un script ou un stagiaire travaille même quand toutes les fenêtres sont fermées.
+  useGameClock(isBusy(game));
   useEffect(startWithComputer, []);
 
   // Lire le message ne doit rien ouvrir : seule l'arrivée d'un autre message relance ceci.
   useEffect(() => {
     // Le responsable accueille le joueur en personne : son message de bienvenue attend dans la messagerie.
-    if (!read && !["assignment", "monday", "archives", "programs", "libraries", "mysteries", "reinforcements"].includes(mail)) open("messages");
+    if (!read && !["assignment", "monday", "archives", "programs", "libraries", "mysteries", "reinforcements", "holidays"].includes(mail)) open("messages");
     else open(workplace(game));
   }, [mail, open]);
 
