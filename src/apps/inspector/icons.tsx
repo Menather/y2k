@@ -317,6 +317,36 @@ const UPGRADES: Record<InspectorUpgradeId, ReactNode> = {
       <path fill="#000" d="M7 3h6v1h2v2h1v2h3v3h-2v1h-1v2h-1v2h-2v1H7v-1H5v-2H4v-1H1v-3h2V8h1V6h1V4h2z" /><path fill="#9060d0" d="M7 4h6v2h2v7h-2v3H7v-2H5V6h2z" /><path fill="#c8a0ff" d="M7 5h3v1H8v2H6V6h1z" /><path fill="#ffc000" d="M2 11h3v1h4v-1h4v-1h3V9h2v1h-2v1h-2v1h-4v1H5v-1H2z" /><path fill="#fff" d="M1 2h1v1H1zM17 2h1v1h-1zM17 17h1v1h-1zM3 17h1v1H3z" />
     </>
   ),
+  holiday: (
+    <>
+      <path fill="#000" d="M2 3h16v16H2z" /><path fill="#fff" d="M3 4h14v14H3z" /><path fill="#d02020" d="M3 4h14v4H3z" /><path fill="#808080" d="M5 1h2v4H5zM13 1h2v4h-2z" /><path fill="#c0c0c0" d="M5 10h2v2H5zM13 10h2v2h-2zM5 14h2v2H5zM13 14h2v2h-2z" /><path fill="#ffc000" d="M9 9h2v2h2v2h-1v3h-1v-1H9v1H8v-3H7v-2h2z" />
+    </>
+  ),
+  constellation: (
+    <>
+      <path fill="#101848" d="M0 0h20v20H0z" /><path fill="#6080c0" d="M5 4h1v1h1v1h1v1h1v1h1v1h1V8h1V7h1V6h1V5h1v1h-1v1h-1v1h-1v1h-1v5h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1H9v1H8v1H7v1H6v-1h1v-1h1v-1h1V9H8V8H7V7H6V6H5z" /><path fill="#ffe060" d="M4 2h1v1h1v1H5v1H4V4H3V3h1zM15 3h1v1h1v1h-1v1h-1V5h-1V4h1zM9 7h2v2H9zM9 13h2v2H9zM5 16h2v2H5zM13 16h2v2h-2z" /><path fill="#fff" d="M2 10h1v1H2zM17 12h1v1h-1zM10 2h1v1h-1z" /><path fill="#d02020" d="M17 9h1v1h-1z" />
+    </>
+  ),
+  timeZone: (
+    <>
+      <path fill="#000" d="M6 1h8v1h2v2h2v2h1v8h-1v2h-2v2h-2v1H6v-1H4v-2H2v-2H1V6h1V4h2V2h2z" /><path fill="#4090e0" d="M6 2h8v2h2v2h2v8h-2v2h-2v2H6v-2H4v-2H2V6h2V4h2z" /><path fill="#30a040" d="M5 4h4v2h1v3H8v2H6V9H4V6h1zM12 11h4v3h-2v2h-2z" /><path fill="#fff" d="M10 5h6v6h-6z" /><path fill="#000" d="M10 5h6v1h-6zM10 10h6v1h-6zM10 5h1v6h-1zM15 5h1v6h-1zM12 6h1v3h-1zM13 8h1v1h-1z" />
+    </>
+  ),
+  themePark: (
+    <>
+      <path fill="#000" d="M7 1h6v1h2v2h2v2h1v6h-1v2h-2v1h1v2h1v2H3v-2h1v-2h1v-1H3v-2H2V6h1V4h2V2h2z" /><path fill="#a0d8ff" d="M7 2h6v2h2v2h2v6h-2v2h-2v1H7v-1H5v-2H3V6h2V4h2z" /><path fill="#808080" d="M9 2h2v13H9zM3 8h14v2H3zM5 4h2v2H5zM13 4h2v2h-2zM5 12h2v2H5zM13 12h2v2h-2zM7 15h1v3H7zM12 15h1v3h-1zM5 17h10v1H5z" /><path fill="#d02020" d="M8 1h4v2H8zM8 13h4v2H8z" /><path fill="#ffc000" d="M2 7h3v4H2zM15 7h3v4h-3z" /><path fill="#00a820" d="M8 7h4v4H8z" />
+    </>
+  ),
+  element: (
+    <>
+      <path fill="#000" d="M2 2h16v16H2z" /><path fill="#c8f0a0" d="M3 3h14v14H3z" /><path fill="#408020" d="M3 3h14v1H3zM3 16h14v1H3zM3 3h1v14H3zM16 3h1v14h-1z" /><path fill="#000" d="M5 5h1v3H5zM7 5h2v1H7zM8 6h1v1H8zM7 7h1v1H7zM6 9h2v2h1v1h2v-1h1V9h2v2h-1v1h-1v1h-1v3H9v-3H8v-1H7v-1H6z" /><path fill="#d02020" d="M13 5h2v2h-2z" />
+    </>
+  ),
+  weekday: (
+    <>
+      <path fill="#000" d="M1 4h18v13H1z" /><path fill="#fff" d="M2 5h16v11H2z" /><path fill="#808080" d="M2 5h4v11H2zM14 5h4v11h-4z" /><path fill="#c0c0c0" d="M3 6h2v2H3zM15 6h2v2h-2z" /><path fill="#0050a0" d="M7 2h6v16H7z" /><path fill="#ffc000" d="M8 3h4v3H8z" /><path fill="#fff" d="M8 8h4v1H8zM9 10h2v2h1v1h-1v1H9v-1H8v-1h1zM8 15h4v1H8z" />
+    </>
+  ),
   street: (
     <>
       <path fill="#404040" d="M9 1h2v18H9z" /><path fill="#000" d="M1 3h16l2 3-2 3H1z" /><path fill="#0050a0" d="M2 4h14l1 2-1 2H2z" /><path fill="#fff" d="M4 5h3v1H4zM8 5h2v1H8zM11 5h4v1h-4zM4 7h8V6H4z" /><path fill="#000" d="M5 11h10v5H5z" /><path fill="#fff" d="M6 12h8v3H6z" /><path fill="#d02020" d="M7 12h6v1H7zM9 13h2v2H9z" />

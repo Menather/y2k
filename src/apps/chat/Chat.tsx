@@ -67,7 +67,7 @@ export function Chat() {
       <div className="chat-panes">
         <div className="chat-side">
           <nav
-            className={`chat-contacts sunken${contacts.length > 2 ? " many" : ""}`}
+            className={`chat-contacts sunken${contacts.length > 2 ? " many" : ""}${contacts.length > 4 ? " crowd" : ""}`}
             aria-label={t.interns}
             onKeyDown={(event) => {
               if (moveFocus(event.key, event.currentTarget)) event.preventDefault();

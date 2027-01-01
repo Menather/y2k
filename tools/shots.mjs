@@ -152,7 +152,7 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await change((state) => ({ disk: 8, folder: "K:\\PENGUINS\\TUXEDOS", processed: 153550, readMail: "recruits", money: 1234567, done: [], runs: [], interns: { first: { ...state.interns.first, order: null, searchLeftMs: 0 } } }));
     while (await page.locator(".window.active").count()) await press("Minimize");
     await page.locator("#icon-chat").tap();
-    for (const { id } of balance.interns.list.slice(1)) {
+    for (const { id } of balance.interns.list.slice(1, 4)) {
       await page.locator(".chat-contacts button", { hasText: text.chat.names[id] }).tap();
       await shot(`crew-offer-${id}`);
       const hiddenFaces = await page.locator(".chat-contacts").evaluate((list) => list.scrollWidth - list.clientWidth);
@@ -162,6 +162,32 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     }
     await shot("crew");
     if ((await page.locator(".chat-lines").evaluate((lines) => lines.clientHeight)) < 120) errors.push(`discussion de l'équipe illisible ${where}`);
+    await press("Minimize");
+    // Le disque L: : sept de front, puis la mosaïque d'un service entier.
+    await change((state) => ({ disk: 9, folder: "L:\\SNOWMEN\\CARROTS", processed: 278550, readMail: "volunteers", money: 1234567, done: [], runs: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 0 }])) }));
+    while (await page.locator(".window.active").count()) await press("Minimize");
+    await page.locator("#icon-chat").tap();
+    for (const { id } of balance.interns.list.slice(4)) {
+      await page.locator(".chat-contacts button", { hasText: text.chat.names[id] }).tap();
+      await shot(`lineup-offer-${id}`);
+      await page.locator(".chat-offer .push").tap();
+      await page.locator(".chat-lines").waitFor();
+    }
+    await shot("lineup");
+    const faces = await page.locator(".chat-contacts").evaluate((list) => Math.max(list.scrollWidth - list.clientWidth, ...[...list.querySelectorAll("button")].map((button) => button.scrollWidth - button.clientWidth)));
+    if (faces > 0) errors.push(`les sept stagiaires dépassent de ${faces} px ${where}`);
+    if ((await page.locator(".chat-lines").evaluate((lines) => lines.clientHeight)) < 120) errors.push(`discussion des sept illisible ${where}`);
+    await press("Minimize");
+    await change((state) => ({ upgrades: [...state.upgrades, ...balance.autoexec.upgrades.filter(({ subfolders, runs }) => subfolders || runs).map(({ id }) => id)] }));
+    while (await page.locator(".window.active").count()) await press("Minimize");
+    await page.locator("#icon-autoexec").tap();
+    await tab("Scripts");
+    await page.locator(".autoexec-list button", { hasText: "FILE_APPROVAL" }).tap();
+    await page.locator('[data-guide="folder"]').tap();
+    await page.locator(".folders .department").first().tap();
+    await press("Run");
+    await page.waitForTimeout(600);
+    await shot("big-mosaic");
     await press("Minimize");
     // Chaque programme tient en largeur, avec sa fermeture à portée.
     for (const id of ["inspector", "explorer", "chat", "autoexec", "messages", "amp", "settings", "about"]) {
@@ -896,7 +922,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await change(() => ({ money: 9999999, readMail: "recruits", upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 8).map(({ id }) => id)] }));
   await page.locator("#icon-chat").dblclick();
   // La messagerie s'ouvre sur le candidat ; une fois embauché, il cherche, et le suivant se présente.
-  for (const { id, upgrades } of balance.interns.list.slice(1)) {
+  for (const { id, upgrades } of balance.interns.list.slice(1, 4)) {
     const name = text.chat.names[id];
     await page.locator(".chat-contacts button", { hasText: name }).click();
     await page.locator(".chat-offer", { hasText: name }).waitFor();
@@ -938,6 +964,64 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("crew-report");
   if (!(await page.locator(".report").innerText()).includes("721,450")) errors.push("le bilan du disque K: ne dit pas 721,450 fichiers restants");
+  // Le jeudi : le disque L: et les trois derniers stagiaires.
+  await press("Come back on Thursday");
+  await start();
+  await guided("hike", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-lineup");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque L:");
+  if ((await save()).state.disk !== 9) errors.push("le disque L: ne suit pas le disque K:");
+  await page.locator("#icon-messages").dblclick();
+  await page.locator(".mail").waitFor();
+  await shot("lineup-mail");
+  await change(() => ({ money: 9999999, readMail: "volunteers", upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 9).map(({ id }) => id)] }));
+  await page.locator("#icon-chat").dblclick();
+  // La messagerie s'ouvre sur le candidat ; une fois embauché, il cherche, et le suivant se présente.
+  for (const { id, upgrades } of balance.interns.list.slice(4)) {
+    const name = text.chat.names[id];
+    await page.locator(".chat-contacts button", { hasText: name }).click();
+    await page.locator(".chat-offer", { hasText: name }).waitFor();
+    await shot(`lineup-offer-${id}`);
+    await page.keyboard.press("h");
+    await page.locator(".chat-contacts button", { hasText: name }).locator("small", { hasText: "Looking" }).waitFor();
+    for (const lesson of upgrades) {
+      await page.locator(".chat-lesson", { hasText: text.chat.upgrades[lesson.id].name }).waitFor();
+      const box = await page.locator(".chat-training").evaluate((panel) => panel.scrollHeight - panel.clientHeight);
+      if (box > 0) errors.push(`la leçon ${lesson.id} dépasse de ${box} px en ${width} x ${height}`);
+      if (lesson === upgrades[1]) await shot(`lineup-lesson-${id}`);
+      await page.keyboard.press("b");
+    }
+    await page.locator(".chat-contacts button", { hasText: name }).locator("small", { hasText: "Busy" }).waitFor({ timeout: 20000 });
+  }
+  await checkFits("MillenniChat");
+  const crowded = await page.locator(".chat-contacts").evaluate((list) => list.scrollHeight - list.clientHeight);
+  if (crowded > 0) errors.push(`la liste des stagiaires dépasse de ${crowded} px en ${width} x ${height}`);
+  await page.waitForTimeout(600);
+  await shot("lineup-at-work");
+  const taken = Object.values((await save()).state.interns).flatMap(({ order }) => order?.folder ?? []);
+  if (new Set(taken).size !== taken.length) errors.push(`deux stagiaires ont le même dossier : ${taken}`);
+  await page.locator("#icon-inspector").dblclick();
+  for (const { id } of balance.manualUpgrades.filter(({ disk }) => disk === 9)) {
+    const { name } = text.inspector.upgrades.items[id];
+    await page.locator(".upgrades li.single", { hasText: name }).waitFor();
+    await shot(`lineup-hand-${id}`);
+    await page.getByRole("button", { name: new RegExp(`^Buy ${name}`) }).click();
+  }
+  // Le dernier fichier du disque L:.
+  await change((state) => {
+    const done = Array.from({ length: 224999 }, (_, index) => index + 278551);
+    return { folder: "L:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 503549, byScripts: 224500, fees: 160000, earned: 4100000, right: 490, runs: [], crashed: [], log: [], interns: Object.fromEntries(Object.entries(state.interns).map(([id, intern]) => [id, { ...intern, order: null, searchLeftMs: 0 }])), lastDecision: { fileId: 278551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("lineup-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("lineup-report");
+  if (!(await page.locator(".report").innerText()).includes("496,450")) errors.push("le bilan du disque L: ne dit pas 496,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

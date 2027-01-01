@@ -19,6 +19,12 @@
 .chat-contacts.many h2 { margin-top: 0; margin-bottom: 1px; }
 .chat-contacts.many button { grid-template-columns: 32px 1fr; padding: 2px 4px; }
 .chat-contacts.many .chat-face { width: 32px; height: 32px; padding: 1px; }
+/* Au-delà de quatre, une ligne chacun : le visage, le nom, puis ce qu'il fait. */
+.chat-contacts.crowd { padding: 2px; }
+.chat-contacts.crowd button { grid-template-columns: 24px auto 1fr; column-gap: 6px; padding: 0 3px; }
+.chat-contacts.crowd .chat-face { grid-row: auto; width: 24px; height: 24px; }
+.chat-contacts.crowd :is(span, small) { align-self: center; }
+.chat-contacts.crowd small { text-align: right; }
 .chat-face { grid-row: 1 / 3; width: 40px; height: 40px; padding: 2px; }
 .chat-face.away { filter: grayscale(1); opacity: 0.6; }
 .chat-training { display: grid; align-content: start; gap: 6px; height: 192px; padding: 6px 8px 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
@@ -66,6 +72,11 @@
 .phone .chat-contacts.many span { white-space: nowrap; font-size: 14px; }
 .phone .chat-contacts.many span b { margin-left: 3px; padding: 0 3px; }
 .phone .chat-contacts.many small { display: none; }
+/* Sept de front : le nom plus petit, et le $ dans le coin du visage. */
+.phone .chat-contacts.crowd button { position: relative; flex: 1 1 0; min-width: 0; grid-template-columns: 1fr; }
+.phone .chat-contacts.crowd .chat-face { width: 32px; height: 32px; }
+.phone .chat-contacts.crowd span { font-size: 12px; letter-spacing: -0.2px; }
+.phone .chat-contacts.crowd span b { position: absolute; top: 1px; right: 1px; margin: 0; outline: 1px solid #fff; }
 .phone .chat-main { flex: 1; min-height: 0; }
 .phone .chat-training { order: 1; flex: none; grid-template: auto auto / 1fr auto; gap: 2px 10px; height: auto; padding: 6px 8px; font-size: 14px; }
 .phone .chat-training h2 { display: none; }

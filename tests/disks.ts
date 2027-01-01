@@ -1,9 +1,10 @@
-// Les quatre fichiers disks-*.test.ts s'en servent : un par joueur, pour que les parties se jouent en même temps.
+// Les fichiers disks-*.test.ts s'en servent : deux par joueur, chacun trois parties, pour que tout se joue en même temps.
 import { expect } from "vitest";
 import { balance } from "../src/game";
 import { minutes, play, playDisk, PLAYERS, spread, type DiskPlay, type Player } from "./autoplayer";
 
-const GAMES = 6;
+/** Les parties de chaque moitié, par leur graine. */
+const HALVES = { a: [0, 1, 2], b: [3, 4, 5] };
 const DISKS = [
   { name: "D:", processed: 1000, remaining: 998_950 },
   { name: "E:", processed: 2500, remaining: 996_450 },
@@ -15,6 +16,7 @@ const DISKS = [
   // Sur J:, un joueur lent laisse aussi les trois dernières améliorations de scripts.
   { name: "J:", processed: 75_000, remaining: 846_450, extras: 9 },
   { name: "K:", processed: 125_000, remaining: 721_450, extras: 9 },
+  { name: "L:", processed: 225_000, remaining: 496_450, extras: 9 },
 ];
 const shop: { id: keyof DiskPlay["bought"]; cost: number; disk?: number }[] = [...balance.interns.list, ...balance.interns.list.flatMap(({ disk, upgrades }) => upgrades.map((upgrade) => ({ disk, ...upgrade }))), ...balance.autoexec.scripts, ...balance.manualUpgrades, ...balance.autoexec.upgrades];
 
@@ -25,16 +27,16 @@ const moments = ({ bought }: DiskPlay): number[] => Object.values(bought).sort((
 const longestGap = (game: DiskPlay): number => Math.max(...moments(game).map((at, index, all) => at - (all[index - 1] ?? 0)));
 
 /** Chaque disque se finit, avec presque tous ses achats. */
-export function playEveryDisk(player: Player): void {
-  let ends = Array.from({ length: GAMES }, (_, seed) => play(seed, player).end);
+export function playEveryDisk(player: Player, half: keyof typeof HALVES): void {
+  let ends = HALVES[half].map((seed) => play(seed, player).end);
   for (const [index, { name, processed, remaining, extras = 0 }] of DISKS.entries()) {
     // Une partie sur deux économise pour le script avant toute amélioration.
-    const games = ends.map((end, seed) => playDisk(end, player, { scriptsFirst: seed % 2 === 1 }));
+    const games = ends.map((end) => playDisk(end, player, { scriptsFirst: end.seed % 2 === 1 }));
     ends = games.map(({ end }) => end);
     const offers = shop.filter(({ cost, disk = 1 }) => cost > 0 && disk === index + 1);
     const bought = offers.map(({ id, cost }) => {
       const times = games.flatMap((game) => game.bought[id] ?? []);
-      return `  ${id} (${cost} $) : ${times.length ? spread(times, minutes) : "jamais"} min, ${times.length} parties sur ${GAMES}`;
+      return `  ${id} (${cost} $) : ${times.length ? spread(times, minutes) : "jamais"} min, ${times.length} parties sur ${games.length}`;
     });
     console.log(
       [

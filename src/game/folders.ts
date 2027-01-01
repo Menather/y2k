@@ -82,23 +82,28 @@ function holderOf(id: number): string {
 }
 
 /** Numéros des fichiers d'un dossier et de tout ce qu'il contient, dans l'ordre. */
-export const filesUnder = (path: string): readonly number[] => under.get(path) ?? [];
-
-const under = new Map(
-  all.map(({ path }) => [
-    path,
-    all
+export function filesUnder(path: string): readonly number[] {
+  let files = under.get(path);
+  if (!files) {
+    files = all
       .filter((folder) => folder.path === path || folder.path.startsWith(`${path}\\`))
       .flatMap((folder) => folder.files)
-      .sort((a, b) => a - b),
-  ]),
-);
+      .sort((a, b) => a - b);
+    under.set(path, files);
+  }
+  return files;
+}
+
+// Calculés à la demande : au démarrage, ce serait un demi-million de numéros pour des disques déjà finis.
+const under = new Map<string, readonly number[]>();
 
 /** Aucun fichier traité sur ce disque. */
 export const nothingDoneOn = (disk: Disk): Done => nothingDone(firstFileOf(disk), filesIn(disk));
 
 /** Ces fichiers-là sont traités. */
 export const doneOf = (disk: Disk, ids: readonly number[]): Done => ids.reduce(withFile, nothingDoneOn(disk));
+
+export const everythingDone = (disk: Disk): Done => doneOf(disk, filesUnder(foldersOf(disk)[0].path));
 
 /** La liste avec un fichier de plus. Ce qui reste dans chaque dossier passe de l'ancienne à la nouvelle : un de moins, de son dossier à la racine. */
 export function addDone(done: Done, id: number): Done {

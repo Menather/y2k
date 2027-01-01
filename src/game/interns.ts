@@ -1,4 +1,4 @@
-import { feeOn, freeTargets, isRepaired, nextTarget, scriptMs, targetsLeft, type Progress, type Run } from "./autoexec";
+import { countFree, feeOn, freeMs, freeTargets, isFree, isRepaired, nextTarget, scriptMs, targetsLeft, type Progress, type Run } from "./autoexec";
 import { balance, type Intern, type InternId, type InternUpgrade, type InternUpgradeId, type ScriptId } from "./balance";
 import { filesLeft, findFolder, foldersOf, type Folder } from "./folders";
 import type { GameState } from "./game";
@@ -129,7 +129,7 @@ export function canGive(state: GameState, id: InternId, path: string): boolean {
 }
 
 /** Fichiers que les scripts réparés peuvent encore traiter dans un dossier. */
-export const workIn = (state: GameState, folder: string): number => freeTargets(state, repaired(state), folder).length;
+export const workIn = (state: GameState, folder: string): number => countFree(state, repaired(state), folder);
 
 /**
  * Le premier dossier où il a du travail, sans ceux d'un autre stagiaire. Un service entier, s'il sait le prendre.
@@ -184,10 +184,11 @@ export function orderProgress(state: GameState, id: InternId): Progress | null {
   const order = state.interns[id]?.order;
   const run = runOf(state, id);
   if (!order || !run) return null;
-  const left = freeTargets(state, repaired(state), order.folder);
+  const scripts = repaired(state);
   const { visited, files } = addRun(order, run);
-  const leftMs = left.reduce((sum, file) => sum + (file === run.fileId ? run.leftMs : scriptMs(state, file, id)), 0);
-  return { visited, files, total: visited + left.length, leftMs };
+  // Le fichier en cours est déjà commencé.
+  const started = isFree(state)(run.fileId) ? scriptMs(state, run.fileId, id) - run.leftMs : 0;
+  return { visited, files, total: visited + countFree(state, scripts, order.folder), leftMs: freeMs(state, scripts, order.folder, id) - started };
 }
 
 /** Un script du stagiaire a planté : il le dit, et continue. */

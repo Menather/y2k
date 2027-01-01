@@ -2,7 +2,7 @@
 
 Le joueur est embauché en décembre 1999 pour traiter un million de fichiers. Il n'y a pas de chapitres : un tutoriel de 50 fichiers traités à la main, puis des disques, de plus en plus gros. On reçoit un disque, on le nettoie, on passe au suivant.
 
-Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers), le septième (J:, lundi 27 décembre, 75 000 fichiers) et le huitième (K:, mercredi 29 décembre, 125 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
+Jouable aujourd'hui : le tutoriel (disque C:, mercredi 1er décembre 1999), le premier disque (D:, lundi 6 décembre, 1 000 fichiers), le deuxième (E:, jeudi 9 décembre, 2 500 fichiers), le troisième (F:, lundi 13 décembre, 5 000 fichiers), le quatrième (G:, jeudi 16 décembre, 10 000 fichiers), le cinquième (H:, lundi 20 décembre, 20 000 fichiers), le sixième (I:, jeudi 23 décembre, 40 000 fichiers), le septième (J:, lundi 27 décembre, 75 000 fichiers), le huitième (K:, mercredi 29 décembre, 125 000 fichiers) et le neuvième (L:, jeudi 30 décembre, 225 000 fichiers). Le jeu complet doit durer au moins 5 heures ; la liste des disques est dans le document du directeur créatif.
 
 # Le tutoriel : 50 fichiers
 
@@ -183,6 +183,20 @@ Le joueur garde tout. Les fichiers sont rangés dans 125 dossiers, par service. 
 
 Durée simulée : 21 à 40 minutes, 31 pour un joueur moyen, dont environ 350 fichiers à la main, 50 lancements et 3 dossiers confiés. Tiffany dans la première minute, Walter vers la 3e, Brad vers la 12e, puis un achat toutes les 40 secondes environ, le dernier dans la dernière minute.
 
+# Le neuvième disque : L:, 225 000 fichiers
+
+Le joueur garde tout. Les fichiers sont rangés dans 150 dossiers, par service de 7 500 fichiers environ. Pas de nouveau type de fichier. La nouveauté : les trois derniers stagiaires, qui portent l'équipe à sept. Leurs noms, leurs caractères et leurs leçons sont proposés au directeur créatif, pas encore validés.
+
+1. Mr Sylvester présente le disque, puis les candidats, en deux bulles.
+2. Le disque est venu à pied, il est épuisé : tous les scripts y prennent cinq fois plus de temps.
+3. Crystal, voyante, cherche son service en 20 secondes. Gary, persuadé que l'an 2000 est un complot, est rapide mais cherche 100 secondes. Biscuit est une chienne, la plus rapide de tous, et cherche 60 secondes.
+4. Ils s'embauchent un par un et arrivent déjà formés, comme sur K:. Chacun a six leçons : quatre fois 25 % plus vite, deux fois une recherche raccourcie.
+5. Dans MillenniChat, au-delà de quatre contacts, chacun tient sur une ligne. Sur téléphone, les sept visages restent de front.
+6. Seize améliorations de scripts, et six de la paie à la main, 3 % chacune et de plus en plus chères, pour les joueurs rapides. Toujours sept scripts à la fois.
+7. Les fichiers que seul le joueur sait traiter sont plus rares en proportion que sur K:, environ 80, pour que le disque ne finisse pas par une longue série à la main.
+
+Durée simulée : 37 à 53 minutes, 45 pour un joueur moyen, dont environ 600 fichiers à la main, 40 lancements et 3 dossiers confiés. Crystal dans la première minute, Gary vers la 9e, Biscuit vers la 21e, un achat toutes les 55 secondes environ, le dernier 5 minutes avant la fin.
+
 # Sur téléphone
 
 Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne change pas.
@@ -209,7 +223,7 @@ Les règles, les textes et le rythme sont les mêmes ; la version ordinateur ne 
 
 # Pas encore, ou jamais
 
-Pas encore : les disques suivants et leurs derniers stagiaires, la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
+Pas encore : le dernier disque et la disquette finale. Jamais : progression quand le jeu est fermé, chapitres, comptes, serveur, statistiques envoyées.
 
 # Réussite
 

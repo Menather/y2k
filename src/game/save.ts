@@ -1,7 +1,7 @@
 import { holesOf, isRepaired, scriptMs, type LogEntry, type Run, type ScriptState } from "./autoexec";
 import { balance, type InternId, type ScriptId } from "./balance";
 import { isDone, isDoneList, type Done } from "./done";
-import { climb, doneOf, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
+import { climb, doneOf, everythingDone, filesIn, findFolder, firstFileOf, folderOf, foldersOf, hasDisk } from "./folders";
 import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type Decision, type GameState, type Phase } from "./game";
 import { canGive, findIntern, internSearchMs, type ChatLine, type InternState } from "./interns";
 
@@ -24,7 +24,7 @@ export function loadGame(): GameState {
     const saved: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
     if (isRecord(saved) && isRecord(saved.state)) {
       const state = upgrade(saved.version, saved.state);
-      if (isGameState(state)) return state;
+      if (state && isRecord(state)) return isGameState(state) ? state : loadLater(state);
     }
   } catch {
     // Rien à réparer : on repart d'une nouvelle partie.
@@ -32,8 +32,34 @@ export function loadGame(): GameState {
   return newGame(randomSeed());
 }
 
+/**
+ * Une partie commencée sur un disque que cette version n'a pas : la mise en ligne est revenue en arrière. Elle reprend au
+ * bilan du dernier disque connu, avec son argent et tout ce qui existe déjà ici.
+ */
+function loadLater(state: Record<string, unknown>): GameState {
+  const last = balance.disks.length;
+  const { disk, upgrades, interns, seed, money, scripts } = state;
+  const files = filesIn(last);
+  const known = [...balance.upgrades, ...balance.manualUpgrades, ...balance.autoexec.upgrades].map(({ id }): string => id);
+  if (isCount(disk) && disk > last && Array.isArray(upgrades) && isRecord(interns)) {
+    const back = {
+      ...newGame(0), seed, money, scripts, disk: last, phase: "finished", guide: null, folder: foldersOf(last)[0].path,
+      processed: firstFileOf(last) - 1 + files, done: everythingDone(last), byScripts: files,
+      upgrades: upgrades.filter((id) => known.includes(id)),
+      interns: Object.fromEntries(balance.interns.list.flatMap(({ id, upgrades: lessons }) => {
+        const intern = interns[id];
+        if (!isRecord(intern) || !Array.isArray(intern.upgrades)) return [];
+        const learned = lessons.map((lesson) => lesson.id).filter((lesson) => (intern.upgrades as unknown[]).includes(lesson));
+        return [[id, { upgrades: learned, order: null, searchLeftMs: 0, chat: [{ kind: "hello", n: 0 }] }]];
+      })),
+    };
+    if (isGameState(back)) return back;
+  }
+  return newGame(randomSeed());
+}
+
 /** Fait passer une sauvegarde par chaque version qui la sépare de celle-ci. */
-function upgrade(version: unknown, state: Record<string, unknown>): unknown {
+function upgrade(version: unknown, state: Record<string, unknown>): Record<string, unknown> | null {
   if (!isCount(version, SAVE_VERSION) || version === 0) return null;
   const steps = [fromVersion1, withGuide, withDisk, withSearch, withInterns, withPages];
   return steps.slice(version - 1).reduce<Record<string, unknown> | null>((current, step) => current && step(current), state);

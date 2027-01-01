@@ -74,7 +74,13 @@
     { "id": "anthem", "cost": 130000, "handPay": 0.05, "disk": 8 },
     { "id": "parade", "cost": 180000, "handPay": 0.05, "disk": 8 },
     { "id": "bridge", "cost": 240000, "handPay": 0.05, "disk": 8 },
-    { "id": "planet", "cost": 300000, "handPay": 0.05, "disk": 8 }
+    { "id": "planet", "cost": 300000, "handPay": 0.05, "disk": 8 },
+    { "id": "holiday", "cost": 250000, "handPay": 0.03, "disk": 9 },
+    { "id": "constellation", "cost": 350000, "handPay": 0.03, "disk": 9 },
+    { "id": "timeZone", "cost": 480000, "handPay": 0.03, "disk": 9 },
+    { "id": "themePark", "cost": 650000, "handPay": 0.03, "disk": 9 },
+    { "id": "element", "cost": 850000, "handPay": 0.03, "disk": 9 },
+    { "id": "weekday", "cost": 990000, "handPay": 0.03, "disk": 9 }
   ],
   "disks": [
     {
@@ -255,6 +261,47 @@
       "puzzlingShare": 0.007,
       "crashShare": 0.0002,
       "slowness": 2
+    },
+    {
+      "files": 225000,
+      "folders": [
+        { "files": 1518, "mostly": "DLL" }, { "files": 1548, "mostly": "DLL" }, { "files": 1500, "mostly": "TXT" }, { "files": 1542, "mostly": "ZIP" }, { "files": 1476, "mostly": "EXE" },
+        { "files": 1446, "mostly": "XLS" }, { "files": 1548, "mostly": "DLL" }, { "files": 1470, "mostly": "DAT" }, { "files": 1512, "mostly": "DLL" }, { "files": 1452, "mostly": "EXE" },
+        { "files": 1500, "mostly": "DLL" }, { "files": 1506, "mostly": "JPG" }, { "files": 1554, "mostly": "DLL" }, { "files": 1542, "mostly": "JPG" }, { "files": 1548, "mostly": "DAT" },
+        { "files": 1542, "mostly": "DLL" }, { "files": 1530, "mostly": "DLL" }, { "files": 1440, "mostly": "DLL" }, { "files": 1452, "mostly": "ZIP" }, { "files": 1500, "mostly": "TXT" },
+        { "files": 1452, "mostly": "ZIP" }, { "files": 1506, "mostly": "DLL" }, { "files": 1440, "mostly": "DLL" }, { "files": 1488, "mostly": "DOC" }, { "files": 1536, "mostly": "DAT" },
+        { "files": 1470, "mostly": "EXE" }, { "files": 1464, "mostly": "ZIP" }, { "files": 1512, "mostly": "XLS" }, { "files": 1530, "mostly": "DAT" }, { "files": 1464, "mostly": "DLL" },
+        { "files": 1458, "mostly": "DLL" }, { "files": 1506, "mostly": "DLL" }, { "files": 1482, "mostly": "DLL" }, { "files": 1500, "mostly": "DAT" }, { "files": 1518, "mostly": "XLS" },
+        { "files": 1494, "mostly": "ZIP" }, { "files": 1482, "mostly": "XLS" }, { "files": 1506, "mostly": "DLL" }, { "files": 1512, "mostly": "DLL" }, { "files": 1446, "mostly": "ZIP" },
+        { "files": 1458, "mostly": "ZIP" }, { "files": 1458, "mostly": "DLL" }, { "files": 1560, "mostly": "DOC" }, { "files": 1440, "mostly": "ZIP" }, { "files": 1464, "mostly": "DOC" },
+        { "files": 1500, "mostly": "ZIP" }, { "files": 1560, "mostly": "ZIP" }, { "files": 1536, "mostly": "EXE" }, { "files": 1542, "mostly": "XLS" }, { "files": 1536, "mostly": "TXT" },
+        { "files": 1476, "mostly": "EXE" }, { "files": 1548, "mostly": "EXE" }, { "files": 1560, "mostly": "EXE" }, { "files": 1542, "mostly": "EXE" }, { "files": 1482, "mostly": "DAT" },
+        { "files": 1536, "mostly": "DLL" }, { "files": 1488, "mostly": "TXT" }, { "files": 1536, "mostly": "DAT" }, { "files": 1476, "mostly": "XLS" }, { "files": 1440, "mostly": "DAT" },
+        { "files": 1524, "mostly": "DLL" }, { "files": 1488, "mostly": "DOC" }, { "files": 1554, "mostly": "XLS" }, { "files": 1440, "mostly": "DAT" }, { "files": 1458, "mostly": "DOC" },
+        { "files": 1536, "mostly": "DLL" }, { "files": 1482, "mostly": "DOC" }, { "files": 1446, "mostly": "DOC" }, { "files": 1488, "mostly": "JPG" }, { "files": 1530, "mostly": "DLL" },
+        { "files": 1500, "mostly": "DAT" }, { "files": 1506, "mostly": "EXE" }, { "files": 1464, "mostly": "DLL" }, { "files": 1560, "mostly": "DAT" }, { "files": 1446, "mostly": "JPG" },
+        { "files": 1488, "mostly": "ZIP" }, { "files": 1512, "mostly": "DAT" }, { "files": 1494, "mostly": "DLL" }, { "files": 1440, "mostly": "DLL" }, { "files": 1470, "mostly": "DAT" },
+        { "files": 1506, "mostly": "DAT" }, { "files": 1512, "mostly": "DLL" }, { "files": 1440, "mostly": "DLL" }, { "files": 1494, "mostly": "DLL" }, { "files": 1458, "mostly": "DAT" },
+        { "files": 1482, "mostly": "DLL" }, { "files": 1494, "mostly": "ZIP" }, { "files": 1524, "mostly": "TXT" }, { "files": 1482, "mostly": "DLL" }, { "files": 1518, "mostly": "DLL" },
+        { "files": 1530, "mostly": "DAT" }, { "files": 1488, "mostly": "DAT" }, { "files": 1530, "mostly": "JPG" }, { "files": 1548, "mostly": "DAT" }, { "files": 1506, "mostly": "XLS" },
+        { "files": 1512, "mostly": "EXE" }, { "files": 1518, "mostly": "EXE" }, { "files": 1536, "mostly": "DLL" }, { "files": 1548, "mostly": "XLS" }, { "files": 1488, "mostly": "ZIP" },
+        { "files": 1494, "mostly": "DAT" }, { "files": 1512, "mostly": "DAT" }, { "files": 1524, "mostly": "DAT" }, { "files": 1482, "mostly": "ZIP" }, { "files": 1548, "mostly": "DLL" },
+        { "files": 1524, "mostly": "DAT" }, { "files": 1530, "mostly": "EXE" }, { "files": 1512, "mostly": "TXT" }, { "files": 1440, "mostly": "DLL" }, { "files": 1500, "mostly": "TXT" },
+        { "files": 1512, "mostly": "DOC" }, { "files": 1446, "mostly": "DLL" }, { "files": 1500, "mostly": "JPG" }, { "files": 1452, "mostly": "DAT" }, { "files": 1470, "mostly": "DLL" },
+        { "files": 1500, "mostly": "DAT" }, { "files": 1524, "mostly": "DLL" }, { "files": 1440, "mostly": "DAT" }, { "files": 1518, "mostly": "TXT" }, { "files": 1476, "mostly": "XLS" },
+        { "files": 1536, "mostly": "DLL" }, { "files": 1464, "mostly": "DLL" }, { "files": 1482, "mostly": "DAT" }, { "files": 1452, "mostly": "DOC" }, { "files": 1500, "mostly": "XLS" },
+        { "files": 1524, "mostly": "DLL" }, { "files": 1554, "mostly": "JPG" }, { "files": 1554, "mostly": "DLL" }, { "files": 1512, "mostly": "DLL" }, { "files": 1464, "mostly": "DLL" },
+        { "files": 1506, "mostly": "DOC" }, { "files": 1500, "mostly": "EXE" }, { "files": 1524, "mostly": "DLL" }, { "files": 1548, "mostly": "JPG" }, { "files": 1542, "mostly": "EXE" },
+        { "files": 1518, "mostly": "DLL" }, { "files": 1530, "mostly": "DAT" }, { "files": 1482, "mostly": "DLL" }, { "files": 1500, "mostly": "DLL" }, { "files": 1536, "mostly": "TXT" },
+        { "files": 1536, "mostly": "JPG" }, { "files": 1458, "mostly": "DAT" }, { "files": 1446, "mostly": "DOC" }, { "files": 1440, "mostly": "DLL" }, { "files": 1494, "mostly": "DLL" },
+        { "files": 1542, "mostly": "DOC" }, { "files": 1476, "mostly": "DLL" }, { "files": 1476, "mostly": "EXE" }, { "files": 1476, "mostly": "DLL" }, { "files": 1554, "mostly": "EXE" }
+      ],
+      "mostlyShare": 0.4,
+      "weights": { "TXT": 5, "JPG": 6, "DOC": 7, "XLS": 7, "ZIP": 10, "EXE": 11, "DLL": 36, "DAT": 18 },
+      "problems": { "TXT": ["damaged"], "JPG": ["metadata"], "DOC": ["formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "formatting", "twoDigitYear"], "XLS": ["twoDigitYear"], "ZIP": ["header"], "EXE": ["expired"], "DLL": ["dependency"], "DAT": ["misnamed"] },
+      "puzzlingShare": 0.0015,
+      "crashShare": 0.00008,
+      "slowness": 5
     }
   ],
   "autoexec": {
@@ -402,7 +449,23 @@
       { "id": "rod", "cost": 40800, "faster": 0.02, "extension": "DAT", "disk": 8 },
       { "id": "dominoes", "cost": 42200, "faster": 0.02, "disk": 8 },
       { "id": "drum", "cost": 43600, "faster": 0.02, "disk": 8 },
-      { "id": "cpu9", "cost": 45000, "faster": 0.02, "disk": 8 }
+      { "id": "cpu9", "cost": 45000, "faster": 0.02, "disk": 8 },
+      { "id": "silentLetters", "cost": 48000, "faster": 0.02, "extension": "TXT", "disk": 9 },
+      { "id": "dumbwaiter", "cost": 50000, "faster": 0.02, "disk": 9 },
+      { "id": "squint", "cost": 52000, "faster": 0.02, "extension": "JPG", "disk": 9 },
+      { "id": "toes", "cost": 54000, "faster": 0.02, "extension": "XLS", "disk": 9 },
+      { "id": "cannon", "cost": 56000, "faster": 0.02, "disk": 9 },
+      { "id": "lastWord", "cost": 58000, "faster": 0.02, "extension": "DOC", "disk": 9 },
+      { "id": "skis", "cost": 60000, "faster": 0.02, "disk": 9 },
+      { "id": "origami", "cost": 62000, "faster": 0.02, "extension": "ZIP", "disk": 9 },
+      { "id": "chauffeur", "cost": 64000, "faster": 0.02, "disk": 9 },
+      { "id": "knock", "cost": 66000, "faster": 0.02, "extension": "EXE", "disk": 9 },
+      { "id": "dustJackets", "cost": 68000, "faster": 0.02, "extension": "DLL", "disk": 9 },
+      { "id": "baton", "cost": 70000, "faster": 0.02, "disk": 9 },
+      { "id": "stethoscope", "cost": 72000, "faster": 0.02, "extension": "DAT", "disk": 9 },
+      { "id": "escalator", "cost": 74000, "faster": 0.02, "disk": 9 },
+      { "id": "windUp", "cost": 76000, "faster": 0.02, "disk": 9 },
+      { "id": "cpu10", "cost": 78000, "faster": 0.02, "disk": 9 }
     ]
   },
   "interns": {
@@ -466,6 +529,39 @@
           { "id": "scoreboard", "cost": 41000, "faster": 0.25 },
           { "id": "teamBus", "cost": 46000, "searchMs": 6000 },
           { "id": "trophy", "cost": 51000, "faster": 0.25 }
+        ]
+      },
+      {
+        "id": "fifth", "cost": 40000, "disk": 9, "speed": 1.6, "searchMs": 20000, "subfolders": true,
+        "upgrades": [
+          { "id": "tarot", "cost": 46000, "faster": 0.25 },
+          { "id": "crystalBall", "cost": 50000, "searchMs": 10000 },
+          { "id": "incense", "cost": 55000, "faster": 0.25 },
+          { "id": "horoscopes", "cost": 61000, "faster": 0.25 },
+          { "id": "pendulum", "cost": 68000, "searchMs": 3000 },
+          { "id": "thirdEye", "cost": 76000, "faster": 0.25 }
+        ]
+      },
+      {
+        "id": "sixth", "cost": 64000, "disk": 9, "speed": 2.4, "searchMs": 100000, "subfolders": true,
+        "upgrades": [
+          { "id": "tinfoil", "cost": 52000, "faster": 0.25 },
+          { "id": "secretMap", "cost": 57000, "searchMs": 40000 },
+          { "id": "cans", "cost": 63000, "faster": 0.25 },
+          { "id": "codeName", "cost": 70000, "faster": 0.25 },
+          { "id": "tunnel", "cost": 78000, "searchMs": 8000 },
+          { "id": "bunker", "cost": 87000, "faster": 0.25 }
+        ]
+      },
+      {
+        "id": "seventh", "cost": 84000, "disk": 9, "speed": 3.2, "searchMs": 60000, "subfolders": true,
+        "upgrades": [
+          { "id": "tennisBall", "cost": 58000, "faster": 0.25 },
+          { "id": "lamppost", "cost": 64000, "searchMs": 25000 },
+          { "id": "treats", "cost": 71000, "faster": 0.25 },
+          { "id": "necktie", "cost": 79000, "faster": 0.25 },
+          { "id": "squeakyMouse", "cost": 88000, "faster": 0.25 },
+          { "id": "leash", "cost": 98000, "searchMs": 5000 }
         ]
       }
     ]
