@@ -415,7 +415,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   if ((await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom)) > 625 - 38) errors.push("File Inspector dépasse sur un écran bas");
   await shot("low-screen");
   await page.setViewportSize({ width, height });
-  if (await page.locator(".window.tall").count()) errors.push(`une fenêtre défile sans raison en ${width} x ${height}`);
+  await page.locator(".window.tall").waitFor({ state: "detached" }).catch(() => errors.push(`une fenêtre défile sans raison en ${width} x ${height}`));
   await jump(39);
   await processOne({ twice: true });
   await checkMailInFront("du 40e fichier");
@@ -1126,7 +1126,9 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   if (!(await saved())) errors.push("connexion : la partie s'efface avant la confirmation");
   await press("Start over");
   await start();
-  if (await saved()) errors.push("connexion : la partie n'est pas effacée");
+  // La nouvelle partie est déjà gardée, pour qu'un autre onglet ouvert la reprenne.
+  const { state: erased } = await save();
+  if (erased.processed !== 0 || erased.guide !== "welcome") errors.push("connexion : la partie n'est pas effacée");
   await logIn();
   await page.locator(".guide-buttons button").first().waitFor();
   };
