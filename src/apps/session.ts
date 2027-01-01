@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { advance, advanceAway, currentMail, loadGame, resetGame, saveGame, startNextDisk, type GameState } from "../game";
+import { advance, advanceAway, currentMail, loadGame, resetGame, saveGame, startNextDisk, type GameState, type InternId } from "../game";
 import { play, playRepeated } from "../sound";
 
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
@@ -26,11 +26,19 @@ function replace(next: GameState): void {
 function isOnlyTime(before: GameState, after: GameState): boolean {
   const keys = Object.keys(after) as (keyof GameState)[];
   return (
-    keys.every((key) => ["playedMs", "analysisLeftMs", "searchLeftMs", "runs"].includes(key) || before[key] === after[key]) &&
+    keys.every((key) => ["playedMs", "analysisLeftMs", "searchLeftMs", "runs", "interns"].includes(key) || before[key] === after[key]) &&
+    sameInterns(before.interns, after.interns) &&
     before.runs.length === after.runs.length &&
     before.runs.every((run, index) => run.fileId === after.runs[index].fileId)
   );
 }
+
+/** Mêmes stagiaires, sauf le temps de leurs recherches. */
+const sameInterns = (before: GameState["interns"], after: GameState["interns"]): boolean =>
+  before === after || (Object.keys(after) as InternId[]).every((id) => {
+    const [old, now] = [before[id], after[id]!];
+    return old?.order === now.order && old.chat === now.chat && old.upgrades === now.upgrades;
+  });
 
 /** Le son de ce qui vient d'arriver dans la partie. */
 function playChange(before: GameState, after: GameState): void {
@@ -43,8 +51,8 @@ function playChange(before: GameState, after: GameState): void {
     if (kind === "finished") play("validate");
     else if (kind === "error" || kind === "nothing") play("wrong");
   }
-  // Un stagiaire répond, mais pas à chaque dossier confié : le joueur est déjà devant la discussion.
-  const last = (game: GameState) => Object.values(game.interns).map(({ chat }) => chat.at(-1)!).map(({ kind, n }) => (kind === "accepted" ? "" : n)).join();
+  // Un stagiaire répond, mais pas à chaque dossier commencé : confié, le joueur est déjà devant la discussion ; trouvé seul, il reviendrait sans fin.
+  const last = (game: GameState) => Object.values(game.interns).map(({ chat }) => chat.at(-1)!).map(({ kind, n }) => (kind === "accepted" || kind === "found" ? "" : n)).join();
   if (after.interns !== before.interns && last(after) !== last(before) && last(after).replaceAll(",", "") !== "") play("chat");
   if (currentMail(after) !== currentMail(before)) play("mail");
 }

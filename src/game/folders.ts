@@ -1,5 +1,6 @@
 import text from "../../data/text.json";
 import { balance, type Disk, type Extension } from "./balance";
+import { isDone, nothingDone, withFile, type Done } from "./done";
 
 export interface Folder {
   path: string;
@@ -80,28 +81,17 @@ const under = new Map(
   ]),
 );
 
-// La liste des fichiers traités est relue à chaque image : son ensemble se calcule une fois par liste.
-const sets = new WeakMap<readonly number[], Set<number>>();
-export function doneSet(done: readonly number[]): ReadonlySet<number> {
-  let set = sets.get(done);
-  if (!set) sets.set(done, (set = new Set(done)));
-  return set;
-}
+/** Aucun fichier traité sur ce disque. */
+export const nothingDoneOn = (disk: Disk): Done => nothingDone(firstFileOf(disk), filesIn(disk));
 
-/**
- * La liste avec un fichier de plus. L'ensemble de l'ancienne passe à la nouvelle : le refaire à chaque fichier
- * coûterait des milliers d'ajouts. L'ancienne liste, si elle est relue, refait le sien.
- */
-export function addDone(done: readonly number[], id: number): readonly number[] {
-  const next = [...done, id];
-  const set = sets.get(done);
-  if (set) {
-    sets.delete(done);
-    sets.set(next, set.add(id));
-  }
-  // De même pour ce qui reste dans chaque dossier : un fichier de moins, de son dossier à la racine.
+/** Ces fichiers-là sont traités. */
+export const doneOf = (disk: Disk, ids: readonly number[]): Done => ids.reduce(withFile, nothingDoneOn(disk));
+
+/** La liste avec un fichier de plus. Ce qui reste dans chaque dossier passe de l'ancienne à la nouvelle : un de moins, de son dossier à la racine. */
+export function addDone(done: Done, id: number): Done {
+  const next = withFile(done, id);
   const counts = lefts.get(done);
-  if (counts) {
+  if (counts && next !== done) {
     lefts.delete(done);
     for (let path = byFile.get(id) ?? null; path; path = parentOf(path)) if (counts.has(path)) counts.set(path, counts.get(path)! - 1);
     lefts.set(next, counts);
@@ -109,22 +99,21 @@ export function addDone(done: readonly number[], id: number): readonly number[] 
   return next;
 }
 
-const lefts = new WeakMap<readonly number[], Map<string, number>>();
+const lefts = new WeakMap<Done, Map<string, number>>();
 
 /** Nombre de fichiers à traiter dans un dossier et tout ce qu'il contient. */
-export function filesLeft(done: readonly number[], path: string): number {
+export function filesLeft(done: Done, path: string): number {
   let counts = lefts.get(done);
   if (!counts) lefts.set(done, (counts = new Map()));
   let left = counts.get(path);
   if (left === undefined) {
-    const set = doneSet(done);
-    counts.set(path, (left = filesUnder(path).filter((id) => !set.has(id)).length));
+    counts.set(path, (left = filesUnder(path).filter((id) => !isDone(done, id)).length));
   }
   return left;
 }
 
 /** Remonte depuis un dossier fini jusqu'au premier où il reste du travail, ou jusqu'à la racine. */
-export function climb(done: readonly number[], path: string): string {
+export function climb(done: Done, path: string): string {
   const parent = parentOf(path);
   return parent === null || filesLeft(done, path) > 0 ? path : climb(done, parent);
 }

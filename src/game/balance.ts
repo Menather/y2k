@@ -10,7 +10,8 @@ export type ManualUpgradeId = "glasses" | "lamp" | "retriever" | "coffee" | "bis
   | "overtime" | "gloves" | "apron" | "ribbon" | "certificate" | "violinist" | "limited"
   | "cards" | "cushion" | "accent" | "waxSeal" | "photo" | "waitingList" | "monocle"
   | "fanClub" | "chandelier" | "butler" | "marbleDesk" | "rope" | "street"
-  | "carpet" | "arms" | "perfume" | "bodyguard" | "paparazzi" | "statue";
+  | "carpet" | "arms" | "perfume" | "bodyguard" | "paparazzi" | "statue"
+  | "crown" | "biography" | "postage" | "fountain" | "orchestra" | "museum";
 export type AutoUpgradeId =
   | "turbo" | "cpu1" | "fan" | "cpu2" | "fastTxt" | "fastJpg" | "fastXls" | "fastDoc" | "subfolders" | "secondScript"
   | "cord" | "alphabet" | "fastZip" | "defrag" | "blackWhite" | "cooling" | "abacus" | "thirdScript" | "margins" | "overclock"
@@ -22,10 +23,13 @@ export type AutoUpgradeId =
   | "slippers" | "vowels" | "sunglasses" | "revolving" | "fingers" | "paperKnife" | "crowbar" | "guestBook" | "ladder" | "sixthScript"
   | "labelMaker" | "iceRink" | "magnifier" | "express" | "tinOpener" | "snifferDog" | "elevator" | "fortune" | "loudClock" | "cpu6"
   | "abbreviations" | "schedule" | "groupPhoto" | "estimates" | "fireDrill" | "lastPage" | "seventhScript" | "heavyAccountant" | "bobsleigh"
-  | "lieDetector" | "trolley" | "openPlan" | "stickers" | "corridor" | "pistol" | "cpu7";
+  | "lieDetector" | "trolley" | "openPlan" | "stickers" | "corridor" | "pistol" | "cpu7"
+  | "shorthand" | "conveyor" | "passport" | "calculator" | "trampoline" | "speedReading" | "rowing" | "grease" | "walkway"
+  | "fingerprints" | "apprentice" | "showers" | "xray" | "airplanes" | "metronome" | "cpu8";
 /** Les stagiaires, et leurs améliorations, vendues dans leur discussion. */
 export type InternId = "first";
-export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "busPass" | "lunch" | "promise" | "letter" | "senior";
+export type InternUpgradeId = "typing" | "badge" | "drink" | "headphones" | "busPass" | "lunch" | "promise" | "letter" | "senior"
+  | "initiative" | "secondMouse" | "floorPlan" | "wheels" | "compass" | "shortTie" | "arrows" | "sleepingBag" | "skates" | "deskPlant" | "firePole" | "month" | "memory";
 export type UpgradeId = InspectorUpgradeId | AutoUpgradeId;
 export type ScriptId = "txt" | "doc" | "xls" | "jpg" | "duplicates" | "approval" | "zip" | "exe" | "dll" | "dat";
 /** 0 pour le disque C: du tutoriel, puis les disques du jeu, dans l'ordre de data/balance.json. */
@@ -91,6 +95,10 @@ export interface InternUpgrade {
   faster?: number;
   /** Il prend un service entier. */
   subfolders?: boolean;
+  /** Son dossier fini, il en cherche un autre tout seul, en autant de temps. */
+  searchMs?: number;
+  /** Premier disque où la leçon est en vente. Sans numéro : dès l'embauche. */
+  disk?: Disk;
 }
 
 export interface Balance {

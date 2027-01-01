@@ -40,12 +40,15 @@ let keptSeed = -1;
 // Un nom compte tous ses usages précédents : le type de chaque fichier, un octet, est gardé aussi. 0 : pas encore tiré.
 const keptTypes = new Uint8Array(balance.demoFiles + balance.disks.reduce((sum, { files }) => sum + files, 0) + 1);
 
+function forgetOther(seed: number): void {
+  if (seed === keptSeed) return;
+  kept.clear();
+  keptTypes.fill(0);
+  keptSeed = seed;
+}
+
 export function fileAt(seed: number, id: number): GameFile {
-  if (seed !== keptSeed) {
-    kept.clear();
-    keptTypes.fill(0);
-    keptSeed = seed;
-  }
+  forgetOther(seed);
   let file = kept.get(id);
   if (!file) {
     if (kept.size >= MAX_KEPT) kept.clear();
@@ -84,14 +87,21 @@ function drawFile(seed: number, id: number): GameFile {
   const healthy = actions.flatMap((action, index) => (action === "validate" ? [index] : []));
   const sourceIndex = healthy[rank];
   const source = originalFile(seed, firstId + sourceIndex, actions[sourceIndex]);
+  const { extension, sizeKb, path, realType } = source;
   return {
-    ...source,
     id,
-    name: text.game.copyName.replace("{original}", source.name),
+    get name() { return text.game.copyName.replace("{original}", source.name); },
+    get subject() { return source.subject; },
+    get uses() { return source.uses; },
+    sourceId: source.id,
+    extension,
+    sizeKb,
+    path,
     problem: "duplicate",
-    copyOf: source.name,
+    get copyOf() { return source.name; },
     correctAction: "delete",
-    reward: intBetween(randomFrom(seed, DRAW_FILE, id), balance.families[source.extension].reward),
+    reward: intBetween(randomFrom(seed, DRAW_FILE, id), balance.families[extension].reward),
+    ...(extension === "DAT" ? { realType } : {}),
   };
 }
 
@@ -119,9 +129,17 @@ function originalFile(seed: number, id: number, action: FileAction): GameFile {
   const problems = balance.disks[diskOf(id) - 1]?.problems[extension] ?? family.problems;
   const sizeKb = intBetween(random, family.sizeKb);
   const problem = action === "validate" ? healthyOr(random, id, family.puzzling) : action === "delete" ? family.unwanted! : pick(random, problems);
+  // Compter les usages d'un nom est long, et un script n'en a pas besoin : le nom ne se cherche qu'à sa première lecture.
+  let found: ReturnType<typeof fileName> | undefined;
+  const named = () => {
+    forgetOther(seed);
+    return (found ??= fileName(seed, id, extension));
+  };
   return {
     id,
-    ...fileName(seed, id, extension),
+    get name() { return named().name; },
+    get subject() { return named().subject; },
+    get uses() { return named().uses; },
     sourceId: id,
     extension,
     sizeKb: problem === "empty" ? 0 : sizeKb,

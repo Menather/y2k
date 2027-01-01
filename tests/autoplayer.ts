@@ -1,6 +1,6 @@
 // Joueur automatique, pour les tests seulement : rien dans src/ ne doit l'importer.
 import {
-  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canHire, canOrder, canRun, canTrain, currentFile, decide, doneSet, fileAt, foldersOf, giveOrder, hire, internsOn, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
+  advance, analysisMs, balance, buy, buyScript, canBuy, canBuyScript, canChoose, canHire, canOrder, canRun, canTrain, currentFile, decide, fileAt, foldersOf, giveOrder, hire, internsOn, isDone, isRepaired, newGame, nextScript, nextManual, nextUpgrade,
   nextFile, nextTraining, openFile, placeBlock, runScript, saveScript, skipGuide, startNextDisk, suggestedAction, suggestFolder, summary, targetsLeft, train,
   type FileAction, type GameState, type InternId, type InternUpgradeId, type ScriptId, type Summary, type UpgradeId,
 } from "../src/game";
@@ -53,7 +53,7 @@ export function play(seed: number, player: Player): Playthrough {
     }
     if (state.phase === "waiting") {
       const next = nextFile(state);
-      const left = foldersOf(0).flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
+      const left = foldersOf(0).flatMap((folder) => folder.files).find((id) => !isDone(state.done, id));
       state = openFile(advance(state, next === null ? FOLDER_MS : player.openMs), next ?? left);
     }
     state = advance(state, analysisMs(state));
@@ -70,6 +70,8 @@ export function play(seed: number, player: Player): Playthrough {
 
 /** Choisir un dossier et lancer un script. */
 const LAUNCH_MS = 5000;
+/** Au-delà de ce temps de recherche, le joueur choisit lui-même le dossier du stagiaire. */
+const PATIENCE_MS = 25_000;
 /** Confier au stagiaire le dossier que propose la messagerie. */
 const ORDER_MS = 5000;
 /** Lire un script et poser un bloc. */
@@ -83,7 +85,7 @@ export interface DiskPlay extends Summary {
   /** Moment de chaque achat sur ce disque. */
   bought: Partial<Record<ScriptId | UpgradeId | InternId | InternUpgradeId, number>>;
   launches: number;
-  /** Dossiers confiés aux stagiaires,. */
+  /** Dossiers confiés aux stagiaires. */
   orders: number;
   /** Plus long moment sans rien à faire d'utile, à attendre un script. */
   longestWaitMs: number;
@@ -98,6 +100,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
   let launches = 0;
   let orders = 0;
   let wait = 0;
+  let nothingIn = "";
   let longestWaitMs = 0;
   const { scripts, upgrades } = balance.autoexec;
   const interns = withUpgrades ? balance.interns.list : [];
@@ -121,6 +124,7 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
     }
     // Un stagiaire libre reçoit le dossier proposé.
     for (const id of internsOn(state)) {
+      if (state.interns[id] && state.interns[id].searchLeftMs > 0 && state.interns[id].searchLeftMs <= PATIENCE_MS) continue;
       const folder = suggestFolder(state, id);
       if (!folder || !canOrder(state, id, folder)) continue;
       const before = state.interns[id]!.chat.at(-1)!.n;
@@ -159,8 +163,10 @@ export function playDisk(end: GameState, player: Player, { withUpgrades = true, 
       return scripts.some((s) => state.scripts[s.id] && s.problems.includes(file.problem) && (!s.extension || s.extension === file.extension));
     };
     if (state.phase === "waiting") {
-      const done = doneSet(state.done);
-      const next = files.find((id) => !done.has(id) && !covered(id));
+      // Rien trouvé la dernière fois : seul un plantage ou un script de plus changerait la réponse.
+      const situation = `${state.crashed.length} ${Object.keys(state.scripts).length}`;
+      const next = situation === nothingIn ? undefined : files.find((id) => !isDone(state.done, id) && !covered(id));
+      nothingIn = next === undefined ? situation : "";
       if (next === undefined) {
         state = advance(state, 1000);
         wait += 1000;

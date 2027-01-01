@@ -6,14 +6,16 @@ export {
 } from "./autoexec";
 export type { LogEntry, Progress, Run, ScriptState } from "./autoexec";
 export type { GameFile } from "./files";
-export { doneSet, extensionsOn, filesIn, filesLeft, filesUnder, findFolder, firstFileOf, foldersOf } from "./folders";
+export { isDone } from "./done";
+export type { Done } from "./done";
+export { extensionsOn, filesIn, filesLeft, filesUnder, findFolder, firstFileOf, foldersOf } from "./folders";
 export type { Folder } from "./folders";
 export { fileAt } from "./files";
 export {
   advance, advanceAway, analysisMs, buy, canBuy, canContinue, currentFile, currentMail, decide, heldByGuide, newGame, nextFile, nextManual, openFile, openFolder, readMail, searchMs, startNextDisk, stopSearch, suggestedAction, summary,
 } from "./game";
 export type { Decision, GameState, MailId, Phase, Summary } from "./game";
-export { canGive, canHire, canOrder, canTrain, giveOrder, hire, internsOn, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn } from "./interns";
+export { canGive, canHire, canOrder, canTrain, giveOrder, hire, internSearchMs, internsOn, isBusy, isSearching, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn } from "./interns";
 export type { ChatLine, InternState, Order } from "./interns";
 export { answerGuide, guideStep, skipGuide } from "./guide";
 export type { GuideStep } from "./guide";

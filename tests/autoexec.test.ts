@@ -4,8 +4,11 @@ import {
   guideStep, heldByGuide, loadGame, newGame, nextScript, nextManual, nextUpgrade, nextFile, openFile, openFolder, placeBlock, progressOf, runScript, saveGame, saveScript, skipGuide, startNextDisk, stopScript, stopSearch,
   summary, targetsLeft, type AutoUpgradeId, type GameState, type ScriptId,
 } from "../src/game";
-import { canGive, canHire, canOrder, canTrain, giveOrder, hire, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
+import { canGive, canHire, canOrder, canTrain, giveOrder, filesUnder, hire, isBusy, isDone, nextTraining, orderProgress, ownRuns, stopOrder, suggestFolder, train, workIn } from "../src/game";
 import { holesOf } from "../src/game/autoexec";
+import { doneOf, nothingDoneOn } from "../src/game/folders";
+import { startSearches } from "../src/game/interns";
+import { idsOf } from "./done";
 import { SAVE_KEY } from "../src/game/save";
 import { play, PLAYERS } from "./autoplayer";
 
@@ -48,7 +51,7 @@ const finish = (state: GameState): GameState => advance(state, 10_000_000);
 
 test("le lundi, l'argent repart de zéro, les achats restent et le premier script est offert", () => {
   expect(startNextDisk(newGame(1))).toEqual(newGame(1));
-  expect(monday).toMatchObject({ disk: 1, phase: "waiting", money: 0, processed: 50, done: [], folder: LOGS, upgrades: firstDay.upgrades });
+  expect(monday).toMatchObject({ disk: 1, phase: "waiting", money: 0, processed: 50, done: nothingDoneOn(1), folder: LOGS, upgrades: firstDay.upgrades });
   expect(Object.keys(monday.scripts)).toEqual(["txt"]);
   expect(startNextDisk(monday)).toBe(monday);
   expect(currentMail(monday)).toBe("monday");
@@ -64,12 +67,12 @@ test("un script réparé traite ses fichiers, paie, et l'entreprise prend sa tax
   expect(count).toBeGreaterThan(2);
   const running = runScript(ready, "txt", LOGS);
   expect(progressOf(running, running.runs[0])).toEqual({ visited: 0, files: 0, total: count, leftMs: count * balance.autoexec.fileMs.TXT });
-  expect(advance(running, balance.autoexec.fileMs.TXT - 1).done).toEqual([]);
-  expect(advance(running, balance.autoexec.fileMs.TXT).done).toHaveLength(1);
+  expect(advance(running, balance.autoexec.fileMs.TXT - 1).done.count).toBe(0);
+  expect(advance(running, balance.autoexec.fileMs.TXT).done.count).toBe(1);
   const done = finish(running);
-  const earned = done.done.reduce((sum, id) => sum + fileAt(1999, id).reward, 0);
+  const earned = idsOf(done.done).reduce((sum, id) => sum + fileAt(1999, id).reward, 0);
   expect(done).toMatchObject({ runs: [], processed: 50 + count, earned, fees: feeOn(earned), money: earned - feeOn(earned) });
-  for (const id of done.done) expect(fileAt(1999, id)).toMatchObject({ extension: "TXT", problem: "damaged", path: LOGS });
+  for (const id of idsOf(done.done)) expect(fileAt(1999, id)).toMatchObject({ extension: "TXT", problem: "damaged", path: LOGS });
   expect(done.log.at(-1)).toEqual({ kind: "finished", script: "txt", files: count, earned, fee: feeOn(earned) });
   expect(summary(done)).toMatchObject({ byHand: 0, processed: count });
   // Le script marche : le relancer ici ne trouve rien, et ne le met pas en cause.
@@ -82,7 +85,7 @@ test("un script réparé traite ses fichiers, paie, et l'entreprise prend sa tax
 test("un bloc faux ne traite rien et devient gris, les blocs justes restent", () => {
   const state = fill(buyUpTo(rich, "duplicates"), "duplicates", 0, 2, 1);
   const failed = finish(runScript(state, "duplicates", LOGS));
-  expect(failed).toMatchObject({ done: [], money: state.money, fees: 0, runs: [] });
+  expect(failed).toMatchObject({ done: nothingDoneOn(1), money: state.money, fees: 0, runs: [] });
   expect(failed.log.at(-1)).toEqual({ kind: "error", script: "duplicates" });
   expect(failed.scripts.duplicates).toEqual({ blocks: [0, null, null], refused: [[], [2], [1]], saved: false, files: 0 });
   expect(placeBlock(failed, "duplicates", 1, 2)).toBe(failed);
@@ -99,7 +102,7 @@ test("arrêter un script faux ne grise rien ; arrêter un bon script garde ce qu
   const stopped = stopScript(wrong, "txt");
   expect(stopped).toMatchObject({ runs: [], scripts: { txt: { blocks: [1], refused: [[]], saved: true } } });
   const right = stopScript(advance(runScript(fill(free, "txt", 0), "txt", LOGS), 5000), "txt");
-  expect(right.done).toHaveLength(2);
+  expect(right.done.count).toBe(2);
   expect(right.log.at(-1)).toMatchObject({ kind: "stopped", files: 2 });
 });
 
@@ -108,10 +111,10 @@ test("pendant qu'il tourne, un script ne change pas, et saute le fichier que le 
   expect(placeBlock(running, "txt", 0, 1)).toBe(running);
   const taken = running.runs[0].fileId;
   const both = finish(openFile(running, taken));
-  expect(both.done).not.toContain(taken);
+  expect(idsOf(both.done)).not.toContain(taken);
   expect(both).toMatchObject({ phase: "deciding", fileId: taken, runs: [] });
   const last = decide(both, currentFile(both)!.correctAction);
-  expect(new Set(last.done).size).toBe(last.done.length);
+  expect(idsOf(last.done)).toHaveLength(last.done.count);
   expect(summary(last)).toMatchObject({ byHand: 1, right: 1 });
 });
 
@@ -151,7 +154,7 @@ test("les achats d'AutoExec 2000 changent la vitesse, la portée et le nombre de
   const big = advance(two, 30_000);
   let small = two;
   for (let step = 0; step < 300; step++) small = advance(small, 100);
-  expect([...small.done].sort()).toEqual([...big.done].sort());
+  expect(small.done).toEqual(big.done);
   expect(small).toMatchObject({ money: big.money, fees: big.fees, runs: big.runs });
 });
 
@@ -193,7 +196,7 @@ test("les six scripts laissent à la main les documents avec une année sur deux
     state = fill(buyScript(state, id), id, 0, 0, 0);
     for (const { path, depth } of foldersOf(1)) if (depth === 1) state = finish(runScript(state, id, path));
   }
-  const left = foldersOf(1).flatMap(({ files }) => files).filter((id) => !state.done.includes(id));
+  const left = foldersOf(1).flatMap(({ files }) => files).filter((id) => !isDone(state.done, id));
   expect(left.length).toBeGreaterThan(20);
   expect(left.length).toBeLessThan(70);
   for (const id of left) expect(fileAt(1999, id)).toMatchObject({ extension: "DOC", problem: "twoDigitYear" });
@@ -220,11 +223,11 @@ test("la partie reprend au milieu d'un lancement, et une démo finie en 0.8.0 co
     { scripts: {} }, { runs: [{ ...running.runs[0], folder: "Z:" }] }, { runs: [{ ...running.runs[0], fileId: 3 }] }, { processed: 50 },
     { scripts: { txt: { ...running.scripts.txt, refused: [[0]] } } }, { scripts: { spam: running.scripts.txt } }, { guide: "welcome" }, { folder: "C:" },
   ]) {
-    stored.set(SAVE_KEY, JSON.stringify({ version: 5, state: { ...running, ...change } }));
+    stored.set(SAVE_KEY, JSON.stringify({ version: 7, state: { ...running, ...change } }));
     expect(loadGame(), JSON.stringify(change)).toMatchObject({ disk: 0, processed: 0 });
   }
   const { disk: _, earned: _1, fees: _2, byScripts: _6, crashed: _7, scripts: _3, runs: _4, log: _5, ...old } = firstDay;
-  stored.set(SAVE_KEY, JSON.stringify({ version: 3, state: old }));
+  stored.set(SAVE_KEY, JSON.stringify({ version: 3, state: { ...old, done: idsOf(firstDay.done) } }));
   expect(loadGame()).toEqual(firstDay);
   expect(startNextDisk(loadGame()).disk).toBe(1);
 });
@@ -236,9 +239,9 @@ test("un script qui plante laisse le fichier au joueur, sans rien perdre, et con
   const count = targetsLeft(ready, "txt", LOGS);
   const done = finish(runScript(ready, "txt", LOGS));
   expect(done.crashed.length).toBeGreaterThan(0);
-  expect(done.done.length).toBeGreaterThan(0);
-  expect(done.done.length + done.crashed.length).toBe(count);
-  expect(done.earned).toBe(done.done.reduce((sum, id) => sum + fileAt(1999, id).reward, 0));
+  expect(done.done.count).toBeGreaterThan(0);
+  expect(done.done.count + done.crashed.length).toBe(count);
+  expect(done.earned).toBe(idsOf(done.done).reduce((sum, id) => sum + fileAt(1999, id).reward, 0));
   expect(done.log.filter(({ kind }) => kind === "crashed")).toHaveLength(done.crashed.length);
   expect(crashedLeft(done)).toEqual(done.crashed);
   // Relancer ne le reprend pas : il faut le traiter à la main, et il paie comme les autres.
@@ -257,7 +260,7 @@ test("un script qui plante laisse le fichier au joueur, sans rien perdre, et con
 test("dans un autre onglet, seuls les scripts continuent", () => {
   const running = openFile(runScript(fill(free, "txt", 0), "txt", LOGS), first + 40);
   const away = advanceAway(running, 5000);
-  expect(away.done).toHaveLength(2);
+  expect(away.done.count).toBe(2);
   expect(away).toMatchObject({ phase: "analyzing", analysisLeftMs: running.analysisLeftMs, playedMs: running.playedMs });
 });
 
@@ -268,12 +271,12 @@ test("après D:, le joueur garde tout, et le script des ZIP les valide ou les co
   const ready = upgradeUpTo({ ...owned, money: 99_999 }, "cpu2");
   expect(nextScript(ready)).toBeUndefined();
   expect(nextUpgrade(ready)).toBeUndefined();
-  const done = foldersOf(1).flatMap(({ files }) => files);
+  const done = doneOf(1, foldersOf(1).flatMap(({ files }) => files));
   const finished: GameState = { ...ready, phase: "finished", done, processed: 1050, byScripts: 1000, folder: "D:", crashed: [60], money: 900 };
   saveGame(finished);
   const start = startNextDisk(loadGame());
   expect(start).toMatchObject({
-    disk: 2, phase: "waiting", processed: 1050, done: [], crashed: [], byScripts: 0, folder: "E:\\ARCHIVES\\1994",
+    disk: 2, phase: "waiting", processed: 1050, done: nothingDoneOn(2), crashed: [], byScripts: 0, folder: "E:\\ARCHIVES\\1994",
     money: 900, scripts: ready.scripts, upgrades: ready.upgrades, guide: "delivery",
   });
   expect(currentMail(start)).toBe("archives");
@@ -291,8 +294,8 @@ test("après D:, le joueur garde tout, et le script des ZIP les valide ou les co
   expect(nextUpgrade(bought)).toBeUndefined();
   const running = runScript(fill(bought, "zip", 0, 0, 0), "zip", "E:\\ARCHIVES");
   const end = finish(running);
-  expect(end.done.length).toBeGreaterThan(50);
-  const files = end.done.map((id) => fileAt(1999, id));
+  expect(end.done.count).toBeGreaterThan(50);
+  const files = idsOf(end.done).map((id) => fileAt(1999, id));
   expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["ZIP"]));
   expect(new Set(files.map(({ correctAction }) => correctAction))).toEqual(new Set(["validate", "correct"]));
   saveGame(end);
@@ -308,11 +311,11 @@ test("après E:, le script des EXE valide, corrige ou supprime", () => {
   // Sur E:, rien de ce qui attend le disque F: n'est en vente.
   expect(nextScript(owned)).toBeUndefined();
   expect(nextUpgrade(owned)).toBeUndefined();
-  const done = foldersOf(2).flatMap(({ files }) => files);
+  const done = doneOf(2, foldersOf(2).flatMap(({ files }) => files));
   const finished: GameState = { ...owned, phase: "finished", done, processed: 3550, byScripts: 2500, folder: "E:", crashed: [], money: 300 };
   saveGame(finished);
   const monday = startNextDisk(loadGame());
-  expect(monday).toMatchObject({ disk: 3, processed: 3550, done: [], money: 300, scripts: owned.scripts, upgrades: owned.upgrades, guide: "shipment", folder: "F:\\SOFTWARE\\INSTALLERS" });
+  expect(monday).toMatchObject({ disk: 3, processed: 3550, done: nothingDoneOn(3), money: 300, scripts: owned.scripts, upgrades: owned.upgrades, guide: "shipment", folder: "F:\\SOFTWARE\\INSTALLERS" });
   expect(currentMail(monday)).toBe("programs");
   expect(guideStep(answerGuide(monday))).toEqual({ id: "exe" });
   expect(answerGuide(answerGuide(monday)).guide).toBeNull();
@@ -324,7 +327,7 @@ test("après E:, le script des EXE valide, corrige ou supprime", () => {
   const bought = upgradeUpTo(buyScript({ ...skipGuide(monday), money: 99_999 }, "exe"), "cpu4");
   expect(nextUpgrade(bought)).toBeUndefined();
   const end = finish(runScript(fill(bought, "exe", 0, 0, 0), "exe", "F:\\DOWNLOADS"));
-  const files = end.done.map((id) => fileAt(1999, id));
+  const files = idsOf(end.done).map((id) => fileAt(1999, id));
   expect(files.length).toBeGreaterThan(100);
   expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["EXE"]));
   expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "expired", "untrusted"]));
@@ -335,7 +338,7 @@ test("après E:, le script des EXE valide, corrige ou supprime", () => {
 
 test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent ensemble", () => {
   const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 4);
-  const done = foldersOf(3).flatMap(({ files }) => files);
+  const done = doneOf(3, foldersOf(3).flatMap(({ files }) => files));
   const repaired = { saved: true, files: 1 };
   const finished: GameState = {
     ...rich, disk: 3, phase: "finished", done, processed: 8550, byScripts: 5000, folder: "F:", money: 300, crashed: [], guide: null,
@@ -347,7 +350,7 @@ test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent e
   };
   saveGame(finished);
   const start = startNextDisk(loadGame());
-  expect(start).toMatchObject({ disk: 4, processed: 8550, done: [], money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "handover", folder: "G:\\SYSTEM\\LIBRARIES" });
+  expect(start).toMatchObject({ disk: 4, processed: 8550, done: nothingDoneOn(4), money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "handover", folder: "G:\\SYSTEM\\LIBRARIES" });
   expect(currentMail(start)).toBe("libraries");
   expect(guideStep(answerGuide(start))).toEqual({ id: "dll" });
   expect(answerGuide(answerGuide(start)).guide).toBeNull();
@@ -370,7 +373,7 @@ test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent e
   const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 99_999 }, "dll"), "cpu5");
   expect(nextUpgrade(bought)).toBeUndefined();
   const end = finish(runScript(fill(bought, "dll", 0, 0, 0), "dll", "G:\\SYSTEM"));
-  const files = end.done.map((id) => fileAt(1999, id));
+  const files = idsOf(end.done).map((id) => fileAt(1999, id));
   expect(files.length).toBeGreaterThan(100);
   expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["DLL"]));
   expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "dependency"]));
@@ -385,7 +388,7 @@ test("après F:, le script des DLL valide ou corrige, et cinq scripts tournent e
 test("après G:, le script des DAT supprime les vides, renomme et valide, mais laisse les inconnus au joueur", () => {
   const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 5);
   const finished: GameState = {
-    ...rich, disk: 4, phase: "finished", done: foldersOf(4).flatMap(({ files }) => files), processed: 18_550, byScripts: 10_000, folder: "G:", money: 300, crashed: [], guide: null,
+    ...rich, disk: 4, phase: "finished", done: doneOf(4, foldersOf(4).flatMap(({ files }) => files)), processed: 18_550, byScripts: 10_000, folder: "G:", money: 300, crashed: [], guide: null,
     upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
     scripts: Object.fromEntries(before(balance.autoexec.scripts).map(({ id }) => {
       const holes = Array.from({ length: holesOf(id) });
@@ -394,7 +397,7 @@ test("après G:, le script des DAT supprime les vides, renomme et valide, mais l
   };
   saveGame(finished);
   const start = startNextDisk(loadGame());
-  expect(start).toMatchObject({ disk: 5, processed: 18_550, done: [], money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "crate", folder: "H:\\UNKNOWN\\NO_LABEL" });
+  expect(start).toMatchObject({ disk: 5, processed: 18_550, done: nothingDoneOn(5), money: 300, scripts: finished.scripts, upgrades: finished.upgrades, guide: "crate", folder: "H:\\UNKNOWN\\NO_LABEL" });
   expect(currentMail(start)).toBe("mysteries");
   expect(guideStep(answerGuide(start))).toEqual({ id: "dat" });
   expect(answerGuide(answerGuide(start)).guide).toBeNull();
@@ -406,7 +409,7 @@ test("après G:, le script des DAT supprime les vides, renomme et valide, mais l
   const bought = upgradeUpTo(buyScript({ ...skipGuide(start), money: 999_999 }, "dat"), "cpu6");
   expect(nextUpgrade(bought)).toBeUndefined();
   const end = finish(runScript(fill(bought, "dat", 0, 0, 0), "dat", "H:\\UNKNOWN"));
-  const files = end.done.map((id) => fileAt(1999, id));
+  const files = idsOf(end.done).map((id) => fileAt(1999, id));
   expect(files.length).toBeGreaterThan(100);
   expect(new Set(files.map(({ extension }) => extension))).toEqual(new Set(["DAT"]));
   expect(new Set(files.map(({ problem }) => problem))).toEqual(new Set(["none", "misnamed", "empty"]));
@@ -415,7 +418,7 @@ test("après G:, le script des DAT supprime les vides, renomme et valide, mais l
   const folder = foldersOf(5).find(({ files: ids }) => ids.some((id) => fileAt(1999, id).problem === "unknown"))!;
   const unknown = folder.files.find((id) => fileAt(1999, id).problem === "unknown")!;
   const after = (["dat", "approval"] as const).reduce((state, id) => finish(runScript(state, id, folder.path)), end);
-  expect(after.done).not.toContain(unknown);
+  expect(idsOf(after.done)).not.toContain(unknown);
   const decided = decide(advance(openFile(after, unknown), 99_999), "validate");
   expect(decided.lastDecision).toMatchObject({ fileId: unknown, right: true });
 
@@ -429,7 +432,7 @@ test("après G:, le script des DAT supprime les vides, renomme et valide, mais l
 test("après H:, un stagiaire passe tous les scripts sur le dossier qu'on lui confie, seul et plus lentement", () => {
   const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < 6);
   const finished: GameState = {
-    ...rich, disk: 5, phase: "finished", done: foldersOf(5).flatMap(({ files }) => files), processed: 38_550, byScripts: 20_000, folder: "H:", money: 300, crashed: [], guide: null,
+    ...rich, disk: 5, phase: "finished", done: doneOf(5, foldersOf(5).flatMap(({ files }) => files)), processed: 38_550, byScripts: 20_000, folder: "H:", money: 300, crashed: [], guide: null,
     upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
     scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => {
       const holes = Array.from({ length: holesOf(id) });
@@ -519,7 +522,7 @@ test("après H:, un stagiaire passe tous les scripts sur le dossier qu'on lui co
   const all = foldersOf(6).flatMap(({ files }) => files);
   const last = all.find((id) => fileAt(1999, id).path === DUNGEON && fileAt(1999, id).problem === "none" && fileAt(1999, id).extension === "TXT")!;
   const done = all.filter((id) => id !== last);
-  const ended = finish(giveOrder({ ...hired, done, processed: 38_550 + done.length, byScripts: done.length }, "first", DUNGEON));
+  const ended = finish(giveOrder({ ...hired, done: doneOf(6, done), processed: 38_550 + done.length, byScripts: done.length }, "first", DUNGEON));
   expect(ended).toMatchObject({ phase: "finished", runs: [] });
   expect(ended.interns.first!.order).toBeNull();
   expect(ended.interns.first!.chat.at(-1)).toMatchObject({ kind: "finished", files: 1 });
@@ -528,9 +531,90 @@ test("après H:, un stagiaire passe tous les scripts sur le dossier qu'on lui co
 
   // Une partie de la 0.15.0 reprend, lancements compris.
   const old = runScript({ ...skipGuide(start) }, "txt", DUNGEON);
-  const { interns: _, runs, ...rest } = old;
-  stored.set(SAVE_KEY, JSON.stringify({ version: 5, state: { ...rest, runs: runs.map(({ intern: __, ...run }) => run) } }));
+  const { interns: _, runs, done: none, ...rest } = old;
+  stored.set(SAVE_KEY, JSON.stringify({ version: 5, state: { ...rest, done: idsOf(none), runs: runs.map(({ intern: __, ...run }) => run) } }));
   expect(loadGame()).toEqual(old);
+});
+
+test("sur J:, le stagiaire apprend à trouver seul son prochain dossier, puis de plus en plus vite", () => {
+  const J = 7;
+  balance.disks[J - 1].crashShare = 0;
+  const before = <T extends { disk?: number }>(list: T[]) => list.filter(({ disk = 1 }) => disk < J);
+  const kevin = { upgrades: before(balance.interns.upgrades).map(({ id }) => id), order: null, searchLeftMs: 0, chat: [] };
+  const finished: GameState = {
+    ...rich, disk: 6, phase: "finished", done: doneOf(6, foldersOf(6).flatMap(({ files }) => files)), processed: 78_550, byScripts: 40_000, folder: "I:", money: 300, crashed: [], guide: null,
+    upgrades: ["ram", "inspector", "mouse", ...before(balance.manualUpgrades).map(({ id }) => id), ...before(balance.autoexec.upgrades).map(({ id }) => id)],
+    scripts: Object.fromEntries(balance.autoexec.scripts.map(({ id }) => {
+      const holes = Array.from({ length: holesOf(id) });
+      return [id, { saved: true, files: 1, blocks: holes.map(() => 0), refused: holes.map(() => []) }];
+    })),
+    interns: { first: kevin },
+  };
+  // Sur I:, cette leçon n'est pas en vente.
+  expect(nextTraining(finished, "first")).toBeUndefined();
+  saveGame(finished);
+  const start = startNextDisk(loadGame());
+  expect(start).toMatchObject({ disk: J, processed: 78_550, money: 300, guide: "gift", interns: { first: kevin }, folder: "J:\\NORTH_POLE\\NAUGHTY" });
+  expect(currentMail(start)).toBe("holidays");
+  expect(guideStep(answerGuide(start))).toEqual({ id: "lesson" });
+  expect(answerGuide(answerGuide(start)).guide).toBeNull();
+  expect([nextScript(start), nextManual(start), nextUpgrade(start), nextTraining(start, "first")?.id]).toEqual([undefined, "crown", "shorthand", "initiative"]);
+
+  // Sans la leçon, il attend. Avec elle, il cherche aussitôt, trois minutes, même fenêtres fermées.
+  const searching = ({ interns }: GameState) => interns.first!.searchLeftMs;
+  const waiting = { ...skipGuide(start), money: 9_999_999 };
+  expect([isBusy(waiting), isBusy(advance(waiting, 600_000))]).toEqual([false, false]);
+  const taught = train(waiting, "first");
+  expect([searching(taught), isBusy(taught)]).toEqual([180_000, true]);
+  const half = advanceAway(taught, 90_000);
+  expect([searching(half), half.runs.length]).toEqual([90_000, 0]);
+  saveGame(half);
+  expect(loadGame()).toEqual(half);
+  const found = advance(half, 90_000);
+  const first = suggestFolder(waiting, "first")!;
+  expect(found.interns.first).toMatchObject({ searchLeftMs: 0, order: { folder: first } });
+  expect(found.runs).toHaveLength(1);
+  expect(found.interns.first!.chat.at(-1)).toMatchObject({ kind: "found", folder: first });
+  saveGame(found);
+  expect(loadGame()).toEqual(found);
+
+  // Le joueur pressé confie un dossier lui-même, ou lui demande d'attendre : il n'en cherche plus.
+  const given = giveOrder(half, "first", "J:\\CHEESE");
+  expect(given.interns.first).toMatchObject({ searchLeftMs: 0, order: { folder: "J:\\CHEESE" } });
+  const told = stopOrder(half, "first");
+  expect(told.interns.first!.chat.slice(-2).map(({ kind }) => kind)).toEqual(["wait", "waiting"]);
+  for (const state of [told, stopOrder(given, "first")]) {
+    expect(isBusy(advance(state, 600_000))).toBe(false);
+    saveGame(state);
+    expect(loadGame()).toEqual(state);
+  }
+
+  // Un dossier fini lance la recherche suivante. Une leçon de plus la raccourcit, même commencée.
+  const busy = advance(given, 1000);
+  const end = advance(busy, orderProgress(busy, "first")!.leftMs);
+  expect(end.interns.first!.chat.map(({ kind }) => kind)).toContain("finished");
+  expect(searching(end)).toBeGreaterThan(170_000);
+  expect(balance.interns.upgrades.flatMap(({ searchMs }) => searchMs ?? [])).toEqual([180_000, 120_000, 75_000, 40_000, 20_000, 8000, 2000]);
+  const faster = train(train(half, "first"), "first");
+  expect(searching(faster)).toBe(90_000);
+  const all = balance.interns.upgrades.filter(({ disk }) => disk === J);
+  const expert = all.reduce((state) => train(state, "first"), waiting);
+  expect(nextTraining(expert, "first")).toBeUndefined();
+  expect(searching(expert)).toBe(2000);
+
+  // Seul, il enchaîne les dossiers jusqu'à ce qu'il ne reste plus rien pour les scripts.
+  const left = ["J:\\CHEESE", "J:\\MAGIC", "J:\\SPACE"].flatMap((path) => filesUnder(path));
+  const kept = new Set(left);
+  const rest = foldersOf(J).flatMap(({ files }) => files).filter((id) => !kept.has(id));
+  let alone: GameState = { ...expert, done: doneOf(J, rest), processed: 78_550 + rest.length, byScripts: rest.length };
+  for (let index = 0; index < 200 && isBusy(alone); index++) alone = advance(alone, 10_000);
+  expect(alone.interns.first!.chat.filter(({ kind }) => kind === "found")).toHaveLength(3);
+  expect(workIn(alone, "J:")).toBe(0);
+  expect(alone.interns.first).toMatchObject({ searchLeftMs: 0, order: null });
+
+  // Sur un disque neuf, il se remet à chercher tout seul.
+  expect(searching(startSearches({ ...alone }))).toBe(2000);
+  balance.disks[J - 1].crashShare = crashShares[J - 1];
 });
 
 test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux suivants raccourcissent", () => {
@@ -541,7 +625,7 @@ test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux su
   const here = folders.find(({ files }) => files.includes(1051))!;
   const lastOf = (state: GameState): GameState => {
     const done = here.files.slice(1);
-    return decide(advance(openFile({ ...state, done, processed: state.processed + done.length, byScripts: done.length }, 1051), 99_999), "validate");
+    return decide(advance(openFile({ ...state, done: doneOf(2, done), processed: state.processed + done.length, byScripts: done.length }, 1051), 99_999), "validate");
   };
   // Sans l'amélioration, rien ne change. L'acheter à ce moment lance la recherche.
   const stuck = lastOf(start);
@@ -569,6 +653,6 @@ test("dès E:, un dossier fini lance la recherche d'un autre, que les niveaux su
   expect(nextManual({ ...start, disk: 3 })).toBe("retriever");
   // Une partie de la 0.10.0 reprend, sans recherche en cours.
   const { searchLeftMs: _, ...old } = stuck;
-  stored.set(SAVE_KEY, JSON.stringify({ version: 4, state: old }));
+  stored.set(SAVE_KEY, JSON.stringify({ version: 4, state: { ...old, done: idsOf(stuck.done) } }));
   expect(loadGame()).toEqual(stuck);
 });

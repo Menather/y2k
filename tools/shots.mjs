@@ -15,6 +15,19 @@ const rules = await createServer({ server: { middlewareMode: true, hmr: false, w
 const { balance, fileAt, filesUnder } = await rules.ssrLoadModule("/src/game/index.ts");
 const { default: text } = await rules.ssrLoadModule("/data/text.json");
 await rules.close();
+// La sauvegarde note les fichiers traités par pages de 1 024 bits (src/game/done.ts). Ici, une liste de numéros se lit mieux.
+const starts = [1, ...balance.disks.map((_, index) => balance.demoFiles + 1 + balance.disks.slice(0, index).reduce((sum, { files }) => sum + files, 0))];
+const unpack = ({ version, state }) => {
+  const ids = state.done.pages.flat().flatMap((word, index) => Array.from({ length: 32 }, (_, bit) => ((word >>> bit) & 1 ? state.done.first + index * 32 + bit : 0)).filter(Boolean));
+  return { version, state: { ...state, done: ids } };
+};
+const pack = (state) => {
+  const first = starts[state.disk];
+  const files = state.disk === 0 ? balance.demoFiles : balance.disks[state.disk - 1].files;
+  const words = Array.from({ length: Math.ceil(files / 1024) * 32 }, () => 0);
+  for (const id of state.done) words[(id - first) >> 5] = (words[(id - first) >> 5] | (1 << ((id - first) & 31))) >>> 0;
+  return { ...state, done: { first, count: state.done.length, pages: Array.from({ length: words.length / 32 }, (_, page) => words.slice(page * 32, page * 32 + 32)) } };
+};
 const errors = [];
 mkdirSync("build/shots", { recursive: true });
 // Le jeu au doigt, téléphone debout : le tutoriel, un script à trois blocs, puis chaque programme.
@@ -48,8 +61,8 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
   };
   // Écrit, puis ferme le stockage : un script en cours ne peut plus sauvegarder par-dessus avant le rechargement.
   const change = async (edit) => {
-    const { version, state } = await page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
-    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    const { version, state } = unpack(await page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save"))));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: pack({ ...state, ...edit(state) }) }));
     await page.reload({ waitUntil: "networkidle" });
     await logIn();
   };
@@ -126,6 +139,15 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await shot("intern-busy");
     if ((await page.locator(".chat-lines").evaluate((lines) => lines.clientHeight)) < 120) errors.push(`discussion illisible ${where}`);
     await press("Minimize");
+    // Le disque J: : le stagiaire cherche lui-même son dossier.
+    const learned = balance.interns.upgrades.filter(({ disk = 6 }) => disk < 7).map(({ id }) => id);
+    await change((state) => ({ disk: 7, folder: "J:\\NORTH_POLE\\NAUGHTY", processed: 78550, readMail: "holidays", done: [], runs: [], interns: { first: { ...state.interns.first, upgrades: learned, order: null, searchLeftMs: 0 } } }));
+    while (await page.locator(".window.active").count()) await press("Minimize");
+    await page.locator("#icon-chat").tap();
+    await page.locator(".chat-training .push").tap();
+    await page.locator(".chat-contacts", { hasText: "Looking" }).waitFor();
+    await shot("intern-searching");
+    await press("Minimize");
     // Chaque programme tient en largeur, avec sa fermeture à portée.
     for (const id of ["inspector", "explorer", "chat", "autoexec", "messages", "amp", "settings", "about"]) {
       await page.locator(`#icon-${id}`).tap();
@@ -151,7 +173,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   const shot = (name) => page.screenshot({ path: `build/shots/${width}x${height}-${name}.png` });
-  const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save")));
+  const save = async () => unpack(await page.evaluate(() => JSON.parse(localStorage.getItem("y2k.save"))));
   const start = () => page.locator(".boot").click();
   const logIn = () => page.getByRole("button", { name: "Login", exact: true }).click();
   const press = (name) => page.getByRole("button", { name, exact: true }).click();
@@ -310,7 +332,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     const lastDecision = { ...state.lastDecision, fileId: processed };
     const done = Array.from({ length: processed }, (_, index) => index + 1);
     const later = { ...state, phase: "waiting", guide: null, done, fileId: null, folder: "C:", analysisLeftMs: 0, processed, right: processed - 3, upgrades, lastDecision, ...changes };
-    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: later }));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: pack(later) }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
     await logIn();
@@ -348,7 +370,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await shot("boot-monday");
   const change = async (edit) => {
     const { version, state } = await save();
-    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: { ...state, ...edit(state) } }));
+    await page.evaluate((json) => { localStorage.setItem("y2k.save", json); Storage.prototype.setItem = () => {}; }, JSON.stringify({ version, state: pack({ ...state, ...edit(state) }) }));
     await page.reload({ waitUntil: "networkidle" });
     await start();
     await logIn();
@@ -791,6 +813,58 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.locator(".report").waitFor();
   await shot("intern-report");
   if (!(await page.locator(".report").innerText()).includes("921,450")) errors.push("le bilan du disque I: ne dit pas 921,450 fichiers restants");
+  // Le lundi suivant : le disque J:, où le stagiaire apprend à choisir ses dossiers.
+  await press("Come back on Monday");
+  await start();
+  await guided("gift", "tree");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await shot("guide-lesson");
+  await page.keyboard.press("Enter");
+  if (await bubble.count()) errors.push("le responsable ne part pas du disque J:");
+  if ((await save()).state.disk !== 7) errors.push("le disque J: ne suit pas le disque I:");
+  await change(() => ({ money: 9999999, upgrades: ["ram", "inspector", "mouse", ...[...balance.manualUpgrades, ...balance.autoexec.upgrades].filter(({ disk = 1 }) => disk < 7).map(({ id }) => id)] }));
+  await page.locator("#icon-chat").dblclick();
+  await page.locator(".chat-lesson", { hasText: "Initiative" }).waitFor();
+  await shot("habit-offer");
+  await page.keyboard.press("b");
+  await page.locator(".chat-contacts", { hasText: "Looking" }).waitFor();
+  await checkFits("MillenniChat");
+  await shot("habit-searching");
+  // Arrêté, il attend ; un dossier confié, puis arrêté, pareil.
+  await page.keyboard.press("t");
+  await page.locator(".chat-contacts", { hasText: "waiting" }).waitFor();
+  for (const { id } of balance.interns.upgrades.filter(({ disk }) => disk === 7).slice(1)) {
+    await page.locator(".chat-lesson", { hasText: text.chat.upgrades[id].name }).waitFor();
+    const box = await page.locator(".chat-training").evaluate((panel) => panel.scrollHeight - panel.clientHeight);
+    if (box > 0) errors.push(`la leçon ${id} dépasse de ${box} px en ${width} x ${height}`);
+    await page.keyboard.press("b");
+  }
+  // La dernière leçon le remet à chercher : deux secondes, puis il annonce son dossier.
+  await page.locator(".chat-contacts", { hasText: "Busy" }).waitFor();
+  await shot("habit-found");
+  if ((await save()).state.interns.first.chat.at(-1).kind !== "found") errors.push("le stagiaire n'a pas trouvé son dossier seul");
+  // Fenêtre fermée, il continue.
+  await page.locator("#icon-inspector").dblclick();
+  await shot("habit-card");
+  for (const { id } of balance.manualUpgrades.filter(({ disk }) => disk === 7)) {
+    const { name } = text.inspector.upgrades.items[id];
+    await page.locator(".upgrades li.single", { hasText: name }).waitFor();
+    await shot(`habit-hand-${id}`);
+    await page.getByRole("button", { name: new RegExp(`^Buy ${name}`) }).click();
+  }
+  // Le dernier fichier du disque J:.
+  await change((state) => {
+    const done = Array.from({ length: 74999 }, (_, index) => index + 78551);
+    return { folder: "J:", phase: "waiting", analysisLeftMs: 0, searchLeftMs: 0, fileId: null, done, processed: 153549, byScripts: 74790, fees: 39000, earned: 840000, right: 200, runs: [], crashed: [], log: [], interns: { first: { ...state.interns.first, order: null, searchLeftMs: 0 } }, lastDecision: { fileId: 78551, action: "validate", right: true, reward: 3 } };
+  });
+  await processOne();
+  await page.locator(".mail").waitFor();
+  await shot("habit-congratulations");
+  await page.locator(".mail .push").click();
+  await page.locator(".report").waitFor();
+  await shot("habit-report");
+  if (!(await page.locator(".report").innerText()).includes("846,450")) errors.push("le bilan du disque J: ne dit pas 846,450 fichiers restants");
   // Recommencer : confirmation, redémarrage, accueil, qui se passe en un clic.
   await press("Start over");
   await shot("start-over");

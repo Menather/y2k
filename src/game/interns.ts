@@ -22,7 +22,8 @@ export interface Order {
 /** Une ligne de la discussion. `n` compte les lignes depuis l'embauche : il choisit entre plusieurs phrases. */
 export type ChatLine = { readonly n: number } & (
   | { readonly kind: "hello" }
-  | { readonly kind: "order" | "accepted" | "stop"; readonly folder: string }
+  | { readonly kind: "order" | "accepted" | "found" | "stop"; readonly folder: string }
+  | { readonly kind: "wait" | "waiting" }
   | { readonly kind: "crashed"; readonly fileId: number }
   | { readonly kind: "finished" | "stopped"; readonly folder: string; readonly files: number; readonly earned: number; readonly fee: number }
   | { readonly kind: "trained"; readonly upgrade: InternUpgradeId }
@@ -32,6 +33,8 @@ type NewLine = ChatLine extends infer Line ? (Line extends ChatLine ? Omit<Line,
 export interface InternState {
   readonly upgrades: readonly InternUpgradeId[];
   readonly order: Order | null;
+  /** Temps restant avant de trouver lui-même un dossier. 0 : il ne cherche pas. */
+  readonly searchLeftMs: number;
   readonly chat: readonly ChatLine[];
 }
 
@@ -45,13 +48,13 @@ export const canHire = (state: GameState, id: InternId): boolean =>
 
 export function hire(state: GameState, id: InternId): GameState {
   if (!canHire(state, id)) return state;
-  const hired = withIntern(state, id, { upgrades: [], order: null, chat: [] });
+  const hired = withIntern(state, id, { upgrades: [], order: null, searchLeftMs: 0, chat: [] });
   return say({ ...hired, money: state.money - findIntern(id).cost }, id, { kind: "hello" });
 }
 
 /** Ses améliorations se vendent une par une, comme les autres. */
 export const nextTraining = (state: GameState, id: InternId): InternUpgrade | undefined =>
-  state.interns[id] && balance.interns.upgrades.find((upgrade) => !state.interns[id]!.upgrades.includes(upgrade.id));
+  state.interns[id] && balance.interns.upgrades.find((upgrade) => (upgrade.disk ?? 0) <= state.disk && !state.interns[id]!.upgrades.includes(upgrade.id));
 
 export function canTrain(state: GameState, id: InternId): boolean {
   const upgrade = nextTraining(state, id);
@@ -63,7 +66,9 @@ export function train(state: GameState, id: InternId): GameState {
   if (!canTrain(state, id)) return state;
   const upgrade = nextTraining(state, id)!;
   const intern = state.interns[id]!;
-  const next = withIntern({ ...state, money: state.money - upgrade.cost }, id, { ...intern, upgrades: [...intern.upgrades, upgrade.id] });
+  const paid = withIntern({ ...state, money: state.money - upgrade.cost }, id, { ...intern, upgrades: [...intern.upgrades, upgrade.id] });
+  // La leçon qui lui apprend à chercher, ou à chercher plus vite, vaut tout de suite.
+  const next = upgrade.searchMs === undefined || intern.order !== null ? paid : withSearch(paid, id, Math.min(intern.searchLeftMs || Infinity, upgrade.searchMs));
   return say({ ...next, runs: rescaleRuns(state, next) }, id, { kind: "trained", upgrade: upgrade.id });
 }
 
@@ -80,6 +85,29 @@ const ownedBy = ({ interns }: GameState, id: InternId): InternUpgrade[] =>
 /** Sa vitesse, comparée à celle du joueur. */
 export const internSpeed = (state: GameState, id: InternId): number =>
   ownedBy(state, id).reduce((speed, { faster = 0 }) => speed * (1 + faster), balance.interns.speed);
+
+/** Durée de sa recherche d'un dossier, ou 0 s'il attend qu'on lui en confie un. */
+export const internSearchMs = (state: GameState, id: InternId): number => ownedBy(state, id).reduce((ms, upgrade) => upgrade.searchMs ?? ms, 0);
+
+export const isSearching = (state: GameState, id: InternId): boolean => (state.interns[id]?.searchLeftMs ?? 0) > 0;
+
+const hired = ({ interns }: GameState): InternId[] => Object.keys(interns) as InternId[];
+/** Il se passe quelque chose sans le joueur : un script tourne, ou un stagiaire cherche un dossier. */
+export const isBusy = (state: GameState): boolean => state.runs.length > 0 || hired(state).some((id) => isSearching(state, id));
+
+/** Sur un disque neuf, ceux qui savent chercher s'y mettent. */
+export const startSearches = (state: GameState): GameState =>
+  hired(state).reduce((current, id) => withSearch(current, id, internSearchMs(current, id)), state);
+
+/** Fait avancer de `ms` les recherches déjà en cours dans `before`. Un dossier trouvé est commencé aussitôt. */
+export const advanceSearches = (before: GameState, state: GameState, ms: number): GameState =>
+  hired(before).filter((id) => isSearching(before, id) && isSearching(state, id)).reduce((current, id) => {
+    const left = current.interns[id]!.searchLeftMs - ms;
+    if (left > 0) return withSearch(current, id, left);
+    const folder = suggestFolder(current, id);
+    // Plus rien pour les scripts sur ce disque : il attend.
+    return folder === null ? withSearch(current, id, 0) : startOrder(say(current, id, { kind: "found", folder }), id, folder);
+  }, state);
 
 /** Un dossier de fichiers, ou tout un service avec l'amélioration. Jamais le disque entier. */
 export function canGive(state: GameState, id: InternId, path: string): boolean {
@@ -104,13 +132,18 @@ export const canOrder = (state: GameState, id: InternId, folder: string): boolea
 
 export function giveOrder(state: GameState, id: InternId, folder: string): GameState {
   if (!canOrder(state, id, folder)) return state;
-  const waiting = repaired(state).filter((script) => targetsLeft(state, script, folder) > 0);
-  const told = say(say(state, id, { kind: "order", folder }), id, { kind: "accepted", folder });
-  return startWaiting(withOrder(told, id, { folder, waiting, visited: 0, files: 0, earned: 0, fee: 0 }), state.runs.length, id);
+  return startOrder(say(say(state, id, { kind: "order", folder }), id, { kind: "accepted", folder }), id, folder);
 }
 
-/** Arrête le stagiaire. Ce qui est traité le reste. */
+function startOrder(state: GameState, id: InternId, folder: string): GameState {
+  const waiting = repaired(state).filter((script) => targetsLeft(state, script, folder) > 0);
+  const order: Order = { folder, waiting, visited: 0, files: 0, earned: 0, fee: 0 };
+  return startWaiting(withOrder(withSearch(state, id, 0), id, order), state.runs.length, id);
+}
+
+/** Arrête le stagiaire, qui attend alors qu'on lui confie un dossier. Ce qui est traité le reste. */
 export function stopOrder(state: GameState, id: InternId): GameState {
+  if (isSearching(state, id)) return say(say(withSearch(state, id, 0), id, { kind: "wait" }), id, { kind: "waiting" });
   const run = runOf(state, id);
   const order = state.interns[id]?.order;
   if (!run || !order) return state;
@@ -147,7 +180,10 @@ function startWaiting(state: GameState, index: number, id: InternId): GameState 
   const order = state.interns[id]!.order!;
   const [script, ...waiting] = order.waiting;
   const others = state.runs.filter((_, other) => other !== index);
-  if (script === undefined) return closeOrder({ ...state, runs: others }, id, order, "finished");
+  if (script === undefined) {
+    const closed = closeOrder({ ...state, runs: others }, id, order, "finished");
+    return withSearch(closed, id, internSearchMs(closed, id));
+  }
   const next = withOrder(state, id, { ...order, waiting });
   const fileId = nextTarget(state, script, order.folder, 0, others);
   // Le joueur a tout pris entre-temps.
@@ -172,6 +208,7 @@ const repaired = (state: GameState): ScriptId[] =>
 const runOf = ({ runs }: GameState, id: InternId): Run | undefined => runs.find(({ intern }) => intern === id);
 
 const withIntern = (state: GameState, id: InternId, intern: InternState): GameState => ({ ...state, interns: { ...state.interns, [id]: intern } });
+const withSearch = (state: GameState, id: InternId, searchLeftMs: number): GameState => withIntern(state, id, { ...state.interns[id]!, searchLeftMs });
 const withOrder = (state: GameState, id: InternId, order: Order | null): GameState => withIntern(state, id, { ...state.interns[id]!, order });
 
 function say(state: GameState, id: InternId, line: NewLine): GameState {

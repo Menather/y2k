@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
 import {
-  advance, answerGuide, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, foldersOf, guideStep, heldByGuide, newGame, nextFile, openFile, openFolder, readMail, skipGuide, suggestedAction, summary,
+  advance, answerGuide, balance, buy, currentFile, currentMail, decide, feedbackMessage, filesLeft, foldersOf, guideStep, heldByGuide, isDone, newGame, nextFile, openFile, openFolder, readMail, skipGuide, suggestedAction, summary,
   type FileAction, type GameState,
 } from "../src/game";
+import { idsOf } from "./done";
 
 /** Ouvre le fichier suivant, ou le premier à traiter ailleurs si le dossier est fini, et finit l'analyse. */
 const ready = (state: GameState): GameState => {
-  const left = foldersOf(0).flatMap((folder) => folder.files).find((id) => !state.done.includes(id));
+  const left = foldersOf(0).flatMap((folder) => folder.files).find((id) => !isDone(state.done, id));
   const open = state.phase === "waiting" ? openFile(state, nextFile(state) ?? left) : state;
   return advance(open, balance.analysisMs);
 };
@@ -108,7 +109,7 @@ test("le joueur ouvre les fichiers dans l'ordre qu'il veut, une seule fois chacu
   const instead = openFile(ready(third), 20);
   expect(instead).toMatchObject({ phase: "analyzing", fileId: 20, processed: 0, folder: currentFile(instead)!.path });
   const decided = answer(ready(third), true);
-  expect(decided.done).toEqual([3]);
+  expect(idsOf(decided.done)).toEqual([3]);
   expect(openFile(decided, 3)).toBe(decided);
   expect(openFile(decided, 51)).toBe(decided);
   expect(nextFile(decided)).toBe(4);

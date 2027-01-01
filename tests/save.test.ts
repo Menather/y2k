@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { advance, balance, decide, fileAt, loadGame, newGame, openFile, readMail, resetGame, saveGame, skipGuide, type GameState } from "../src/game";
 import { SAVE_KEY } from "../src/game/save";
+import { idsOf } from "./done";
 
 const stored = new Map<string, string>();
 
@@ -28,14 +29,17 @@ test("la partie reprend exactement où elle était", () => {
 
 test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
   expect(loadGame()).toMatchObject(fresh);
-  const good = { version: 5, state: decided };
+  const good = { version: 7, state: decided };
+  const before = { version: 6, state: { ...decided, done: [1] } };
   const broken: unknown[] = [
-    null, 12, [], {}, { ...good, version: 99 }, { version: 5 },
+    null, 12, [], {}, { ...good, version: 99 }, { version: 7 }, { ...good, version: 0 }, { ...good, version: 6 }, { ...before, version: 7 },
+    ...[{ done: [] }, { done: [51] }, { done: ["1"] }, { done: [1, 1], processed: 2 }, { done: null }, { interns: null }, { disk: 99 }].map((change) => ({ ...before, state: { ...before.state, ...change } })),
     ...[
       { seed: -1 }, { phase: "lunch" }, { phase: "finished" }, { processed: 51 }, { processed: 1.5 }, { right: 2 },
       { money: -5 }, { money: "12" }, { upgrades: ["laser"] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
       { playedMs: null }, { phase: "analyzing" }, { searchLeftMs: 5 }, { searchLeftMs: null }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" }, { guide: "lunch" },
-      { done: [] }, { done: [51] }, { done: ["1"] }, { done: null }, { fileId: 2 }, { fileId: 1, phase: "deciding" }, { phase: "deciding" },
+      { done: [1] }, { done: null }, { done: { ...decided.done, count: 2 } }, { done: { ...decided.done, first: 2 } }, { done: { ...decided.done, pages: [] } }, { done: { ...decided.done, pages: [[1]] } },
+      { done: { first: 1, count: 1, pages: [[0, 1 << 30, ...Array.from({ length: 30 }, () => 0)]] } }, { fileId: 2 }, { fileId: 1, phase: "deciding" }, { phase: "deciding" },
       { folder: "C:\\NOWHERE" }, { folder: null },
       { disk: 9 }, { disk: 1 }, { earned: -1 }, { scripts: null }, { scripts: { txt: {} } }, { runs: [{}] }, { log: [{ kind: "ok" }] },
       { lastDecision: { fileId: 1, action: "explode", right: true, reward: 1 } },
@@ -45,6 +49,11 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
     stored.set(SAVE_KEY, value);
     expect(loadGame(), value).toMatchObject(fresh);
   }
+});
+
+test("une partie de la 0.16.0 garde ses fichiers traités", () => {
+  stored.set(SAVE_KEY, JSON.stringify({ version: 6, state: { ...decided, done: idsOf(decided.done) } }));
+  expect(loadGame()).toEqual(decided);
 });
 
 test("une partie de la 0.2.0, sans messages, reprend où elle était", () => {
@@ -92,7 +101,7 @@ test("une partie de la 0.5.0 garde sa progression et retrouve son dossier", () =
 });
 
 test("une partie de la 0.6.0 reprend sans tutoriel, sauf si elle n'était pas commencée", () => {
-  const v2 = ({ guide: _, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, searchLeftMs: _13, ...state }: GameState) => JSON.stringify({ version: 2, state });
+  const v2 = ({ done, guide: _, disk: _5, earned: _6, fees: _7, byScripts: _11, crashed: _12, scripts: _8, runs: _9, log: _10, searchLeftMs: _13, ...state }: GameState) => JSON.stringify({ version: 2, state: { ...state, done: idsOf(done) } });
   stored.set(SAVE_KEY, v2(decided));
   expect(loadGame()).toEqual(skipGuide(decided));
   stored.set(SAVE_KEY, v2(newGame(1999)));

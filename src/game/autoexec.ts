@@ -1,7 +1,8 @@
 import text from "../../data/text.json";
 import { balance, type AutoUpgradeId, type Extension, type InternId, type Script, type ScriptId } from "./balance";
+import { isDone } from "./done";
 import { fileAt } from "./files";
-import { addDone, diskOf, doneSet, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
+import { addDone, diskOf, filesIn, filesUnder, findFolder, foldersOf } from "./folders";
 import type { GameState } from "./game";
 import { closeOrders, crashedOn, internSpeed, nextOfOrder } from "./interns";
 import { randomFrom, shuffle } from "./random";
@@ -182,12 +183,11 @@ export function progressOf(state: GameState, run: Run): Progress {
 
 /** Un fichier qu'un script peut prendre : à traiter, pas ouvert par le joueur, et sur lequel aucun script n'a planté. */
 function isFree({ done, crashed, fileId }: GameState): (id: number) => boolean {
-  const processed = doneSet(done);
-  return (id) => !processed.has(id) && id !== fileId && !crashed.includes(id);
+  return (id) => !isDone(done, id) && id !== fileId && !crashed.includes(id);
 }
 
 /** Les fichiers plantés qui attendent encore le joueur. */
-export const crashedLeft = ({ crashed, done }: GameState): number[] => crashed.filter((id) => !doneSet(done).has(id));
+export const crashedLeft = ({ crashed, done }: GameState): number[] => crashed.filter((id) => !isDone(done, id));
 
 /** Tiré de la graine : la même partie plante aux mêmes endroits. */
 const crashesOn = (seed: number, fileId: number): boolean => randomFrom(seed, DRAW_CRASH, fileId)() < balance.disks[diskOf(fileId) - 1].crashShare;
@@ -203,7 +203,7 @@ export function advanceRuns(state: GameState, ms: number): GameState {
       const run = next.runs[index]!;
       const others = next.runs.filter((_, other) => other !== index);
       // Le joueur a pris ou traité ce fichier : le script le saute.
-      if (doneSet(next.done).has(run.fileId) || next.fileId === run.fileId) {
+      if (isDone(next.done, run.fileId) || next.fileId === run.fileId) {
         next = moveOn(next, index, run, others);
         continue;
       }
@@ -272,7 +272,7 @@ function closeRun(state: GameState, run: Run): GameState {
 
 /** Tous les fichiers du disque sont traités : la journée est finie, les scripts aussi. */
 export function endDisk(state: GameState): GameState {
-  if (state.done.length < filesIn(state.disk)) return state;
+  if (state.done.count < filesIn(state.disk)) return state;
   const closed = closeOrders(ownRuns(state).reduce(closeRun, { ...state, runs: [] }), state.runs);
   return { ...closed, phase: "finished", fileId: null, analysisLeftMs: 0, searchLeftMs: 0, guide: null };
 }

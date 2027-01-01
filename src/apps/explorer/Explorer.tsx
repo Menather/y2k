@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { ContentProps } from "../../desktop/types";
 import { moveFocus } from "../../desktop/Menu";
-import { doneSet, fileAt, filesLeft, findFolder, foldersOf, heldByGuide, openFile, openFolder, type Folder } from "../../game";
+import { fileAt, filesLeft, findFolder, foldersOf, heldByGuide, isDone, openFile, openFolder, type Folder } from "../../game";
 import { opens, usePhone } from "../../phone";
 import { count, explorerText as t, fill, guideText, inspectorText, messagesText } from "../../text";
 import { FileIcon } from "../inspector/FileIcon";
@@ -18,7 +18,6 @@ export function Explorer({ open }: ContentProps) {
   useGameClock();
   const phone = usePhone();
   const { folder: path, done } = game;
-  const processedFiles = doneSet(done);
   const [notice, setNotice] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const folders = foldersOf(game.disk);
@@ -33,7 +32,7 @@ export function Explorer({ open }: ContentProps) {
   const up = () => folder.parent !== null && show(folder.parent);
 
   const openRow = (id: number, name: string) => {
-    if (processedFiles.has(id)) return setNotice(fill(t.alreadyProcessed, { name }));
+    if (isDone(done, id)) return setNotice(fill(t.alreadyProcessed, { name }));
     if (heldByGuide(game, id)) {
       if (game.disk > 0) return setNotice(fill(guideText.heldScript, { manager: messagesText.manager }));
       const { path: first } = fileAt(game.seed, 1);
@@ -73,7 +72,7 @@ export function Explorer({ open }: ContentProps) {
 
   // Le clavier commence sur le premier travail à faire.
   const firstFolder = subfolders.find((candidate) => filesLeft(done, candidate.path) > 0)?.path;
-  const firstFile = folder.files.find((id) => !processedFiles.has(id));
+  const firstFile = folder.files.find((id) => !isDone(done, id));
   const nothingLeft = firstFolder === undefined && firstFile === undefined;
 
   return (
@@ -125,7 +124,7 @@ export function Explorer({ open }: ContentProps) {
             })}
             {folder.files.map((id) => {
               const file = fileAt(game.seed, id);
-              const processed = processedFiles.has(id);
+              const processed = isDone(done, id);
               return (
                 <Row
                   key={id}

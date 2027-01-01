@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  canGive, canHire, canOrder, canTrain, fileAt, giveOrder, hire, internsOn, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn, balance,
+  canGive, canHire, canOrder, canTrain, fileAt, giveOrder, hire, internsOn, internSearchMs, isSearching, nextTraining, orderProgress, stopOrder, suggestFolder, train, workIn, balance,
   type ChatLine, type GameState, type InternId,
 } from "../../game";
 import { moveFocus } from "../../desktop/Menu";
@@ -26,6 +26,9 @@ export function Chat() {
   const intern = game.interns[id];
   const order = intern?.order;
   const progress = orderProgress(game, id);
+  const searching = isSearching(game, id);
+  const searchLeftMs = intern?.searchLeftMs ?? 0;
+  const filled = progress ? progress.visited / progress.total : searching ? 1 - searchLeftMs / internSearchMs(game, id) : 0;
   // Le dossier fini laisse la place au suivant : le confier ne demande qu'un clic.
   const folder = order?.folder ?? (intern ? (chosen && canOrder(game, id, chosen) ? chosen : suggestFolder(game, id)) : null);
   const training = nextTraining(game, id);
@@ -42,7 +45,7 @@ export function Chat() {
         act((current) => giveOrder(current, id, folder!));
       },
     },
-    { label: t.stop, enabled: Boolean(order), run: () => act((current) => stopOrder(current, id)) },
+    { label: t.stop, enabled: Boolean(order) || searching, run: () => act((current) => stopOrder(current, id)) },
     intern
       ? { label: t.buy, enabled: canTrain(game, id), run: () => act((current) => train(current, id)) }
       : { label: t.hire, enabled: canHire(game, id), run: () => act((current) => hire(current, id)) },
@@ -83,7 +86,7 @@ export function Chat() {
             <section className={`chat-training${purchase.enabled ? " available" : ""}`} aria-label={t.training}>
               <h2>{t.training}</h2>
               {training
-                ? <><p className="chat-lesson">{t.upgrades[training.id].name}</p><p>{fill(t.upgrades[training.id].effect, { intern: name, percent: String(Math.round((training.faster ?? 0) * 100)) })}</p></>
+                ? <><p className="chat-lesson">{t.upgrades[training.id].name}</p><p>{fill(t.upgrades[training.id].effect, { intern: name, percent: String(Math.round((training.faster ?? 0) * 100)), before: seconds(internSearchMs(game, id)), after: seconds(training.searchMs ?? 0) })}</p></>
                 : <p>{fill(t.noTraining, { intern: name, count: count(intern.upgrades.length) })}</p>}
               {buyButton}
             </section>
@@ -120,22 +123,25 @@ export function Chat() {
             <Button label={stop.label} disabled={!stop.enabled} onClick={stop.run} />
           </div>
           <div className="chat-progress sunken" aria-hidden="true">
-            <div style={{ clipPath: `inset(0 ${progress ? 100 - (100 * progress.visited) / progress.total : 100}% 0 0)` }} />
+            <div style={{ clipPath: `inset(0 ${100 - 100 * filled}% 0 0)` }} />
           </div>
         </div>
       </div>
       <div className="chat-status">
-        <span>{progress ? fill(t.progress, { files: count(progress.files), total: count(progress.total) }) : fill(intern ? t.idle : t.off, { intern: name })}</span>
-        <span>{progress ? fill(t.timeLeft, { time: clock(progress.leftMs) }) : t.noTime}</span>
+        <span>{progress ? fill(t.progress, { files: count(progress.files), total: count(progress.total) }) : fill(searching ? t.searching : intern ? t.idle : t.off, { intern: name })}</span>
+        <span>{progress || searching ? fill(t.timeLeft, { time: clock(progress?.leftMs ?? searchLeftMs) }) : t.noTime}</span>
         <b>{fill(t.money, { money: count(game.money) })}</b>
       </div>
     </div>
   );
 }
 
+const seconds = (ms: number): string => String(ms / 1000);
+
 function statusOf(game: GameState, id: InternId): string {
   if (!game.interns[id]) return t.status.forHire;
   const progress = orderProgress(game, id);
+  if (isSearching(game, id)) return fill(t.status.searching, { time: clock(game.interns[id].searchLeftMs) });
   return progress ? fill(t.status.busy, { time: clock(progress.leftMs) }) : t.status.idle;
 }
 
@@ -163,7 +169,7 @@ function Conversation({ game, id, lines }: { game: GameState; id: InternId; line
   );
 }
 
-const isMine = ({ kind }: ChatLine): boolean => kind === "order" || kind === "stop";
+const isMine = ({ kind }: ChatLine): boolean => kind === "order" || kind === "stop" || kind === "wait";
 
 function wordsOf(seed: number, line: ChatLine, intern: string): string {
   if (line.kind === "trained") return t.upgrades[line.upgrade].line;
@@ -175,6 +181,8 @@ function wordsOf(seed: number, line: ChatLine, intern: string): string {
     case "crashed": return fill(model, { file: fileAt(seed, line.fileId).name });
     case "finished":
     case "stopped": return fill(model, { folder: line.folder, files: count(line.files), net: count(line.earned - line.fee) });
+    case "wait":
+    case "waiting": return model;
     default: return fill(model, { folder: line.folder });
   }
 }

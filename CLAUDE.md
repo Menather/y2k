@@ -40,7 +40,7 @@ MillenniOS 99 est un système fictif inspiré de Windows 98, pas une interface W
 ## Règles
 
 - Génération des fichiers à partir d'une graine, pour rejouer une partie à l'identique.
-- Jamais de liste d'un million d'objets : un compteur, le fichier ouvert et une petite file.
+- Jamais de liste d'un million d'objets : un compteur, le fichier ouvert et une petite file. Les fichiers traités d'un disque tiennent en un bit chacun (`src/game/done.ts`).
 - Sauvegarde dans `localStorage`, sous la clé `y2k.save`, avec un numéro de version. Tous les jeux de menather.github.io partagent le même stockage : ne jamais appeler `localStorage.clear()`, ne jamais lire ni effacer une clé qui ne commence pas par `y2k.`. Une sauvegarde absente, illisible ou refusée par le navigateur donne une nouvelle partie, sans erreur.
 - Aucune dépendance ajoutée sans l'expliquer au directeur créatif et avoir son accord.
 - Aucun bouton factice. Une application absente répond par une vraie boîte « Not installed ».
