@@ -42,6 +42,11 @@
       "message": "{app} is not installed on this workstation.",
       "detail": "Please contact the IT department. The IT department is not installed either."
     },
+    "notSaved": {
+      "title": "Not saved",
+      "message": "Your work cannot be saved.",
+      "detail": "This browser does not let the game keep files. You can keep working, but everything will be lost when you close this page."
+    },
     "shutDown": {
       "message": "It is not safe to turn off your computer.",
       "detail": "There is still work to do. There will be work to do for quite some time.",
@@ -1622,12 +1627,12 @@
           "LOST AND FOUND - {date}",
           "",
           "NO.   ITEM              FOUND IN",
-          "----  ----------------  ----------",
+          "----  ----------------  -----------",
           "{100-399}   Umbrella, black   Lobby",
           "{400-499}   Umbrella, black   Lobby",
-          "{500-599}   Left shoe         Lift",
+          "{500-599}   Left shoe         Elevator",
           "{600-699}   Floppy disk       Toaster",
-          "{700-799}   Keys (server)     Car park",
+          "{700-799}   Keys (server)     Parking lot",
           "{800-899}   Visitor           Archives",
           "",
           "Items are kept for {10-90} days."
@@ -1731,7 +1736,7 @@
         "invoice_list": {"sheet": "Invoices", "items": ["Paid", "Late", "Very late", "Paid", "Lost", "Late", "Paid twice", "Paid", "Late"], "columns": [["Invoice", "{row}"], ["Client", "{person}"], ["Due Date", "{date}"], ["Amount", "{100-9900}"], ["Status", "{item}"]]},
         "office_supplies": {"sheet": "Orders", "items": ["Pens", "Pen caps", "Toner", "Paper, white", "Paper, whiter", "Rubber bands", "Folders", "Tape", "Lamp"], "columns": [["Order", "{row}"], ["Item", "{item}"], ["Department", "{department}"], ["Delivery", "{date}"], ["Quantity", "{10-900}"]]},
         "holiday_calendar": {"sheet": "Holidays", "items": ["Holiday", "Half day", "Sick leave", "Holiday", "Training", "Dentist", "Holiday", "Half day", "Dentist"], "columns": [["ID", "{row}"], ["Name", "{person}"], ["Reason", "{item}"], ["Return Date", "{date}"], ["Days", "{1-15}"]]},
-        "travel_costs": {"sheet": "Travel", "items": ["Airport", "Car park", "Head office", "Wrong office", "Trade fair", "Lunch", "Airport", "Client", "Car park"], "columns": [["Trip", "{row}"], ["Traveler", "{person}"], ["Destination", "{item}"], ["Departure", "{date}"], ["Cost", "{20-940}"]]},
+        "travel_costs": {"sheet": "Travel", "items": ["Airport", "Parking lot", "Head office", "Wrong office", "Trade fair", "Lunch", "Airport", "Client", "Parking lot"], "columns": [["Trip", "{row}"], ["Traveler", "{person}"], ["Destination", "{item}"], ["Departure", "{date}"], ["Cost", "{20-940}"]]},
         "chair_allocation": {"sheet": "Chairs", "items": ["Good", "Squeaks", "Three legs", "Good", "Too low", "Stool", "Good", "Spins", "On loan"], "columns": [["Chair", "{row}"], ["Employee", "{person}"], ["State", "{item}"], ["Next Check", "{date}"], ["Floor", "{1-6}"]]},
         "quarterly_report": {"sheet": "Quarter 4", "columns": [["Line", "{row}"], ["Department", "{department}"], ["Closing Date", "{date}"], ["Income", "{20000-90000}"], ["Costs", "{20000-90000}"]]},
         "coffee_fund": {"sheet": "Coffee", "columns": [["ID", "{row}"], ["Name", "{person}"], ["Next Payment", "{date}"], ["Cups", "{20-400}"], ["Paid", "{0-9}"]]},
@@ -1744,7 +1749,7 @@
         "backup_of_backup": ["backup.txt", "backup_2.txt", "backup_of_backup_2.txt", "original_maybe.doc", "restore_guide.doc", "restore_failed.txt", "restore_failed_again.txt", "tape_list.xls", "safe_place.jpg"],
         "do_not_unzip": ["told_you.txt", "please_zip_again.txt", "evidence.jpg", "evidence_blurred.jpg", "list_of_people_who_opened.xls", "form_for_curious_staff.doc", "button.jpg", "second_warning.txt", "last_warning.txt"],
         "christmas_party_98": ["guest_list.xls", "karaoke_songs.txt", "invoice_karaoke_machine.xls", "photo_before.jpg", "photo_after.jpg", "apology_to_hotel.doc", "apology_to_reindeer.doc", "lost_shoes.xls", "speech_short_version.doc"],
-        "lost_documents": ["found.doc", "found_2.doc", "still_missing.txt", "map_of_archives.jpg", "search_party.xls", "last_seen.jpg", "reward_poster.doc", "reward_cancelled.doc", "clues.txt"],
+        "lost_documents": ["found.doc", "found_2.doc", "still_missing.txt", "map_of_archives.jpg", "search_party.xls", "last_seen.jpg", "reward_poster.doc", "reward_canceled.doc", "clues.txt"],
         "spare_letters": ["letter_a.txt", "letter_b.txt", "letter_e_used_up.txt", "capital_letters.txt", "commas_by_weight.xls", "question_marks.txt", "exclamation_marks.txt", "fancy_letter.jpg", "alphabet_order_form.doc"],
         "client_photos": ["client_01.jpg", "client_02.jpg", "client_02_without_flash.jpg", "client_leaving.jpg", "client_paying.jpg", "favorite_client.jpg", "names_unknown.xls", "permission_form_blank.doc", "sorry.txt"],
         "tax_evidence": ["receipts.xls", "receipts_in_pencil.xls", "yacht_is_an_office.doc", "yacht_office_photo.jpg", "island_address.txt", "second_set_of_books.xls", "third_set_of_books.xls", "accountant_goodbye.doc", "shredder_invoice.xls"],
@@ -2840,7 +2845,7 @@
           "XLS": "The column \"{column}\" uses the format DD/MM/YY.\nThe year \"00\" may be read as 1900 instead of 2000."
         }
       },
-      "duplicate": { "result": "Copy already processed.", "detail": "Same content as {original}, which you already processed." },
+      "duplicate": { "result": "Unneeded copy.", "detail": "Same content as {original}, which you already processed." },
       "duplicateFirst": { "result": "Unneeded copy.", "detail": "Same content as {original}, which is waiting in the same folder." },
       "damaged": {
         "result": "File corrupted.",

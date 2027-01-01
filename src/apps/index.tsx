@@ -10,6 +10,7 @@ import { Explorer } from "./explorer/Explorer";
 import { Inspector } from "./inspector/Inspector";
 import { Messages } from "./messages/Messages";
 import { notInstalled } from "./not-installed/NotInstalled";
+import { notSaved } from "./not-saved/NotSaved";
 import { Report } from "./report/Report";
 import { Settings } from "./settings/Settings";
 import { ShutDown } from "./shut-down/ShutDown";
@@ -29,6 +30,7 @@ const apps: DesktopApp[] = [
   { id: "shutDown", name: t.apps.shutDown, icon: "shutDown", place: "menuEnd", width: 410, dialog: true, Content: ShutDown },
   { id: "report", name: t.apps.report, icon: "report", place: "hidden", width: 520, Content: Report },
   { id: "startOver", name: t.apps.startOver, icon: "warning", place: "hidden", width: 430, dialog: true, Content: StartOver },
+  notSaved,
   ...boxes,
 ];
 

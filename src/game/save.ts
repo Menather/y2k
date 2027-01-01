@@ -6,12 +6,19 @@ import { analysisMs, byHand, guidesOn, isFileOf, MAILS, newGame, searchMs, type 
 import { canGive, findIntern, internSearchMs, type ChatLine, type InternState } from "./interns";
 
 export const SAVE_KEY = "y2k.save";
+/** La dernière sauvegarde que le jeu n'a pas su lire, telle quelle : une nouvelle partie va l'écraser. */
+export const REFUSED_KEY = "y2k.save.refused";
 const SAVE_VERSION = 7;
+
+/** La dernière sauvegarde que cet onglet a lue ou écrite. Une autre dans le stockage vient d'un autre onglet. */
+let known: string | null = null;
 
 /** Rend `false` si le navigateur refuse : la partie continue, sans être gardée. */
 export function saveGame(state: GameState): boolean {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, state }));
+    const text = JSON.stringify({ version: SAVE_VERSION, state });
+    localStorage.setItem(SAVE_KEY, text);
+    known = text;
     return true;
   } catch {
     return false;
@@ -20,32 +27,114 @@ export function saveGame(state: GameState): boolean {
 
 /** Reprend la partie gardée. Absente, illisible ou refusée : nouvelle partie, sans erreur. */
 export function loadGame(): GameState {
+  known = null;
+  return loadOther() ?? newGame(randomSeed());
+}
+
+/** La partie qu'un autre onglet a gardée depuis la dernière lecture ou écriture de celui-ci, ou `null`. */
+export function loadOther(): GameState | null {
+  let text: string | null = null;
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
+    text = localStorage.getItem(SAVE_KEY);
+  } catch {
+    // Stockage refusé : il n'y a rien à reprendre.
+  }
+  if (text === null || text === known) return null;
+  known = text;
+  return read(text);
+}
+
+/** La partie d'une sauvegarde, ou `null` si elle est refusée. Elle est alors mise de côté avant d'être écrasée. */
+function read(text: string): GameState | null {
+  try {
+    const saved: unknown = JSON.parse(text);
     if (isRecord(saved) && isRecord(saved.state)) {
-      const state = upgrade(saved.version, saved.state);
-      if (state && isRecord(state)) return isGameState(state) ? state : loadLater(state);
+      const old = upgrade(saved.version, saved.state);
+      const state = old && adjust(old);
+      const game = state && (isGameState(state) ? state : loadLater(state));
+      if (game) return game;
     }
   } catch {
-    // Rien à réparer : on repart d'une nouvelle partie.
+    // Illisible : refusée, comme les autres.
   }
-  return newGame(randomSeed());
+  try {
+    localStorage.setItem(REFUSED_KEY, text);
+  } catch {
+    // Stockage refusé ou plein : tant pis pour la copie.
+  }
+  return null;
+}
+
+/**
+ * Met une partie à la mesure de l'équilibrage actuel : les achats qui n'existent plus sont oubliés, les durées trop
+ * longues ramenées à leur limite. Le reste ne change pas : c'est `isGameState` qui juge.
+ */
+function adjust(state: Record<string, unknown>): Record<string, unknown> {
+  const { disk, upgrades, scripts, runs, log, interns } = state;
+  if (!Array.isArray(upgrades) || !isRecord(scripts) || !Array.isArray(runs) || !Array.isArray(log) || !isRecord(interns)) return state;
+  const knownScript = (value: unknown) => !isRecord(value) || typeof value.script !== "string" || isScriptId(value.script);
+  const knownIntern = (value: unknown) => !isRecord(value) || typeof value.intern !== "string" || isInternId(value.intern);
+  const bought = {
+    ...state,
+    upgrades: upgrades.filter((id) => typeof id !== "string" || UPGRADES.has(id)),
+    scripts: Object.fromEntries(Object.entries(scripts).filter(([id]) => isScriptId(id))),
+    runs: runs.filter((run) => knownScript(run) && knownIntern(run)),
+    log: log.filter(knownScript),
+    interns: Object.fromEntries(Object.entries(interns).flatMap(([id, intern]) => (isInternId(id) ? [[id, forget(id, intern)]] : []))),
+  };
+  // Un disque que cette version n'a pas : ses durées ne se mesurent pas ici.
+  if (!isCount(disk) || !hasDisk(disk)) return bought;
+  const ordered = withoutLostOrders(bought as unknown as GameState);
+  return {
+    ...ordered,
+    analysisLeftMs: atMost(ordered.analysisLeftMs, analysisMs(ordered)),
+    searchLeftMs: atMost(ordered.searchLeftMs, ordered.phase === "waiting" ? searchMs(ordered) : 0),
+    runs: ordered.runs.map((run) => (isRecord(run) && isFileOf(disk, run.fileId) ? { ...run, leftMs: atMost(run.leftMs, scriptMs(ordered, run.fileId, run.intern)) } : run)),
+    interns: Object.fromEntries(Object.entries(ordered.interns).map(([id, intern]) =>
+      [id, isRecord(intern) ? { ...intern, searchLeftMs: atMost(intern.searchLeftMs, intern.order === null ? internSearchMs(ordered, id as InternId) : 0) } : intern])),
+  };
+}
+
+const atMost = (ms: number, limit: number): number => (typeof ms === "number" ? Math.min(ms, limit) : ms);
+
+/** Un stagiaire sans les leçons ni les scripts qui n'existent plus, même dans sa discussion. */
+function forget(id: InternId, intern: unknown): unknown {
+  if (!isRecord(intern) || !Array.isArray(intern.upgrades) || !Array.isArray(intern.chat)) return intern;
+  const { order } = intern;
+  return {
+    ...intern,
+    upgrades: intern.upgrades.filter((lesson) => typeof lesson !== "string" || isTraining(id, lesson)),
+    chat: intern.chat.filter((line) => !isRecord(line) || line.kind !== "trained" || typeof line.upgrade !== "string" || isTraining(id, line.upgrade)),
+    order: isRecord(order) && Array.isArray(order.waiting) ? { ...order, waiting: order.waiting.filter((script) => typeof script !== "string" || isScriptId(script)) } : order,
+  };
+}
+
+/** Un achat oublié peut ôter à un stagiaire son script en cours, ou le droit à ce service : il cherche alors un autre dossier. */
+function withoutLostOrders(state: GameState): GameState {
+  return Object.entries(state.interns).reduce<GameState>((current, [id, intern]) => {
+    if (!isInternId(id) || !isRecord(intern) || !isRecord(intern.order) || typeof intern.order.folder !== "string") return current;
+    if (current.runs.some((run) => run.intern === id) && canGive(current, id, intern.order.folder)) return current;
+    return {
+      ...current,
+      runs: current.runs.filter((run) => run.intern !== id),
+      interns: { ...current.interns, [id]: { ...intern, order: null, searchLeftMs: internSearchMs(current, id) } },
+    };
+  }, state);
 }
 
 /**
  * Une partie commencée sur un disque que cette version n'a pas : la mise en ligne est revenue en arrière. Elle reprend au
  * bilan du dernier disque connu, avec son argent et tout ce qui existe déjà ici.
  */
-function loadLater(state: Record<string, unknown>): GameState {
+function loadLater(state: Record<string, unknown>): GameState | null {
   const last = balance.disks.length;
   const { disk, upgrades, interns, seed, money, scripts } = state;
   const files = filesIn(last);
-  const known = [...balance.upgrades, ...balance.manualUpgrades, ...balance.autoexec.upgrades].map(({ id }): string => id);
   if (isCount(disk) && disk > last && Array.isArray(upgrades) && isRecord(interns)) {
     const back = {
       ...newGame(0), seed, money, scripts, disk: last, phase: "finished", guide: null, folder: foldersOf(last)[0].path,
       processed: firstFileOf(last) - 1 + files, done: everythingDone(last), byScripts: files,
-      upgrades: upgrades.filter((id) => known.includes(id)),
+      upgrades,
       interns: Object.fromEntries(balance.interns.list.flatMap(({ id, upgrades: lessons }) => {
         const intern = interns[id];
         if (!isRecord(intern) || !Array.isArray(intern.upgrades)) return [];
@@ -55,7 +144,7 @@ function loadLater(state: Record<string, unknown>): GameState {
     };
     if (isGameState(back)) return back;
   }
-  return newGame(randomSeed());
+  return null;
 }
 
 /** Fait passer une sauvegarde par chaque version qui la sépare de celle-ci. */
@@ -178,6 +267,8 @@ function isGameState(value: unknown): value is GameState {
   );
 }
 
+const UPGRADES: ReadonlySet<string> = new Set([...balance.upgrades, ...balance.manualUpgrades, ...balance.autoexec.upgrades].map(({ id }) => id));
+const isInternId = (value: string): value is InternId => balance.interns.list.some(({ id }) => id === value);
 const isScriptId = (value: unknown): value is ScriptId => balance.autoexec.scripts.some(({ id }) => id === value);
 
 function isScript(id: ScriptId, value: unknown): value is ScriptState {

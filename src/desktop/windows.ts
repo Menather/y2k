@@ -7,7 +7,7 @@ export interface WindowState {
   x: number;
   y: number;
   width: number;
-  /** Mesurée à l'écran quand la fenêtre se place. */
+  /** Celle de tout son contenu, mesurée à l'écran. Plus grande que la zone : la fenêtre défile. */
   height: number;
   /** `false` : elle vient de s'ouvrir et attend sa place. */
   placed: boolean;
@@ -34,6 +34,8 @@ export type DesktopAction =
   | { type: "open"; id: string; width: number; dialog?: boolean }
   /** Donne sa place à chaque fenêtre qui l'attend, une fois les hauteurs connues. */
   | { type: "place"; heights: Record<string, number> }
+  /** Le contenu a changé de hauteur. */
+  | { type: "measure"; id: string; height: number }
   | { type: "focus"; id: string }
   | { type: "deactivate" }
   | { type: "close"; id: string }
@@ -138,7 +140,8 @@ export function reduce(state: DesktopState, action: DesktopAction): DesktopState
   if (action.type === "deactivate") return state.activeId === null ? state : { ...state, activeId: null, left: null };
   if (action.type === "resize") {
     const { area } = action;
-    return { ...state, area, windows: state.windows.map((w) => ({ ...w, ...clamp(w.x, w.y, w.width, area) })) };
+    // Une fenêtre trop haute prend toute la hauteur : elle part d'en haut, pour que son bas reste visible.
+    return { ...state, area, windows: state.windows.map((w) => ({ ...w, ...clamp(w.x, w.height > area.height ? 0 : w.y, w.width, area) })) };
   }
   if (action.type === "arrange") {
     return { ...state, windows: state.windows.map((w) => ({ ...w, maximized: false, placed: false })) };
@@ -162,6 +165,13 @@ export function reduce(state: DesktopState, action: DesktopAction): DesktopState
       );
     case "minimize":
       return activateNext(update(state, action.id, { minimized: true }), { id: action.id, how: "minimized" });
+    case "measure": {
+      const { height, y } = current;
+      if (height === action.height || !current.placed || current.minimized || current.maximized) return state;
+      // Elle tenait au-dessus de la barre des tâches : elle y reste. Une fenêtre que le joueur a poussée plus bas ne bouge pas.
+      const fitted = y + height <= state.area.height;
+      return update(state, action.id, { height: action.height, y: fitted ? Math.max(0, Math.min(y, state.area.height - action.height)) : y });
+    }
     case "toggleMaximize":
       return activate(update(state, action.id, { maximized: !current.maximized }), action.id);
     case "move":

@@ -63,7 +63,11 @@ export function filePreview(seed: number, file: GameFile): Preview {
   const { subject, extension, problem } = file;
   const random = randomFrom(seed, DRAW_CONTENT, file.sourceId);
   const damage = ["damaged", "formatting", "metadata", "header", "dependency"].includes(problem) ? randomFrom(seed, DRAW_DAMAGE, file.id) : null;
-  const write = writer(random, problem === "twoDigitYear");
+  // Un document ne raconte rien d'après le jour du disque. Une feuille de calcul, elle, a des échéances à venir.
+  const lastDay = extension === "XLS" ? null : dayOf(diskOf(file.sourceId));
+  // Les archives d'une année sont de cette année.
+  const archived = Number(/\\(19\d\d)$/.exec(file.path)?.[1]) || null;
+  const write = writer(random, problem === "twoDigitYear", lastDay, archived);
 
   switch (extension) {
     case "TXT": {
@@ -158,8 +162,8 @@ interface SheetModel {
 const modelOf = <T>(models: Record<string, T>, subject: string): T => models[subject];
 
 /** Remplit les trous : {date}, {risk} (une date de 2000), {person}, {department}, {10-99}, ou une valeur donnée. */
-function writer(random: Random, twoDigitYears: boolean) {
-  const date = (years: [number, number]) => dateIn(random, years, twoDigitYears);
+function writer(random: Random, twoDigitYears: boolean, lastDay: number | null, archived: number | null) {
+  const date = (years: [number, number]) => dateIn(random, years, twoDigitYears, lastDay);
   return (model: string, values: Record<string, string> = {}): Line =>
     model.split(/(\{[\w-]+\})/).filter(Boolean).map((part) => {
       const hole = /^\{([\w-]+)\}$/.exec(part)?.[1];
@@ -169,7 +173,7 @@ function writer(random: Random, twoDigitYears: boolean) {
     });
 
   function fillHole(hole: string): string {
-    if (hole === "date") return date([1997, 1999]);
+    if (hole === "date") return date(archived ? [archived, archived] : [1997, 1999]);
     // « Clark, Linda » dans une feuille, « Linda Clark » dans une phrase.
     if (hole === "person") return pick(random, people).split(", ").reverse().join(" ");
     if (hole === "department") return pick(random, departments);
@@ -178,11 +182,18 @@ function writer(random: Random, twoDigitYears: boolean) {
   }
 }
 
-function dateIn(random: Random, years: [number, number], twoDigitYears = false): string {
+/** Le jour de décembre 1999 où arrive un disque. */
+const dayOf = (disk: number): number => Number(/(\d+), 1999$/.exec(text.desktop.dates[disk])![1]);
+
+/** `lastDay` : une date d'après ce jour de décembre 1999 recule d'un an. */
+function dateIn(random: Random, years: [number, number], twoDigitYears = false, lastDay: number | null = null): string {
   const twoDigits = (value: number) => String(value).padStart(2, "0");
-  const day = `${twoDigits(intBetween(random, [1, 28]))}/${twoDigits(intBetween(random, [1, 12]))}`;
-  const year = String(intBetween(random, years));
-  return `${day}/${twoDigitYears ? year.slice(2) : year}`;
+  const day = intBetween(random, [1, 28]);
+  const month = intBetween(random, [1, 12]);
+  const drawn = intBetween(random, years);
+  const late = lastDay !== null && drawn === 1999 && month === 12 && day > lastDay;
+  const year = String(late ? drawn - 1 : drawn);
+  return `${twoDigits(day)}/${twoDigits(month)}/${twoDigitYears ? year.slice(2) : year}`;
 }
 
 const codesOf = (phrase: string): number[] => [...phrase].map((char) => char.charCodeAt(0));

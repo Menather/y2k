@@ -47,6 +47,22 @@ test("la barre de titre reste toujours à portée", () => {
   expect(small.windows[0]!.y).toBeLessThan(500);
 });
 
+test("une fenêtre qui grandit remonte juste assez pour tenir, sauf si le joueur l'a poussée plus bas", () => {
+  const grow = (y: number, height: number) => reduce(run(open("a"), { type: "move", id: "a", x: 200, y }), { type: "measure", id: "a", height }).windows[0]!;
+  expect(grow(390, 320)).toMatchObject({ y: 370, height: 320 });
+  expect(grow(100, 320).y).toBe(100);
+  expect(grow(390, 280).y).toBe(390);
+  expect(grow(500, 320).y).toBe(500);
+  // Plus haute que l'écran, elle part d'en haut et défile.
+  expect(grow(390, 900)).toMatchObject({ y: 0, height: 900 });
+});
+
+test("une fenêtre plus haute que l'écran se place en haut, et y remonte si le navigateur rétrécit", () => {
+  const low = { width: 1366, height: 250 };
+  expect(runIn(low, open("a")).windows[0]).toMatchObject({ y: 0, height: 300 });
+  expect(run(open("a"), { type: "move", id: "a", x: 200, y: 200 }, { type: "resize", area: low }).windows[0]!.y).toBe(0);
+});
+
 test("remettre les fenêtres en place les ramène à leur départ, sans changer la fenêtre active", () => {
   const start = run(open("a"), open("b"));
   const messy = [open("a"), open("b"), { type: "move", id: "a", x: 900, y: 600 }, { type: "toggleMaximize", id: "b" }] as DesktopAction[];

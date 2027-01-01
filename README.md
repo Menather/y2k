@@ -2,7 +2,7 @@
 
 A tiny Y2K-era office job simulator. Process files, upgrade your beige PC, and automate the world's least urgent emergency.
 
-**Early prototype.** Learn the job on 50 files, then clean your first 1,000-file disk with scripts that almost work. It takes about 30 minutes. 998,950 files will remain.
+**Early prototype.** Learn the job on 50 files, then clean your first 1,000-file disk with scripts that almost work. It takes about 5 hours. 50 files will remain.
 
 **[Play in your browser](https://menather.github.io/y2k/)** on a computer, in Chrome, Edge or Firefox. Nothing to install, no account.
 

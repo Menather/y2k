@@ -22,4 +22,4 @@ export type { GuideStep } from "./guide";
 export { analysisMessage, feedbackMessage } from "./messages";
 export { filePreview } from "./preview";
 export type { ByteRow, Line, Metadata, NeededFile, PackedFile, Preview } from "./preview";
-export { loadGame, resetGame, saveGame } from "./save";
+export { loadGame, loadOther, resetGame, SAVE_KEY, saveGame } from "./save";

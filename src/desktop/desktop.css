@@ -18,6 +18,10 @@
 .window { position: absolute; padding: 3px; outline: 0; }
 .window.maximized { inset: 0; display: flex; flex-direction: column; }
 .window.maximized .window-body { flex: 1; overflow: auto; }
+/* Plus haute que l'écran : elle s'arrête à la barre des tâches, et son contenu défile. */
+.window.tall { display: flex; flex-direction: column; max-height: 100%; }
+.window.tall > .title-bar { flex: none; }
+.window.tall > .window-body { min-height: 0; overflow: auto; }
 /* Après .maximized : une fenêtre agrandie puis réduite disparaît aussi. */
 .window[hidden] { display: none; }
 .window.moving { outline: 2px dashed #000; outline-offset: 1px; cursor: move; }

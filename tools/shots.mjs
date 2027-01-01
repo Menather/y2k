@@ -218,6 +218,29 @@ const phones = Promise.all([[390, 664], [360, 640]].map(async ([width, height]) 
     await shot("blocked");
   });
 }));
+// Un navigateur qui refuse de garder la partie : le joueur est prévenu, une seule fois, et peut continuer.
+const refusing = (async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(8000);
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("refusé", "QuotaExceededError"); }; });
+  await page.goto(server.resolvedUrls.local[0], { waitUntil: "networkidle" });
+  await page.locator(".boot").click();
+  await page.getByRole("button", { name: "Login", exact: true }).click();
+  await page.getByRole("button", { name: "Skip training" }).click();
+  const warning = page.locator(".window.active", { hasText: text.desktop.notSaved.message });
+  await warning.waitFor();
+  await page.screenshot({ path: "build/shots/1280x720-not-saved.png" });
+  await page.keyboard.press("Enter");
+  await warning.waitFor({ state: "detached" });
+  await page.locator(".explorer-list [data-autofocus]").dblclick();
+  await page.locator(".inspector-found").waitFor();
+  await page.keyboard.press("v");
+  await page.getByText("Files processed: 1").waitFor();
+  if (await warning.count()) errors.push("l'avertissement de sauvegarde revient une deuxième fois");
+  await page.close();
+})().catch((error) => errors.push(`sauvegarde refusée : ${error.message}`));
 // Une page par taille, chacune avec son propre stockage, toutes en même temps.
 await Promise.all(SIZES.map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
@@ -389,10 +412,16 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     await start();
     await logIn();
   };
-  const processOne = async () => {
+  const processOne = async ({ twice = false } = {}) => {
     await openFromExplorer();
     if ((await save()).state.fileId === null) await page.locator(".inspector").press("n");
-    await page.locator(".inspector-actions .suggested").click();
+    await page.locator(".inspector-actions .suggested").click({ clickCount: twice ? 2 : 1, delay: 20 });
+  };
+  // Un double-clic sur la décision ne fait pas passer le message qui arrive derrière File Inspector.
+  const checkMailInFront = async (name) => {
+    await page.locator(".mail").waitFor();
+    await page.waitForTimeout(100);
+    if (!(await page.locator(".window.active .mail").count())) errors.push(`un double-clic cache le message ${name} en ${width} x ${height}`);
   };
   // Une amélioration devient achetable : elle se signale, et cesse une fois achetée.
   const signals = page.locator(".upgrades .available");
@@ -403,15 +432,22 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await shot("upgrade-available");
   await signals.locator("button").click();
   if (await signals.count()) errors.push("amélioration encore signalée après l'achat");
+  // Un petit portable, une fois les barres du navigateur retirées : File Inspector défile au lieu d'être coupé.
+  await page.setViewportSize({ width: 1366, height: 625 });
+  await page.locator(".window.tall .inspector").waitFor();
+  if ((await page.locator(".window.active").evaluate((element) => element.getBoundingClientRect().bottom)) > 625 - 38) errors.push("File Inspector dépasse sur un écran bas");
+  await shot("low-screen");
+  await page.setViewportSize({ width, height });
+  await page.locator(".window.tall").waitFor({ state: "detached" }).catch(() => errors.push(`une fenêtre défile sans raison en ${width} x ${height}`));
   await jump(39);
-  await processOne();
-  await page.locator(".mail").waitFor();
+  await processOne({ twice: true });
+  await checkMailInFront("du 40e fichier");
   await shot("budget");
   await page.locator(".mail .push").click();
   await jump(49);
   if (await page.locator(".mail").count()) errors.push("message déjà lu affiché une deuxième fois");
-  await processOne();
-  await page.locator(".mail").waitFor();
+  await processOne({ twice: true });
+  await checkMailInFront("du 50e fichier");
   await shot("congratulations");
   await page.locator(".mail .push").click();
   await page.locator(".report").waitFor();
@@ -1113,7 +1149,9 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   if (!(await saved())) errors.push("connexion : la partie s'efface avant la confirmation");
   await press("Start over");
   await start();
-  if (await saved()) errors.push("connexion : la partie n'est pas effacée");
+  // La nouvelle partie est déjà gardée, pour qu'un autre onglet ouvert la reprenne.
+  const { state: erased } = await save();
+  if (erased.processed !== 0 || erased.guide !== "welcome") errors.push("connexion : la partie n'est pas effacée");
   await logIn();
   await page.locator(".guide-buttons button").first().waitFor();
   };
@@ -1125,6 +1163,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
   await page.close();
 }));
 await phones;
+await refusing;
 await browser.close();
 await server.close();
 if (errors.length) {

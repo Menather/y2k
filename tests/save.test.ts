@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { advance, balance, decide, fileAt, loadGame, newGame, openFile, readMail, resetGame, saveGame, skipGuide, type GameState } from "../src/game";
-import { SAVE_KEY } from "../src/game/save";
+import { REFUSED_KEY, SAVE_KEY } from "../src/game/save";
 import { idsOf } from "./done";
 
 const stored = new Map<string, string>();
@@ -36,8 +36,8 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
     ...[{ done: [] }, { done: [51] }, { done: ["1"] }, { done: [1, 1], processed: 2 }, { done: null }, { interns: null }, { disk: 99 }].map((change) => ({ ...before, state: { ...before.state, ...change } })),
     ...[
       { seed: -1 }, { phase: "lunch" }, { phase: "finished" }, { processed: 51 }, { processed: 1.5 }, { right: 2 },
-      { money: -5 }, { money: "12" }, { upgrades: ["laser"] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
-      { playedMs: null }, { phase: "analyzing" }, { searchLeftMs: 5 }, { searchLeftMs: null }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" }, { guide: "lunch" },
+      { money: -5 }, { money: "12" }, { upgrades: [12] }, { upgrades: ["ram", "ram"] }, { upgrades: null },
+      { playedMs: null }, { phase: "analyzing" }, { searchLeftMs: -5 }, { analysisLeftMs: -1 }, { searchLeftMs: null }, { analysisLeftMs: 99999, phase: "analyzing" }, { lastDecision: null }, { readMail: "spam" }, { guide: "lunch" },
       { done: [1] }, { done: null }, { done: { ...decided.done, count: 2 } }, { done: { ...decided.done, first: 2 } }, { done: { ...decided.done, pages: [] } }, { done: { ...decided.done, pages: [[1]] } },
       { done: { first: 1, count: 1, pages: [[0, 1 << 30, ...Array.from({ length: 30 }, () => 0)]] } }, { fileId: 2 }, { fileId: 1, phase: "deciding" }, { phase: "deciding" },
       { folder: "C:\\NOWHERE" }, { folder: null },
@@ -48,7 +48,25 @@ test("une sauvegarde absente ou invalide donne une nouvelle partie", () => {
   for (const value of ["", "{oops", ...broken.map((item) => JSON.stringify(item))]) {
     stored.set(SAVE_KEY, value);
     expect(loadGame(), value).toMatchObject(fresh);
+    // Mise de côté avant que la nouvelle partie l'écrase.
+    saveGame(newGame(1));
+    expect(stored.get(REFUSED_KEY)).toBe(value);
   }
+});
+
+test("une analyse raccourcie ou une amélioration disparue ne coûte pas la partie", () => {
+  const analyzing = advance(openFile(decided), 100);
+  saveGame(analyzing);
+  const before = balance.analysisMs;
+  try {
+    balance.analysisMs = 2000;
+    expect(loadGame()).toEqual({ ...analyzing, analysisLeftMs: 2000 });
+  } finally {
+    balance.analysisMs = before;
+  }
+  stored.set(SAVE_KEY, JSON.stringify({ version: 7, state: { ...decided, upgrades: ["ram", "laser"], searchLeftMs: 5 } }));
+  expect(loadGame()).toEqual({ ...decided, upgrades: ["ram"] });
+  expect(stored.has(REFUSED_KEY)).toBe(false);
 });
 
 test("une partie de la 0.16.0 garde ses fichiers traités", () => {

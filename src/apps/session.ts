@@ -1,11 +1,12 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { advance, advanceAway, currentMail, loadGame, resetGame, saveGame, startNextDisk, type GameState, type InternId } from "../game";
+import { advance, advanceAway, currentMail, loadGame, loadOther, resetGame, SAVE_KEY, saveGame, startNextDisk, type GameState, type InternId } from "../game";
 import { play, playRepeated } from "../sound";
 
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
 
 const TICK_MS = 100;
-// Un onglet caché se réveille au moins une fois par minute. Au-delà, l'ordinateur dormait : rien ne tournait.
+// Un onglet caché se réveille au moins une fois par minute. Au-delà, l'ordinateur dormait : rien ne tournait. Au réveil,
+// l'onglet est souvent déjà visible : la limite vaut aussi pour lui.
 const MAX_AWAY_MS = 90_000;
 
 let state = loadGame();
@@ -27,11 +28,18 @@ function replace(next: GameState): void {
 const SAVE_EVERY_MS = 1000;
 let savedAt = -SAVE_EVERY_MS;
 let unsaved = false;
+/** Le navigateur a refusé une sauvegarde. Le joueur n'est prévenu qu'une fois par ouverture de la page. */
+let refusal: "none" | "new" | "told" = "none";
+
+function save(): void {
+  if (!saveGame(state) && refusal === "none") refusal = "new";
+}
 
 function keep(canWait: boolean): void {
   unsaved = canWait && performance.now() - savedAt < SAVE_EVERY_MS;
-  if (unsaved) return;
-  saveGame(state);
+  // Un autre onglet a écrit entre-temps : sa partie est la plus récente, celle-ci ne l'écrase pas.
+  if (unsaved || catchUp()) return;
+  save();
   savedAt = performance.now();
 }
 
@@ -39,6 +47,23 @@ function keep(canWait: boolean): void {
 const keepNow = () => unsaved && keep(false);
 addEventListener("pagehide", keepNow);
 document.addEventListener("visibilitychange", keepNow);
+
+// Plusieurs onglets ouverts partagent une seule partie : chacun reprend ce qu'un autre vient d'écrire.
+addEventListener("storage", ({ key }) => void (key === SAVE_KEY && catchUp()));
+
+/** Reprend la partie d'un autre onglet, si elle est plus récente. Rend `true` si c'est le cas. */
+function catchUp(): boolean {
+  const other = loadOther();
+  if (!other) return false;
+  // Une autre partie ou un autre disque : l'ordinateur redémarre ici aussi.
+  if (other.seed !== state.seed || other.disk !== state.disk) run++;
+  state = other;
+  unsaved = false;
+  // Le temps passé jusqu'ici est déjà dans cette partie. Un seul onglet écrit alors le travail des scripts, à tour de rôle.
+  lastTick = savedAt = performance.now();
+  listeners.forEach((listener) => listener());
+  return true;
+}
 
 const FILE_KEYS: readonly (keyof GameState)[] = ["playedMs", "analysisLeftMs", "searchLeftMs", "runs", "interns", "processed", "done", "money", "earned", "fees", "byScripts", "scripts", "log"];
 
@@ -88,12 +113,13 @@ function playChange(before: GameState, after: GameState): void {
   if (currentMail(after) !== currentMail(before)) play("mail");
 }
 
-function tick(): void {
+/** Un battement de l'horloge. Exporté pour les tests. */
+export function tick(): void {
   const now = performance.now();
-  const elapsed = now - lastTick;
+  const elapsed = Math.min(now - lastTick, MAX_AWAY_MS);
   lastTick = now;
   // Onglet caché : la partie attend le joueur, mais ses scripts continuent. Le navigateur espace alors les appels.
-  replace(document.hidden ? advanceAway(state, Math.min(elapsed, MAX_AWAY_MS)) : advance(state, elapsed));
+  replace(document.hidden ? advanceAway(state, elapsed) : advance(state, elapsed));
 }
 
 function subscribe(listener: () => void): () => void {
@@ -113,8 +139,21 @@ export function useGameClock(on = true): void {
   }, [on]);
 }
 
+/** Vrai tant que le joueur ne sait pas que sa partie n'est pas gardée. */
+export const useRefusal = (): boolean => useSyncExternalStore(subscribe, () => refusal === "new");
+
+export function tellRefusal(): void {
+  refusal = "told";
+  listeners.forEach((listener) => listener());
+}
+
 /** Applique une règle de src/game/ à la partie en cours, et sauvegarde. */
-export const act = (rule: (current: GameState) => GameState): void => replace(rule(state));
+export function act(rule: (current: GameState) => GameState): void {
+  const { seed, fileId } = state;
+  // Un autre onglet vient d'ouvrir un autre fichier : cette action visait celui d'avant, elle ne vaut plus.
+  if (catchUp() && (state.seed !== seed || state.fileId !== fileId)) return;
+  replace(rule(state));
+}
 
 /** Numéro de la partie depuis l'ouverture de la page. Il change quand on recommence : l'ordinateur redémarre. */
 export const useRun = (): number => useSyncExternalStore(subscribe, () => run);
@@ -123,14 +162,17 @@ export const useDisk = (): GameState["disk"] => useSyncExternalStore(subscribe, 
 
 /** Du bilan au disque suivant : l'ordinateur redémarre un autre jour. */
 export function comeBack(): void {
+  catchUp();
   state = startNextDisk(state);
-  saveGame(state);
+  save();
   run++;
   listeners.forEach((listener) => listener());
 }
 
 export function startOver(): void {
   state = resetGame();
+  // Gardée tout de suite : un autre onglet la reprend, au lieu de continuer l'ancienne.
+  save();
   run++;
   listeners.forEach((listener) => listener());
 }

@@ -14,6 +14,7 @@ Y2K : The Million File Project. Jeu incrémental dans un faux bureau de décembr
 - `src/desktop/` : bureau, fenêtres, barre des tâches, menu Démarrer. Ne connaît pas les règles du jeu ; `src/main.tsx` lui donne la liste des applications, tenue dans `src/apps/index.tsx`.
 - `src/apps/` : une application par dossier. Agit sur la partie seulement par les fonctions publiques de `src/game/`.
 - `src/phone.ts` : dit si le jeu est sur un téléphone, et pose la classe `phone` sur la page. Les règles de style du téléphone commencent toutes par `.phone`, à la fin de chaque feuille.
+- `public/THIRD_PARTY_LICENSES.txt` : les licences du code venu d'ailleurs, publiées avec le jeu. À compléter avec chaque dépendance ajoutée, un test le vérifie.
 - `data/balance.json` : tout l'équilibrage. Aucune valeur de jeu dans le code.
 - `data/sounds.json` : les notes et le volume de chaque son, joués par `src/sound.ts`. Aucun fichier audio.
 - `data/music.json` : les instruments et les partitions des musiques, lus par `src/synth.ts` (la notation y est expliquée) et joués par `src/music.ts`. Aucun fichier audio.
@@ -41,7 +42,7 @@ MillenniOS 99 est un système fictif inspiré de Windows 98, pas une interface W
 
 - Génération des fichiers à partir d'une graine, pour rejouer une partie à l'identique.
 - Jamais de liste d'un million d'objets : un compteur, le fichier ouvert et une petite file. Les fichiers traités d'un disque tiennent en un bit chacun (`src/game/done.ts`), et ce qui reste par dossier se compte au fil des fichiers (`src/game/left.ts`).
-- Sauvegarde dans `localStorage`, sous la clé `y2k.save`, avec un numéro de version. Tous les jeux de menather.github.io partagent le même stockage : ne jamais appeler `localStorage.clear()`, ne jamais lire ni effacer une clé qui ne commence pas par `y2k.`. Une sauvegarde absente, illisible ou refusée par le navigateur donne une nouvelle partie, sans erreur.
+- Sauvegarde dans `localStorage`, sous la clé `y2k.save`, avec un numéro de version. Tous les jeux de menather.github.io partagent le même stockage : ne jamais appeler `localStorage.clear()`, ne jamais lire ni effacer une clé qui ne commence pas par `y2k.`. Une sauvegarde absente, illisible ou refusée par le navigateur donne une nouvelle partie, sans erreur ; refusée, elle est d'abord copiée sous `y2k.save.refused`. Une durée raccourcie ou un achat disparu ne fait pas refuser une partie.
 - Aucune dépendance ajoutée sans l'expliquer au directeur créatif et avoir son accord.
 - Aucun bouton factice. Une application absente répond par une vraie boîte « Not installed ».
 - Tout se fait aussi au clavier, avec un focus visible.
