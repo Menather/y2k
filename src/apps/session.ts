@@ -5,7 +5,8 @@ import { play, playRepeated } from "../sound";
 // La partie en cours, partagée par les applications. Elle vit hors des fenêtres : en fermer une ne perd rien.
 
 const TICK_MS = 100;
-// Un onglet caché se réveille au moins une fois par minute. Au-delà, l'ordinateur dormait : rien ne tournait.
+// Un onglet caché se réveille au moins une fois par minute. Au-delà, l'ordinateur dormait : rien ne tournait. Au réveil,
+// l'onglet est souvent déjà visible : la limite vaut aussi pour lui.
 const MAX_AWAY_MS = 90_000;
 
 let state = loadGame();
@@ -88,12 +89,13 @@ function playChange(before: GameState, after: GameState): void {
   if (currentMail(after) !== currentMail(before)) play("mail");
 }
 
-function tick(): void {
+/** Un battement de l'horloge. Exporté pour les tests. */
+export function tick(): void {
   const now = performance.now();
-  const elapsed = now - lastTick;
+  const elapsed = Math.min(now - lastTick, MAX_AWAY_MS);
   lastTick = now;
   // Onglet caché : la partie attend le joueur, mais ses scripts continuent. Le navigateur espace alors les appels.
-  replace(document.hidden ? advanceAway(state, Math.min(elapsed, MAX_AWAY_MS)) : advance(state, elapsed));
+  replace(document.hidden ? advanceAway(state, elapsed) : advance(state, elapsed));
 }
 
 function subscribe(listener: () => void): () => void {
